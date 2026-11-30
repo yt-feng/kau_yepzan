@@ -39,7 +39,7 @@ This repository is a static GitHub Pages site, so it does not yet contain a serv
 
 The current catalog has 28 English teaching clips. Topic and difficulty labels are editorial groupings for this catalog, not certified proficiency levels. Chinese and Arabic are also interface/phrase-note languages; they are not additional video-course catalogs. Video-native captions may still contain Arabic. Learning notes are not synchronized subtitles.
 
-Preferences and answers are local to the browser. Ranking combines the chosen topics, three starting bands, recent first attempts, explicit difficulty feedback, and explanation preference. Review includes saved phrases, mistakes, and due expressions. Correct recognition schedules another look after 1, 2, 4, then 7 days; same-day repeats do not create extra progress. Existing saved phrases and answer records migrate from the earlier interface.
+Preferences and answers are local to the browser. Ranking combines the chosen topics, three starting bands, recent first attempts, explicit difficulty feedback, and explanation preference. Review includes saved phrases, mistakes, and due expressions. A new scenario tests each expression before the learner opens its original wording or notes. Correct recognition schedules another look after 1, 2, 4, then 7 days. Same-day repeats count once. Existing saved phrases and answer records migrate from the earlier interface.
 
 See `docs/product-direction.md` for the intended product structure and next content work.
 

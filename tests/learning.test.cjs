@@ -80,6 +80,15 @@ test('quiz options can change order while answers retain their original meaning'
   assert.equal(C.answer(C.defaults(), item, choices[0].index).correct, true);
   assert.equal(C.answer(C.defaults(), item, choices[1].index).correct, false);
 });
+test('every review has a different context and three usable choices', () => {
+  const questions = context.window.REVIEW_QUESTIONS;
+  for (const item of items) {
+    const [prompt, choices] = questions[item.id];
+    assert.ok(prompt.length > 15 && prompt !== item.prompt, item.id);
+    assert.equal(new Set(choices).size, 3, item.id);
+    assert.ok(choices.every(choice => choice.trim()), item.id);
+  }
+});
 test('saved phrases remain reviewable and old learner records migrate without loss',()=> {
   const old={favorites:{A000:{at:10}},answers:{A001:{correct:true,at:20}},xp:40};
   const storage={getItem:key=>key==='yepzanShortsState.v2'?JSON.stringify(old):null};

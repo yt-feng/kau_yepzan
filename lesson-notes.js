@@ -46,3 +46,36 @@ window.LESSON_MEANINGS = {
   A026:'To feel ill or nauseous, rather than simply tired.', A027:'Use “want to” followed by a verb to express a desire.',
   A028:'“Apartment” is common in American English; “flat” in British English.', A029:'A bird; “dove” is used as a noun here.'
 };
+
+// Each review uses the same target expression in a different context from the video quiz.
+// The first choice is the key. The quiz randomizes the displayed order.
+window.REVIEW_QUESTIONS = {
+  A000: ['Maya works for a bakery. The bakery is her ___.', ['employer', 'employee', 'customer']],
+  A001: ['Nora and Sam have arrived. Complete the reply: “They ___ here now.”', ['are', 'is', 'am']],
+  A002: ['A friend pauses halfway through a story. What can you say to invite her to continue?', ['Please go on.', 'Please go away.', 'Please start over.']],
+  A003: ['An English handout refers to Laylat al-Qadr. Which English title names the same night?', ['The Night of Decree', 'New Year’s Eve', 'The Winter Solstice']],
+  A004: ['Jo recites the whole poem without opening the book. She knows it ___.', ['by heart', 'by chance', 'by hand']],
+  A005: ['A small mistake still bothers your friend days later. What can you say to suggest moving on?', ['Try to let it go.', 'Try to get even.', 'Try to bring it up again.']],
+  A006: ['People keep interrupting a speaker. What can the host say to put a firm stop to it?', ['Enough is enough. Let her finish.', 'Keep it up. Let her finish.', 'That sounds fine. Let her finish.']],
+  A007: ['You started at the gym in May and you still go there. Which sentence fits?', ['I have been a member since May.', 'I had been a member before I moved away.', 'I will be a member starting next month.']],
+  A009: ['A parcel was meant for you. Complete: “Please give it to ___.”', ['me', 'I', 'mine']],
+  A010: ['Your friend asks whether to sit inside or on the patio. You are happy with either. What can you say?', ['As you like.', 'I have to sit outside.', 'Neither will work.']],
+  A011: ['You want more water in the glass. Which instruction fits?', ['Fill the glass.', 'Feel the glass.', 'Empty the glass.']],
+  A012: ['You want to add some protein to a salad. Which ingredient fits?', ['Boiled eggs', 'A pinch of salt', 'A spoonful of sugar']],
+  A013: ['It was so warm that you could not sleep. Complete: “The ___ kept me awake.”', ['heat', 'hit', 'hate']],
+  A014: ['You want the person inside a closed office to hear you before you enter. What should you do?', ['Knock on the door.', 'Open the door.', 'Wait by the door.']],
+  A016: ['A menu lists 400 calories for a sandwich. What is the number measuring?', ['The energy in the sandwich', 'The price of the sandwich', 'The time to make the sandwich']],
+  A017: ['You arrive at the library after closing time. What might the sign say?', ['Closed', 'Open', 'Welcome in']],
+  A018: ['You are looking at a jacket. Which question asks to put it on before deciding?', ['Can I try it on?', 'Can I take it home?', 'Can I pay by card?']],
+  A019: ['You have finished ordering in a café. When the server asks if you want anything else, what can you say?', ['That’s it, thanks.', 'Let me start again.', 'One more thing, please.']],
+  A020: ['Patience is a ___ of a good listener.', ['characteristic', 'schedule', 'deadline']],
+  A021: ['Someone believes every made-up story they hear. Which word means too quick to believe others?', ['Gullible', 'Careful', 'Skeptical']],
+  A022: ['The waiter says the salmon is grilled. Which part of the menu would you check?', ['Fish', 'Desserts', 'Drinks']],
+  A023: ['Your throat keeps making a loud, sudden sound at night. What do you tell the nurse?', ['I keep coughing at night.', 'My ankle hurts when I walk.', 'I have trouble reading small print.']],
+  A024: ['Did your friend build the shelf without help? Which question asks that?', ['Did you build it by yourself?', 'Did you build it with your neighbor?', 'Did someone build it for you?']],
+  A025: ['A friend seems cold. Which sentence uses “look” to mean “seem”?', ['You look cold.', 'Look at the window.', 'Look for your coat.']],
+  A026: ['You feel ill rather than sleepy. How could you tell a friend?', ['I feel sick.', 'I feel tired.', 'I feel bored.']],
+  A027: ['You would like to go home. Which sentence expresses that correctly?', ['I want to go home.', 'I want go home.', 'I want to going home.']],
+  A028: ['A listing in London offers a “flat”. What common American English word names the same type of home?', ['Apartment', 'Office', 'Garage']],
+  A029: ['You see a white bird near a fountain. Which sentence uses “dove” as a noun?', ['A dove landed by the fountain.', 'He dove into the pool.', 'She dove under the wave.']],
+};

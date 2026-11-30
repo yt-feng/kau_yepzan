@@ -50,6 +50,9 @@ window.startLearning = function (lang) {
   function reason(i) { return mode === 'review' ? (C.due(i,state) ? c.due : c.savedButton) : i.level > C.targetLevel(state) ? c.stretch : state.topics.includes(i.topic) && (state.onboarded || C.TOPICS.includes(topicParam)) ? c.picked : c.explore; }
   function takeaway(i) { return `<span class="editorial-kicker">${c.takeaway}</span><strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><small>${c.example}</small><p class="example-line" lang="en" dir="ltr">${e(i.example)}</p>`; }
   function slide(i, index) {
+    if (mode === 'review') {
+      return `<article class="lesson-slide review-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${c.review} ${index + 1}"><div class="recall-card"><span class="editorial-kicker">${e(topicName(i.topic))} · ${reason(i)}</span><h2>${c.recallTitle}</h2><p lang="en" dir="ltr">${e(window.REVIEW_QUESTIONS[i.id][0])}</p><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.recallAction}</button><button data-action="notes" class="text-link">${c.recallHint}</button></div></div></article>`;
+    }
     return `<article class="lesson-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${e(i.phrase)}"><div class="video-stage"><video playsinline loop muted preload="none" poster="${e(i.coverUrl || '')}" aria-label="${e(i.phrase)}"></video><div class="video-gradient"></div><div class="lesson-context"><span>${e(topicName(i.topic))}</span><span>${e(c.levels[i.level-1])}</span></div><span class="video-status" role="status" hidden>${c.loading}</span><div class="video-message" hidden><strong role="status">${c.unavailable}</strong><p>${c.unavailableLead}</p><div class="video-recovery"><button data-action="retry" class="button button-secondary">${c.reload}</button>${i.sourceUrl ? `<a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="button button-secondary">${c.originalVideo}</a>` : ''}</div></div><button class="video-play" data-action="play" aria-label="${c.play}" hidden>▶</button><div class="video-caption"><small>${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · ${Math.round(i.durationSeconds || 0)}s</small><h2 lang="en" dir="ltr">${e(i.phrase)}</h2></div><div class="playback-bar"><button data-action="mute">${state.muted ? c.mute : c.sound}</button><button data-action="speed" aria-label="${c.speed}">${state.rate}×</button><button data-action="save" aria-pressed="${!!state.favorites[i.id]}">${state.favorites[i.id] ? '✓ '+c.savedButton : '＋ '+c.save}</button></div><div class="video-timeline"><span></span></div></div>
       <div class="lesson-action-card"><span class="recommendation-reason">✳ ${reason(i)}</span><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.quiz} →</button><button data-action="notes" class="text-link">${c.seeNotes}</button></div><div class="pace-feedback"><button data-action="easy">${c.easy}</button><button data-action="hard">${c.hard}</button><button data-action="like" aria-pressed="${!!state.likes[i.id]}">${c.like}</button><button data-action="less">${c.less}</button></div></div></article>`;
   }
@@ -119,7 +122,7 @@ window.startLearning = function (lang) {
       // Off-screen buttons must not steal the keyboard user's focus.
       node.inert = i !== active;
       const video = node.querySelector('video');
-      if (i !== active) {
+      if (i !== active && video) {
         video.pause();
         const request = mediaRequests.get(video);
         if (request?.pending) {
@@ -155,6 +158,7 @@ window.startLearning = function (lang) {
     root.querySelectorAll('.lesson-slide').forEach(node => {
       observer.observe(node);
       const v = node.querySelector('video');
+      if (!v) return;
       v.addEventListener('error',()=>{if (v.getAttribute('src')) setMediaFeedback(v, 'error');});
       v.addEventListener('loadeddata',()=>setMediaFeedback(v, 'ready'));
       v.addEventListener('playing',()=>{setMediaFeedback(v, 'ready'); node.querySelector('.video-play').textContent='Ⅱ'; node.querySelector('.video-play').setAttribute('aria-label',c.pause);});
@@ -185,6 +189,7 @@ window.startLearning = function (lang) {
     active = keepId ? Math.max(0,ordered.findIndex(i=>i.id === keepId)) : 0;
     $('discoverTab').setAttribute('aria-pressed',String(mode === 'discover'));
     $('reviewTab').setAttribute('aria-pressed',String(mode === 'review'));
+    $('wordShelf').closest('section').hidden = mode === 'review';
     paintFeed(); renderProgress();
   }
   function next(delta=1) {
@@ -222,10 +227,12 @@ window.startLearning = function (lang) {
   function save(i) { if(state.favorites[i.id]) delete state.favorites[i.id]; else state.favorites[i.id]={at:Date.now()}; persist(); syncSave(i); renderProgress(); if(state.favorites[i.id])toast(c.reviewLater); }
   function openLesson(i, notesOnly=false) {
     if(!i) return;
-    quizItem=i; lastAnswer=null; pauseAll();
+    const reviewQuestion = mode === 'review' && !notesOnly ? window.REVIEW_QUESTIONS[i.id] : null;
+    quizItem = reviewQuestion ? {...i, prompt: reviewQuestion[0], answers: reviewQuestion[1], correctIndex: 0} : i;
+    lastAnswer=null; pauseAll();
     $('lessonDialogTitle').textContent=notesOnly ? i.phrase : c.checkTitle;
-    $('lessonQuestion').textContent=notesOnly ? '' : i.prompt;
-    $('lessonAnswers').innerHTML=notesOnly ? '' : C.questionChoices(i).map(({text,index},position)=>`<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
+    $('lessonQuestion').textContent=notesOnly ? '' : quizItem.prompt;
+    $('lessonAnswers').innerHTML=notesOnly ? '' : C.questionChoices(quizItem).map(({text,index},position)=>`<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
     $('lessonFeedback').textContent=''; $('retryQuestion').hidden=true;
     $('lessonTakeaway').innerHTML=takeaway(i); $('lessonTakeaway').hidden=!notesOnly;
     $('continueLearning').textContent=c.finish; $('saveFromQuiz').textContent=state.favorites[i.id] ? c.savedButton : c.save;
