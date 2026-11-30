@@ -2,6 +2,7 @@ window.LEARNING_COPY = {
   en: {
     originalVideo: 'Open original video', practiceWithoutVideo: 'Practice the expression',
     recallTitle: 'Try the expression in a new situation', recallAction: 'Answer the question', recallHint: 'See the expression first',
+    recallBack: 'Back to review', recallNext: 'Next question', recallPrevious: 'Previous question', recallFinish: 'Finish review',
     title: 'A little English, just for you.', subtitle: 'Follow your curiosity. Take one expression with you.', discover: 'For you', review: 'Review', preferences: 'Tune my feed', progress: 'My progress',
     topics: ['Everyday life', 'Food & coffee', 'Life at work', 'Sounds & words', 'Stories & culture'], levels: ['Just starting', 'I know some basics', 'A little challenge'],
     prefTitle: 'Make this little corner yours.', prefLead: 'A starting point is enough. Change it whenever you like.', levelLabel: 'Where are you starting?', topicLabel: 'What catches your interest?', goalLabel: 'A small daily goal', goalUnit: 'new expressions', supportLabel: 'Video explanation', supportOptions: ['A mix is fine', 'English only first', 'Arabic explanations first'], savePrefs: 'Find my videos', skip: 'Just let me explore', close: 'Close', storage: 'Saved in this browser. No account needed.', storageError: 'This browser cannot save progress. You can still practice in this visit.',
@@ -13,6 +14,7 @@ window.LEARNING_COPY = {
   zh: {
     originalVideo: '打开原视频', practiceWithoutVideo: '直接练这个表达',
     recallTitle: '换个情境，再认一遍', recallAction: '开始作答', recallHint: '先看表达',
+    recallBack: '返回复习', recallNext: '下一题', recallPrevious: '上一题', recallFinish: '完成复习',
     title: '为你准备的一点英语。', subtitle: '跟着兴趣刷，带走一个表达。', discover: '为你推荐', review: '再认一遍', preferences: '调整我的推荐', progress: '我的收获',
     topics: ['日常生活', '美食与咖啡', '工作那些事', '声音与词语', '故事与文化'], levels: ['刚刚开始', '已经懂一点', '想挑战一下'],
     prefTitle: '让这里，更像你的兴趣角落。', prefLead: '选一个起点就好，随时可以调整。', levelLabel: '你现在的起点是？', topicLabel: '什么会让你想多看一眼？', goalLabel: '每天一个小目标', goalUnit: '个新表达', supportLabel: '视频讲解偏好', supportOptions: ['都可以', '优先纯英语', '优先阿拉伯语讲解'], savePrefs: '找到我的视频', skip: '先随便逛逛', close: '关闭', storage: '进度保存在当前浏览器，无需注册。', storageError: '当前浏览器无法保存进度，这次访问中仍可继续练习。',
@@ -24,6 +26,7 @@ window.LEARNING_COPY = {
   ar: {
     originalVideo: 'افتح الفيديو الأصلي', practiceWithoutVideo: 'تدرّب على التعبير',
     recallTitle: 'جرّب التعبير في موقف جديد', recallAction: 'أجب عن السؤال', recallHint: 'شاهد التعبير أولاً',
+    recallBack: 'العودة إلى المراجعة', recallNext: 'السؤال التالي', recallPrevious: 'السؤال السابق', recallFinish: 'إنهاء المراجعة',
     title: 'قليل من الإنجليزية، لك أنت.', subtitle: 'اتبع فضولك وخذ معك تعبيراً واحداً.', discover: 'لك', review: 'المراجعة', preferences: 'ضبط مقاطعي', progress: 'تقدمي',
     topics: ['الحياة اليومية', 'الطعام والقهوة', 'الحياة في العمل', 'الأصوات والكلمات', 'قصص وثقافة'], levels: ['أبدأ الآن', 'أعرف بعض الأساسيات', 'أريد تحدياً صغيراً'],
     prefTitle: 'اجعل هذه الزاوية الصغيرة لك.', prefLead: 'نقطة بداية تكفي. غيّرها متى شئت.', levelLabel: 'من أين تبدأ؟', topicLabel: 'ما الذي يثير اهتمامك؟', goalLabel: 'هدف يومي صغير', goalUnit: 'تعبيرات جديدة', supportLabel: 'شرح الفيديو', supportOptions: ['مزيج مناسب', 'الإنجليزية أولاً', 'الشرح بالعربية أولاً'], savePrefs: 'اعثر على مقاطعي', skip: 'دعني أستكشف أولاً', close: 'إغلاق', storage: 'يُحفظ التقدم في هذا المتصفح دون حساب.', storageError: 'لا يمكن حفظ التقدم في هذا المتصفح. يمكنك متابعة التدريب خلال هذه الزيارة.',

@@ -2,6 +2,7 @@ window.startLearning = function (lang) {
   const root = document.getElementById('learningApp');
   if (!root) return;
   const C = window.LearningCore, c = window.LEARNING_COPY[lang];
+  const languageDirection = lang === 'ar' ? 'rtl' : 'ltr';
   const e = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const $ = id => document.getElementById(id);
   const source = (window.LEARN_VIDEO_DATA?.items || []).filter(i => window.LESSON_NOTES[i.id]).map(item => {
@@ -51,7 +52,8 @@ window.startLearning = function (lang) {
   function takeaway(i) { return `<span class="editorial-kicker">${c.takeaway}</span><strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><small>${c.example}</small><p class="example-line" lang="en" dir="ltr">${e(i.example)}</p>`; }
   function slide(i, index) {
     if (mode === 'review') {
-      return `<article class="lesson-slide review-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${c.review} ${index + 1}"><div class="recall-card"><span class="editorial-kicker">${e(topicName(i.topic))} · ${reason(i)}</span><h2>${c.recallTitle}</h2><p lang="en" dir="ltr">${e(window.REVIEW_QUESTIONS[i.id][0])}</p><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.recallAction}</button><button data-action="notes" class="text-link">${c.recallHint}</button></div></div></article>`;
+      const [prompt] = window.REVIEW_QUESTIONS[i.id];
+      return `<article class="lesson-slide review-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${c.review} ${index + 1}"><div class="recall-card"><span class="editorial-kicker">${e(topicName(i.topic))} · ${reason(i)}</span><h2>${c.recallTitle}</h2><p lang="${lang}" dir="${languageDirection}">${e(prompt[lang])}</p><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.recallAction}</button><button data-action="notes" class="text-link">${c.recallHint}</button></div></div></article>`;
     }
     return `<article class="lesson-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${e(i.phrase)}"><div class="video-stage"><video playsinline loop muted preload="none" poster="${e(i.coverUrl || '')}" aria-label="${e(i.phrase)}"></video><div class="video-gradient"></div><div class="lesson-context"><span>${e(topicName(i.topic))}</span><span>${e(c.levels[i.level-1])}</span></div><span class="video-status" role="status" hidden>${c.loading}</span><div class="video-message" hidden><strong role="status">${c.unavailable}</strong><p>${c.unavailableLead}</p><div class="video-recovery"><button data-action="retry" class="button button-secondary">${c.reload}</button>${i.sourceUrl ? `<a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="button button-secondary">${c.originalVideo}</a>` : ''}</div></div><button class="video-play" data-action="play" aria-label="${c.play}" hidden>▶</button><div class="video-caption"><small>${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · ${Math.round(i.durationSeconds || 0)}s</small><h2 lang="en" dir="ltr">${e(i.phrase)}</h2></div><div class="playback-bar"><button data-action="mute">${state.muted ? c.mute : c.sound}</button><button data-action="speed" aria-label="${c.speed}">${state.rate}×</button><button data-action="save" aria-pressed="${!!state.favorites[i.id]}">${state.favorites[i.id] ? '✓ '+c.savedButton : '＋ '+c.save}</button></div><div class="video-timeline"><span></span></div></div>
       <div class="lesson-action-card"><span class="recommendation-reason">✳ ${reason(i)}</span><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.quiz} →</button><button data-action="notes" class="text-link">${c.seeNotes}</button></div><div class="pace-feedback"><button data-action="easy">${c.easy}</button><button data-action="hard">${c.hard}</button><button data-action="like" aria-pressed="${!!state.likes[i.id]}">${c.like}</button><button data-action="less">${c.less}</button></div></div></article>`;
@@ -185,11 +187,15 @@ window.startLearning = function (lang) {
   }
   function switchMode(value, keepId) {
     mode = value; dirty = false;
-    ordered = mode === 'review' ? C.review(source,state) : C.rank(source,state);
+    const reviewing = mode === 'review';
+    ordered = reviewing ? C.review(source,state) : C.rank(source,state);
     active = keepId ? Math.max(0,ordered.findIndex(i=>i.id === keepId)) : 0;
     $('discoverTab').setAttribute('aria-pressed',String(mode === 'discover'));
     $('reviewTab').setAttribute('aria-pressed',String(mode === 'review'));
-    $('wordShelf').closest('section').hidden = mode === 'review';
+    $('feedViewport').setAttribute('aria-label', reviewing ? c.review : c.watch);
+    $('previousVideo').setAttribute('aria-label', reviewing ? c.recallPrevious : c.previous);
+    $('nextVideo').setAttribute('aria-label', reviewing ? c.recallNext : c.next);
+    $('wordShelf').closest('section').hidden = reviewing;
     paintFeed(); renderProgress();
   }
   function next(delta=1) {
@@ -227,15 +233,23 @@ window.startLearning = function (lang) {
   function save(i) { if(state.favorites[i.id]) delete state.favorites[i.id]; else state.favorites[i.id]={at:Date.now()}; persist(); syncSave(i); renderProgress(); if(state.favorites[i.id])toast(c.reviewLater); }
   function openLesson(i, notesOnly=false) {
     if(!i) return;
-    const reviewQuestion = mode === 'review' && !notesOnly ? window.REVIEW_QUESTIONS[i.id] : null;
-    quizItem = reviewQuestion ? {...i, prompt: reviewQuestion[0], answers: reviewQuestion[1], correctIndex: 0} : i;
+    const reviewing = mode === 'review';
+    const reviewQuestion = reviewing && !notesOnly ? window.REVIEW_QUESTIONS[i.id] : null;
+    quizItem = reviewQuestion ? {...i, prompt: reviewQuestion[0][lang], answers: reviewQuestion[1], correctIndex: 0} : i;
     lastAnswer=null; pauseAll();
-    $('lessonDialogTitle').textContent=notesOnly ? i.phrase : c.checkTitle;
-    $('lessonQuestion').textContent=notesOnly ? '' : quizItem.prompt;
+    const title = $('lessonDialogTitle');
+    title.textContent = notesOnly ? i.phrase : reviewing ? c.recallTitle : c.checkTitle;
+    title.lang = notesOnly ? 'en' : lang;
+    title.dir = notesOnly ? 'ltr' : languageDirection;
+    const question = $('lessonQuestion');
+    question.textContent = notesOnly ? '' : quizItem.prompt;
+    question.lang = reviewQuestion ? lang : 'en';
+    question.dir = reviewQuestion ? languageDirection : 'ltr';
     $('lessonAnswers').innerHTML=notesOnly ? '' : C.questionChoices(quizItem).map(({text,index},position)=>`<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
     $('lessonFeedback').textContent=''; $('retryQuestion').hidden=true;
     $('lessonTakeaway').innerHTML=takeaway(i); $('lessonTakeaway').hidden=!notesOnly;
-    $('continueLearning').textContent=c.finish; $('saveFromQuiz').textContent=state.favorites[i.id] ? c.savedButton : c.save;
+    $('continueLearning').textContent=reviewing ? c.recallBack : c.finish;
+    $('saveFromQuiz').textContent=state.favorites[i.id] ? c.savedButton : c.save;
     if(!lessonDialog.open)lessonDialog.showModal();
   }
   function preferences() {
@@ -272,7 +286,8 @@ window.startLearning = function (lang) {
     $('lessonAnswers').querySelectorAll('button').forEach(option=>{const index=Number(option.dataset.answer);option.disabled=true;option.classList.toggle('is-correct',index===quizItem.correctIndex);option.classList.toggle('is-wrong',index===lastAnswer && !result.correct);});
     $('lessonFeedback').textContent=result.correct?c.correct:c.incorrect;
     $('lessonTakeaway').hidden=false; $('retryQuestion').hidden=result.correct;
-    $('continueLearning').textContent=c.continue;
+    const reviewAction = active + 1 < ordered.length ? c.recallNext : c.recallFinish;
+    $('continueLearning').textContent=mode === 'review' ? reviewAction : c.continue;
   });
   $('retryQuestion').addEventListener('click',()=>{openLesson(quizItem);$('lessonAnswers').querySelector('button')?.focus();});
   $('saveFromQuiz').addEventListener('click',()=>save(quizItem));

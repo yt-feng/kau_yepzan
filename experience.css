@@ -150,5 +150,5 @@ html[dir='rtl'] .discovery-copy h1 { letter-spacing:0; line-height:1.25; }html[d
 .review-slide { justify-content:center; padding:clamp(16px, 5vw, 34px); background:#eff3e7; }
 .recall-card { border:1px solid #cad8bf; border-radius:16px; padding:clamp(16px, 5vw, 26px); background:#fcfdf9; }
 .recall-card h2 { margin:8px 0 16px; font-size:clamp(1.2rem, 3vw, 1.6rem); line-height:1.25; }
-.recall-card p { text-align:left; line-height:1.6; }
+.recall-card p { text-align:start; line-height:1.6; }
 .recall-card .lesson-main-actions { margin-top:20px; flex-wrap:wrap; }

@@ -80,11 +80,13 @@ test('quiz options can change order while answers retain their original meaning'
   assert.equal(C.answer(C.defaults(), item, choices[0].index).correct, true);
   assert.equal(C.answer(C.defaults(), item, choices[1].index).correct, false);
 });
-test('every review has a different context and three usable choices', () => {
+test('every review has a new context in all supported languages and three usable choices', () => {
   const questions = context.window.REVIEW_QUESTIONS;
   for (const item of items) {
-    const [prompt, choices] = questions[item.id];
-    assert.ok(prompt.length > 15 && prompt !== item.prompt, item.id);
+    const [prompts, choices] = questions[item.id];
+    assert.ok(prompts.en.length > 15 && prompts.en !== item.prompt, item.id);
+    assert.match(prompts.zh, /\p{Script=Han}/u, item.id);
+    assert.match(prompts.ar, /\p{Script=Arabic}/u, item.id);
     assert.equal(new Set(choices).size, 3, item.id);
     assert.ok(choices.every(choice => choice.trim()), item.id);
   }
