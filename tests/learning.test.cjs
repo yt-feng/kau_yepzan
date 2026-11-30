@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const C = require('../learning-core.js');
+const lensIds = require('../media-resolver/lens-ids.json');
+const { playableSource } = require('../media-resolver/api/lesson');
 const context = {window:{}};
 vm.runInNewContext(fs.readFileSync('video-data.js','utf8'),context);
 vm.runInNewContext(fs.readFileSync('lesson-notes.js','utf8'),context);
@@ -19,6 +21,23 @@ test('every published video has valid learning notes and an answer',()=> {
     assert.ok(context.window.LESSON_MEANINGS[item.id], `Missing English meaning: ${item.id}`);
     assert.ok(context.window.LESSON_NOTES[item.id].slice(2).every(s=>typeof s==='string' && s.length));
   }
+});
+test('the full lesson catalog stays usable without signed URLs in the static assets', () => {
+  assert.deepEqual([...items.map(item => item.id)].sort(), Object.keys(lensIds).sort());
+  for (const item of items) {
+    assert.match(item.sourceUrl, /^https:\/\/www\.zhihu\.com\/zvideo\/\d+$/);
+    assert.equal(item.videoUrl, undefined);
+  }
+});
+test('the media resolver prefers a usable stream and discards stale and foreign streams', () => {
+  const now = 1_800_000_000_000;
+  const fresh = 'https://vdn3.vzuu.com/clip.mp4?auth_key=1800003600-sample';
+  assert.deepEqual(playableSource({
+    SD: {play_url: 'https://vdn3.vzuu.com/clip.mp4?expiration=1799999999'},
+    LD: {play_url: 'https://example.org/wrong.mp4'},
+    HD: {play_url: fresh},
+  }, now), {url: fresh, expiresAt: 1_800_003_600_000});
+  assert.equal(playableSource({SD: {play_url: 'https://vdn3.vzuu.com/clip.mp4?expiration=1800000001'}}, now), null);
 });
 test('topic and learning stage materially change the leading recommendations',()=> {
   const daily=C.defaults(), food=C.normalize({...daily,topics:['food']});
@@ -53,6 +72,13 @@ test('first recognition, retry, and review do not inflate unique or daily progre
   assert.equal(C.metrics(items,s,later).today,0); assert.equal(C.metrics(items,s,later).recognized,1);
   assert.equal(s.answers[i.id].reviews,1);
   assert.ok(s.answers[i.id].dueAt>later+86400000);
+});
+test('quiz options can change order while answers retain their original meaning', () => {
+  const item = {id: 'sample', answers: ['first', 'correct', '', 'last'], correctIndex: 1};
+  const choices = C.questionChoices(item, () => 0);
+  assert.deepEqual(choices.map(option => option.index), [1, 3, 0]);
+  assert.equal(C.answer(C.defaults(), item, choices[0].index).correct, true);
+  assert.equal(C.answer(C.defaults(), item, choices[1].index).correct, false);
 });
 test('saved phrases remain reviewable and old learner records migrate without loss',()=> {
   const old={favorites:{A000:{at:10}},answers:{A001:{correct:true,at:20}},xp:40};

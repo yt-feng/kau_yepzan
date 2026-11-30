@@ -47,20 +47,26 @@ window.renderDiscoveryHome = function (lang) {
   if (!mount) return;
   const c = window.EXPERIENCE_COPY[lang];
   const esc = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-  const state = window.LearningCore.read(localStorage);
+  let storage;
+  try { storage = window.localStorage; } catch { /* A private browsing session can still start. */ }
+  const state = window.LearningCore.read(storage);
+  const hasPracticed = state.onboarded || ['answers', 'favorites', 'completed'].some(key => Object.keys(state[key]).length);
+  const sample = 'learn.html#A018';
+  const start = hasPracticed ? 'learn.html' : sample;
+  const startLabel = hasPracticed ? c.resume : c.start;
   const topics = ['daily', 'food', 'work', 'sounds', 'culture'];
   const symbols = ['↗', '◒', '▦', 'Aa', '✳'];
   mount.innerHTML = `
     <section class="discovery-hero container">
-      <div class="discovery-copy"><span class="editorial-kicker">${c.heroTag}</span><h1>${c.heroTitle}</h1><p>${c.heroLead}</p>
-        <div class="hero-actions"><a class="button button-primary" href="learn.html">${state.onboarded ? c.resume : c.start}<span aria-hidden="true">↗</span></a><a class="text-link" href="#how-it-works">${c.secondary}</a></div><small class="start-note">${c.freeNote}</small>
+      <div class="discovery-copy"><h1>${c.heroTitle}</h1><p>${c.heroLead}</p>
+        <div class="hero-actions"><a class="button button-primary" href="${start}">${startLabel}<span aria-hidden="true">↗</span></a><a class="text-link" href="#how-it-works">${c.secondary}</a></div><small class="start-note">${c.freeNote}</small>
       </div>
-      <div class="lesson-preview"><div class="preview-orbit" aria-hidden="true">hello<br>مرحباً<br>你好</div><div class="preview-screen"><span class="preview-label">${c.previewTag}</span><div class="preview-scene"><span class="preview-scene-icon" aria-hidden="true">↗</span><span class="preview-topic">${c.previewTopic}</span><h2>${c.previewTitle}</h2><a class="preview-play" href="learn.html#A018" aria-label="${esc(c.previewCta)}">▶</a></div><div class="preview-note"><span>${c.previewBadge}</span><strong lang="en" dir="ltr">${c.previewPhrase}</strong><p>${c.previewMeaning}</p><a href="learn.html#A018">${c.previewCta} <span aria-hidden="true">↗</span></a></div></div><div class="preview-sticker" aria-hidden="true">small<br>wins ✳</div></div>
+      <div class="lesson-preview"><a class="preview-screen" href="${sample}" aria-label="${esc(c.previewCta + ' · ' + c.previewPhrase)}"><div class="preview-scene"><span class="preview-topic">${c.previewTopic}</span><h2>${c.previewTitle}</h2><span class="preview-play" aria-hidden="true">▶</span></div><div class="preview-note"><strong lang="en" dir="ltr">${c.previewPhrase}</strong><p>${c.previewMeaning}</p><span class="preview-link">${c.previewCta} ↗</span></div></a></div>
     </section>
     <section class="topic-section container"><div class="section-head"><span class="editorial-kicker">${c.topicsTag}</span><h2>${c.topicsTitle}</h2><p>${c.topicsLead}</p></div><div class="interest-grid">${topics.map((id,i)=>`<a class="interest-card interest-${id}" href="learn.html?topic=${id}"><span aria-hidden="true">${symbols[i]}</span><h3>${c.topics[i]}</h3><p>${c.topicNotes[i]}</p><i aria-hidden="true">↗</i></a>`).join('')}</div></section>
     <section id="how-it-works" class="method-section container"><div class="section-head"><span class="editorial-kicker">${c.methodTag}</span><h2>${c.methodTitle}</h2></div><div class="method-steps">${c.steps.map(([title,body],i)=>`<article><span class="step-number">0${i+1}</span><h3>${title}</h3><p>${body}</p></article>`).join('')}</div></section>
     <section class="container deeper-section"><div><span class="editorial-kicker">${c.deeperTag}</span><h2>${c.deeperTitle}</h2><p>${c.deeperLead}</p><a class="button button-secondary" href="products.html">${c.courseCta} ↗</a></div><div class="deeper-art" aria-hidden="true"><span>一</span><span>步</span><small>one step at a time.</small></div></section>
     <section class="container discovery-faq"><h2>${c.faqTitle}</h2><div class="faq-stack">${c.faqs.map(([q,a])=>`<details class="faq-item"><summary>${q}<span aria-hidden="true">+</span></summary><p>${a}</p></details>`).join('')}</div></section>
-    <section class="container discovery-finish"><span aria-hidden="true">✳</span><h2>${c.finalTitle}</h2><p>${c.finalLead}</p><a class="button button-primary" href="learn.html">${state.onboarded ? c.resume : c.start} ↗</a></section>
+    <section class="container discovery-finish"><h2>${c.finalTitle}</h2><p>${c.finalLead}</p><a class="button button-primary" href="${start}">${startLabel} ↗</a></section>
     <section class="container service-strip"><p>${c.serviceLead}</p><a class="text-link" href="services.html">${c.serviceCta} ↗</a></section>`;
 };

@@ -58,6 +58,15 @@
   function review(items, s, at = Date.now()) {
     return items.filter(i => s.favorites[i.id] || due(i,s,at)).sort((a,b) => Number(due(b,s,at))-Number(due(a,s,at)));
   }
+  function questionChoices(item, random = Math.random) {
+    const choices = item.answers.map((text, index) => ({text, index}))
+      .filter(choice => typeof choice.text === 'string' && choice.text.trim());
+    for (let i = choices.length - 1; i > 0; i--) {
+      const next = Math.floor(random() * (i + 1));
+      [choices[i], choices[next]] = [choices[next], choices[i]];
+    }
+    return choices;
+  }
   function answer(s, item, selected, at = Date.now()) {
     const old = s.answers[item.id];
     const correct = Number(selected) === Number(item.correctIndex);
@@ -83,7 +92,7 @@
     const answers = items.map(i => s.answers[i.id]).filter(Boolean);
     return { today: answers.filter(a => a.recognizedDay === day(at)).length, recognized: answers.filter(a => a.recognizedAt || a.correct).length, saved: items.filter(i => s.favorites[i.id]).length, due: items.filter(i => due(i,s,at)).length };
   }
-  const api = { TOPICS, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, answer, metrics, due };
+  const api = { TOPICS, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, questionChoices, answer, metrics, due };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LearningCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -199,9 +199,9 @@ def build_item(record, lens_map=None, resolve_missing=False):
 
     lens_api_url = f"https://lens.zhihu.com/api/v4/videos/{lens_video_id}"
     lens = fetch_json(lens_api_url)
-    video_url, playlist_item = pick_playlist_url(lens.get("playlist") or {})
-    if not video_url:
-        video_url, playlist_item = pick_playlist_url(video.get("playlist") or {})
+    _, playlist_item = pick_playlist_url(lens.get("playlist") or {})
+    if not playlist_item:
+        _, playlist_item = pick_playlist_url(video.get("playlist") or {})
 
     answers = [
         clean_text(record.get("Quiz ans1")),
@@ -226,7 +226,7 @@ def build_item(record, lens_map=None, resolve_missing=False):
     return {
         "id": record_id,
         "title": clean_title(record, zvideo.get("title")),
-        "videoUrl": video_url,
+        "sourceUrl": f"https://www.zhihu.com/zvideo/{zvideo_id}",
         "coverUrl": clean_text(lens.get("cover_url") or video.get("thumbnail") or zvideo.get("image_url")),
         "durationSeconds": duration,
         "voice": "Pure English" if clean_text(record.get("Pure English voice? (code Y if yes, code N if no)")).upper() == "Y" else "Mixed",
@@ -242,46 +242,11 @@ def js_string(data):
     return "window.LEARN_VIDEO_DATA = " + body + ";\n"
 
 
-def read_existing_data(path):
-    text = path.read_text(encoding="utf-8")
-    prefix = "window.LEARN_VIDEO_DATA = "
-    if text.startswith(prefix):
-        text = text[len(prefix):]
-    text = text.strip()
-    if text.endswith(";"):
-        text = text[:-1]
-    data = json.loads(text)
-    return data.get("items") or []
-
-
-def refresh_existing_item(item, lens_map=None):
-    lens_map = lens_map or {}
-    lens_video_id = item.get("lensVideoId") or lens_map.get(item.get("id"))
-    lens_api_url = item.get("lensApiUrl")
-    if not lens_api_url and lens_video_id:
-        lens_api_url = f"https://lens.zhihu.com/api/v4/videos/{lens_video_id}"
-    if not lens_api_url:
-        return item
-    lens = fetch_json(lens_api_url)
-    video_url, playlist_item = pick_playlist_url(lens.get("playlist") or {})
-    refreshed = dict(item)
-    if video_url:
-        refreshed["videoUrl"] = video_url
-    if lens.get("cover_url"):
-        refreshed["coverUrl"] = clean_text(lens.get("cover_url"))
-    if playlist_item.get("duration"):
-        try:
-            refreshed["durationSeconds"] = round(float(playlist_item.get("duration")))
-        except (TypeError, ValueError):
-            pass
-    return refreshed
-
-
 def main():
     parser = argparse.ArgumentParser(description="Build static video lesson data for tiktalk academy from the source spreadsheet and Zhihu APIs.")
     parser.add_argument("--source", default="docs/视频数据表格.xlsx")
     parser.add_argument("--output", default="video-data.js")
-    parser.add_argument("--lens-map", default="docs/video-lens-map.json")
+    parser.add_argument("--lens-map", default="media-resolver/lens-ids.json")
     parser.add_argument("--limit", type=int, default=36)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--resolve-missing", action="store_true")
@@ -307,29 +272,19 @@ def main():
             except Exception as exc:
                 errors.append({"id": clean_text(record.get("ID")), "error": str(exc)[:180]})
                 continue
-            if item and item["videoUrl"]:
+            if item:
                 items.append(item)
                 if not args.quiet:
                     print(f"added {item['id']}", file=sys.stderr)
-    elif output.exists():
-        for item in read_existing_data(output)[:args.limit]:
-            try:
-                items.append(refresh_existing_item(item, lens_map=lens_map))
-            except Exception as exc:
-                errors.append({"id": clean_text(item.get("id")), "error": str(exc)[:180]})
     else:
         print(f"Source workbook not found: {source}", file=sys.stderr)
         return 1
 
-    data = {
-        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "items": items,
-        "errors": errors[:12],
-    }
-    output.write_text(js_string(data), encoding="utf-8")
-    print(f"Wrote {len(items)} videos to {output}")
-    if len(items) == 0:
+    if not items or errors:
+        print(f"Catalog build stopped before writing: {len(items)} read, {len(errors)} errors.", file=sys.stderr)
         return 1
+    output.write_text(js_string({"items": items}), encoding="utf-8")
+    print(f"Wrote {len(items)} lessons to {output}")
     return 0
 
 

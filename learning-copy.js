@@ -1,5 +1,6 @@
 window.LEARNING_COPY = {
   en: {
+    originalVideo: 'Open original video', practiceWithoutVideo: 'Practice the expression',
     title: 'A little English, just for you.', subtitle: 'Follow your curiosity. Take one expression with you.', discover: 'For you', review: 'Review', preferences: 'Tune my feed', progress: 'My progress',
     topics: ['Everyday life', 'Food & coffee', 'Life at work', 'Sounds & words', 'Stories & culture'], levels: ['Just starting', 'I know some basics', 'A little challenge'],
     prefTitle: 'Make this little corner yours.', prefLead: 'A starting point is enough. Change it whenever you like.', levelLabel: 'Where are you starting?', topicLabel: 'What catches your interest?', goalLabel: 'A small daily goal', goalUnit: 'new expressions', supportLabel: 'Video explanation', supportOptions: ['A mix is fine', 'English only first', 'Arabic explanations first'], savePrefs: 'Find my videos', skip: 'Just let me explore', close: 'Close', storage: 'Saved in this browser. No account needed.', storageError: 'This browser cannot save progress. You can still practice in this visit.',
@@ -9,6 +10,7 @@ window.LEARNING_COPY = {
     loading: 'Loading your video…', unavailable: 'This video isn’t playing right now.', unavailableLead: 'You can still practice the expression below, retry, or move to the next video.', reload: 'Retry video', number: 'of', notes: 'Expression notes', seeNotes: 'See the expression', hideNotes: 'Hide the notes', recNote: 'Your interests and recent first answers shape the next videos.', courseTitle: 'In the mood for more structure?', courseLead: 'Explore Chinese courses, a separate path alongside English video practice.', course: 'Explore courses', dailyWin: 'Small win, real progress', streak: 'day streak', all: 'All saved & due'
   },
   zh: {
+    originalVideo: '打开原视频', practiceWithoutVideo: '直接练这个表达',
     title: '为你准备的一点英语。', subtitle: '跟着兴趣刷，带走一个表达。', discover: '为你推荐', review: '再认一遍', preferences: '调整我的推荐', progress: '我的收获',
     topics: ['日常生活', '美食与咖啡', '工作那些事', '声音与词语', '故事与文化'], levels: ['刚刚开始', '已经懂一点', '想挑战一下'],
     prefTitle: '让这里，更像你的兴趣角落。', prefLead: '选一个起点就好，随时可以调整。', levelLabel: '你现在的起点是？', topicLabel: '什么会让你想多看一眼？', goalLabel: '每天一个小目标', goalUnit: '个新表达', supportLabel: '视频讲解偏好', supportOptions: ['都可以', '优先纯英语', '优先阿拉伯语讲解'], savePrefs: '找到我的视频', skip: '先随便逛逛', close: '关闭', storage: '进度保存在当前浏览器，无需注册。', storageError: '当前浏览器无法保存进度，这次访问中仍可继续练习。',
@@ -18,6 +20,7 @@ window.LEARNING_COPY = {
     loading: '视频加载中…', unavailable: '这条视频暂时无法播放。', unavailableLead: '可以先练下面的表达，也可以重试或看下一条。', reload: '重新播放', number: '/', notes: '表达笔记', seeNotes: '看看这个表达', hideNotes: '收起笔记', recNote: '你的兴趣和最近几次首次作答，会影响下一批视频。', courseTitle: '想把基础串起来？', courseLead: '还有创始人讲授的中文课程，可作为英语视频练习之外的另一条学习路径。', course: '探索课程', dailyWin: '小小一步，真有收获', streak: '天连续练习', all: '收藏与待复习'
   },
   ar: {
+    originalVideo: 'افتح الفيديو الأصلي', practiceWithoutVideo: 'تدرّب على التعبير',
     title: 'قليل من الإنجليزية، لك أنت.', subtitle: 'اتبع فضولك وخذ معك تعبيراً واحداً.', discover: 'لك', review: 'المراجعة', preferences: 'ضبط مقاطعي', progress: 'تقدمي',
     topics: ['الحياة اليومية', 'الطعام والقهوة', 'الحياة في العمل', 'الأصوات والكلمات', 'قصص وثقافة'], levels: ['أبدأ الآن', 'أعرف بعض الأساسيات', 'أريد تحدياً صغيراً'],
     prefTitle: 'اجعل هذه الزاوية الصغيرة لك.', prefLead: 'نقطة بداية تكفي. غيّرها متى شئت.', levelLabel: 'من أين تبدأ؟', topicLabel: 'ما الذي يثير اهتمامك؟', goalLabel: 'هدف يومي صغير', goalUnit: 'تعبيرات جديدة', supportLabel: 'شرح الفيديو', supportOptions: ['مزيج مناسب', 'الإنجليزية أولاً', 'الشرح بالعربية أولاً'], savePrefs: 'اعثر على مقاطعي', skip: 'دعني أستكشف أولاً', close: 'إغلاق', storage: 'يُحفظ التقدم في هذا المتصفح دون حساب.', storageError: 'لا يمكن حفظ التقدم في هذا المتصفح. يمكنك متابعة التدريب خلال هذه الزيارة.',

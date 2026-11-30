@@ -25,7 +25,8 @@ This repository contains the multilingual website for:
 - learning-core.js — recommendation, review scheduling, unique progress, and old-record migration
 - learning.js, learning-copy.js — video practice and English/Chinese/Arabic interface
 - lesson-notes.js — editorial difficulty/topics, glosses, and example sentences for the current library
-- video-data.js — generated lesson data
+- video-data.js — editorial catalog and links to each original video
+- media-resolver/ — Vercel endpoint that requests an active playback URL when a lesson opens
 - .github/workflows/deploy.yml — GitHub Pages deployment workflow
 
 ## Payment boundary
@@ -52,6 +53,8 @@ Use info@tiktalk.ac for customer questions, learning plans, and translation quot
 
 ## Deploy
 
-GitHub Pages publishes main through .github/workflows/deploy.yml. The workflow also refreshes short-video lesson URLs before publishing.
+GitHub Pages publishes main through .github/workflows/deploy.yml. Deploy `media-resolver/` to the Vercel project `tiktalk-media-resolver` when its source or lesson IDs change. The learning page resolves playback on demand. If the video provider cannot load a clip, the lesson still offers the exercise, notes, and original watch page.
+
+To update the editorial catalog from the lesson workbook, run `python3 scripts/build_video_data.py`. Keep the lesson IDs, their original pages, the resolver's allowlist, and the editorial notes in sync.
 
 Run `node --test tests/learning.test.cjs` to check catalog coverage, recommendation behavior, progress counting, review timing, and migration. The same checks run before publishing.
