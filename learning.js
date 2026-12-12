@@ -52,15 +52,17 @@ window.startLearning = function (lang) {
       <button id="discoverTab">${c.discover}</button>
       <button id="reviewTab">${c.review} <span id="reviewCount"></span></button>
       <button id="jumpToLibrary">${icon('search')}${c.library}</button>
-      <div class="feed-pagination">
+      <div class="feed-pagination" role="group">
         <button id="previousVideo">${icon('prev')}</button>
-        <span id="feedPosition"></span>
+        <span id="feedPosition" dir="ltr" aria-live="polite" aria-atomic="true"></span>
         <button id="nextVideo">${icon('next')}</button>
       </div>
     </div>
     <div class="learning-layout">
-      <div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.discover}">
-        <div id="feedTrack"></div>
+      <div class="video-stage">
+        <div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.discover}">
+          <div id="feedTrack"></div>
+        </div>
       </div>
       <section id="lessonStudy" tabindex="-1">
         <div id="lessonNotes"></div>
@@ -124,6 +126,27 @@ window.startLearning = function (lang) {
     </dialog>
     <div id="learningToast" role="status"></div>`;
   const prefs = $('preferencesDialog'), viewport = $('feedViewport');
+  // Keep one set of controls and one source of truth for clicks, swipes and keys.
+  // At narrow widths and while reviewing, the same buttons live in the tab bar.
+  const stage = root.querySelector('.video-stage');
+  const tabs = root.querySelector('.learning-tabs');
+  const pager = root.querySelector('.feed-pagination');
+  const desktop = window.matchMedia('(min-width: 681px)');
+  function placePager() {
+    const side = desktop.matches && mode === 'discover';
+    const slot = side ? stage : tabs;
+    if (pager.parentNode !== slot) slot.append(pager);
+    pager.setAttribute('aria-label',mode === 'review' ? c.review : c.discover);
+    for (const [id,key,symbol] of [['previousVideo','ArrowUp','↑'],['nextVideo','ArrowDown','↓']]) {
+      const button = $(id);
+      const label = button.getAttribute('aria-label');
+      button.title = side ? label + ' (' + symbol + ')' : label;
+      button.setAttribute('aria-controls',mode === 'review' ? 'practice' : 'feedViewport');
+      if (side) button.setAttribute('aria-keyshortcuts',key);
+      else button.removeAttribute('aria-keyshortcuts');
+    }
+  }
+  desktop.addEventListener?.('change', placePager);
   const jump = node => {
     node.focus({preventScroll:true});
     if (node.getBoundingClientRect().top < 75 || node.getBoundingClientRect().bottom > innerHeight) {
@@ -428,7 +451,8 @@ window.startLearning = function (lang) {
     $('previousVideo').setAttribute('aria-label',reviewing ? c.recallPrevious : c.previous);
     $('nextVideo').setAttribute('aria-label',reviewing ? c.recallNext : c.next);
     root.classList.toggle('is-reviewing',reviewing);
-    viewport.hidden = $('clipLibrary').hidden = $('jumpToLibrary').hidden = reviewing;
+    stage.hidden = viewport.hidden = $('clipLibrary').hidden = $('jumpToLibrary').hidden = reviewing;
+    placePager();
     paintFeed();
     renderProgress();
     if (!reviewing) renderLibrary();
@@ -542,17 +566,41 @@ window.startLearning = function (lang) {
   $('reviewTab').onclick = () => { if (mode !== 'review') switchMode('review'); };
   $('previousVideo').onclick = () => next(-1);
   $('nextVideo').onclick = () => next();
-  viewport.onkeydown = event => {
-    if (event.target !== viewport) return;
-    if (['ArrowDown','PageDown','ArrowUp','PageUp'].includes(event.key)) {
+  const wheelStep = C.createWheelPager();
+  stage.addEventListener('wheel',event => {
+    if (!desktop.matches || mode !== 'discover' || event.defaultPrevented || !event.cancelable ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+    const step = wheelStep(event.deltaY * unit,event.timeStamp,active,ordered.length);
+    if (step === null) return;
+    event.preventDefault();
+    if (step) next(step);
+  },{passive:false});
+  document.addEventListener('keydown',event => {
+    if (mode !== 'discover' || event.defaultPrevented || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        document.querySelector('dialog[open]')) return;
+    const target = event.target;
+    const onFilm = target === viewport || target === currentVideo();
+    if (onFilm && event.key === ' ') {
       event.preventDefault();
-      next(['ArrowUp','PageUp'].includes(event.key) ? -1 : 1);
+      if (!event.repeat) root.querySelector('[data-action="play"]')?.click();
+      return;
     }
-    if (event.key === ' ') {
-      event.preventDefault();
-      root.querySelector('[data-action="play"]')?.click();
+    const arrow = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+    if (!arrow && !(onFilm && ['PageUp','PageDown'].includes(event.key))) return;
+    if (!onFilm) {
+      // Leave editing, seeking, quiz and library controls to the browser.
+      if (!desktop.matches || !$('practice').hidden ||
+          !(target === document.body || target === document || stage.contains(target)) ||
+          target.closest?.('input,select,textarea,[contenteditable]')) return;
+      const bounds = viewport.getBoundingClientRect();
+      if (bounds.bottom < bounds.height / 2 || bounds.top > innerHeight - bounds.height / 2) return;
     }
-  };
+    event.preventDefault();
+    if (!event.repeat) next(event.key.endsWith('Up') ? -1 : 1);
+  });
   document.addEventListener('visibilitychange',() => document.hidden ? currentVideo()?.pause() : playCurrent());
   window.addEventListener('resize',() => { viewport.scrollTop = active*viewport.clientHeight; });
   let hashId;

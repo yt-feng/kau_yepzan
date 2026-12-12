@@ -92,7 +92,26 @@
     const answers = items.map(i => s.answers[i.id]).filter(Boolean);
     return { today: answers.filter(a => a.recognizedDay === day(at)).length, recognized: answers.filter(a => a.recognizedAt || a.correct).length, saved: items.filter(i => s.favorites[i.id]).length, due: items.filter(i => due(i,s,at)).length };
   }
-  const api = { TOPICS, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, questionChoices, answer, metrics, due };
+  // Treat a trackpad flick and its momentum as one step. null leaves the
+  // event to the page at an edge, 0 absorbs small deltas or momentum.
+  function createWheelPager() {
+    let last = -Infinity, distance = 0, stepped = false;
+    return function (pixels, time, index, count) {
+      const direction = Math.sign(pixels);
+      if (time - last > 180 || distance * direction < 0) {
+        distance = 0;
+        stepped = false;
+      }
+      last = time;
+      if (stepped) return 0;
+      if (index + direction < 0 || index + direction >= count) return null;
+      distance += pixels;
+      if (Math.abs(distance) < 28) return 0;
+      stepped = true;
+      return direction;
+    };
+  }
+  const api = { TOPICS, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, questionChoices, answer, metrics, due, createWheelPager };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LearningCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

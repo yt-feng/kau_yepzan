@@ -3,6 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const C = require('../learning-core.js');
+test('a large flick steps once and consumes its tail even when it reaches the end', () => {
+  const step = C.createWheelPager();
+  assert.equal(step(720,0,1,3),1);
+  assert.equal(step(120,40,2,3),0);
+  assert.equal(step(20,110,2,3),0);
+  assert.equal(step(60,340,2,3),null);
+  assert.equal(step(-90,380,2,3),-1);
+  assert.equal(step(-90,600,1,3),-1);
+  assert.equal(step(-90,900,0,3),null);
+});
+test('small trackpad deltas accumulate only within the same direction and gesture', () => {
+  const step = C.createWheelPager();
+  assert.equal(step(-20,0,1,3),0);
+  assert.equal(step(-10,300,1,3),0);
+  assert.equal(step(20,320,1,3),0);
+  assert.equal(step(12,340,1,3),1);
+  assert.equal(step(-45,370,2,3),-1);
+});
 const lensIds = require('../media-resolver/lens-ids.json');
 const { playableSource } = require('../media-resolver/api/lesson');
 const context = {window:{}};
