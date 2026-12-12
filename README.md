@@ -1,9 +1,10 @@
 # tiktalk academy
 
-Learn language from tiktalk short videos.
+Mandarin conversation lessons and short-video English practice at https://tiktalk.ac/.
 
 This repository contains the multilingual website for:
 
+- six free illustrated Mandarin conversations, listening practice, quick checks and a phrasebook
 - interest-led English video practice, expression notes, quick checks, and review
 - KAU language courses that can be uploaded and published in stages
 - Paddle checkout for the existing digital-course bundle
@@ -11,7 +12,9 @@ This repository contains the multilingual website for:
 
 ## Pages
 
-- index.html — discovery homepage; video practice is the primary action
+- index.html — illustrated Mandarin lesson library, inline listening sample, topic filters and resume link
+- mandarin.html — free lessons and saved phrases. Link to a lesson with `?lesson=noodles` or open `?saved`
+- mandarin.js, mandarin-data.js — reader controls, local progress, lesson texts, pinyin and question keys
 - learn.html — personalized feed, interest and starting-point preferences, saved expressions and review
 - products.html — course and learning-path catalog
 - services.html — separate inquiry-only translation and language support services
@@ -21,7 +24,8 @@ This repository contains the multilingual website for:
 - terms.html, refund.html, privacy.html — public policy pages for learners and payment review
 - styles.css — responsive static styling
 - main.js — product rendering, language switching, navigation, and inquiry links
-- experience.js, experience.css — discovery copy, homepage, and shared visual design
+- experience.js — interface language, labels and shared icons
+- experience.css — English player, searchable catalog, practice, review and preferences
 - learning-core.js — recommendation, review scheduling, unique progress, and old-record migration
 - learning.js, learning-copy.js — video practice and English/Chinese/Arabic interface
 - lesson-notes.js — editorial difficulty/topics, glosses, and example sentences for the current library
@@ -37,7 +41,9 @@ This repository is a static GitHub Pages site, so it does not yet contain a serv
 
 ## Content release
 
-The current catalog has 28 English teaching clips. Topic and difficulty labels are editorial groupings for this catalog, not certified proficiency levels. Chinese and Arabic are also interface/phrase-note languages; they are not additional video-course catalogs. Video-native captions may still contain Arabic. Learning notes are not synchronized subtitles.
+The Mandarin reader uses two alternating synthesized voices generated locally with [Kokoro 1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). For every line keep `assets/audio/{lesson-id}-{zero-based-line-number}.mp3` in sync with the text. Lessons use the six cells in `assets/scenes.webp` in reading order. Display settings, saved lines and solved checks use the separate `tiktalk.mandarin.v1` browser storage key.
+
+The English catalog has 28 teaching clips. Topic and difficulty labels are editorial groupings for this catalog, not certified proficiency levels. Chinese and Arabic are also interface/phrase-note languages; they are not additional video-course catalogs. Video-native captions may still contain Arabic. Learning notes are not synchronized subtitles.
 
 Preferences and answers are local to the browser. Ranking combines the chosen topics, three starting bands, recent first attempts, explicit difficulty feedback, and explanation preference. Review includes saved phrases, mistakes, and due expressions. A new scenario tests each expression before the learner opens its original wording or notes. Correct recognition schedules another look after 1, 2, 4, then 7 days. Same-day repeats count once. Existing saved phrases and answer records migrate from the earlier interface.
 
@@ -57,4 +63,4 @@ GitHub Pages publishes main through .github/workflows/deploy.yml. Deploy `media-
 
 To update the editorial catalog from the lesson workbook, run `python3 scripts/build_video_data.py`. Keep the lesson IDs, their original pages, the resolver's allowlist, and the editorial notes in sync.
 
-Run `node --test tests/learning.test.cjs` to check catalog coverage, recommendation behavior, progress counting, review timing, and migration. The same checks run before publishing.
+Run `node --test tests/*.test.cjs` to check catalog coverage, recommendation behavior, progress counting, review timing, and migration. The same checks run before publishing.

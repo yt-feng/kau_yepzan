@@ -1,55 +1,49 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Short videos | tiktalk academy</title>
-  <meta name="description" content="Practice language from short videos with quick quizzes on tiktalk academy." />
-  <meta name="theme-color" content="#050816" />
-  <link rel="stylesheet" href="./styles.css?v=20260915-discovery" />
-  <link rel="stylesheet" href="./experience.css?v=20261201-review-languages" />
-  <script defer src="./translations.js?v=20260913-polish"></script>
-  <script defer src="./video-data.js?v=20261201-practice"></script>
-  <script defer src="./experience.js?v=20261201-practice"></script>
-  <script defer src="./learning-core.js?v=20261201-practice"></script>
-  <script defer src="./lesson-notes.js?v=20261201-review-languages"></script>
-  <script defer src="./learning-copy.js?v=20261201-review-languages"></script>
-  <script defer src="./learning.js?v=20261201-review-languages"></script>
-  <script defer src="./main.js?v=20260915-discovery"></script>
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=20260915-discovery" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English videos | tiktalk academy</title>
+  <meta name="description" content="Practice language from short videos with quick quizzes on tiktalk academy.">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=20261212-1">
+  <link rel="stylesheet" href="./styles.css?v=20261212-1">
+  <link rel="stylesheet" href="./experience.css?v=20261212-1">
+  <script defer src="./video-data.js?v=20261212-1"></script>
+  <script defer src="./learning-core.js?v=20261212-1"></script>
+  <script defer src="./lesson-notes.js?v=20261212-1"></script>
+  <script defer src="./learning-copy.js?v=20261212-1"></script>
+  <script defer src="./learning.js?v=20261212-1"></script>
+  <script defer src="./experience.js?v=20261212-1"></script>
+  <script defer src="./main.js?v=20261212-1"></script>
 </head>
 <body data-page="learn">
   <header class="site-header">
     <div class="container nav-shell">
-      <a class="brand" href="index.html"><img class="brand-mark" src="./logo.svg?v=20260915-discovery" alt="" aria-hidden="true"><span class="brand-copy"><strong id="brandName">tiktalk academy</strong><span id="brandTagline">Learn language from tiktalk short videos</span></span></a>
-
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
-        <a id="navHome" href="index.html">Home</a>
-        <a id="navLearn" href="learn.html">Short videos</a>
+      <a class="brand" href="index.html" dir="ltr" aria-label="tiktalk academy"><img src="./logo.svg?v=20261212-1" width="40" height="40" alt="">tiktalk</a>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a id="navHome" href="index.html#lessons">Chinese lessons</a>
         <a id="navProducts" href="products.html">Courses</a>
+        <a id="navLearn" href="learn.html">English videos</a>
         <a id="navServices" href="services.html">Services</a>
-        <a id="navCheckout" href="learn.html">Start free</a>
-        <a id="navContact" href="index.html#contact">Contact</a>
       </nav>
-
-      <div class="lang-switch" aria-label="Language switcher">
-        <span id="langLabel">Language</span>
-        <button id="lang-en" class="lang-btn" type="button" data-lang="en">EN</button>
-        <button class="lang-btn" type="button" data-lang="zh">中</button>
-        <button class="lang-btn" type="button" data-lang="ar">AR</button>
+      <div class="tools">
+        <a id="phrasebook" href="mandarin.html?saved">Phrasebook</a>
+        <label class="language"><span id="localeIcon"></span><b id="locale"></b>
+          <select id="langSelect" aria-label="Language">
+            <option value="en" lang="en">English</option><option value="zh" lang="zh">中文</option><option value="ar" lang="ar">العربية</option>
+          </select>
+        </label>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
       </div>
     </div>
   </header>
-
   <main id="learningApp" class="learning-app container"><noscript><h1>Watch & learn English</h1><p>Please enable JavaScript for video practice and saved expressions.</p></noscript></main>
-
-  <footer class="footer">
-    <div class="container">
-      <small>© <span id="year"></span> tiktalk academy · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></small>
+  <footer class="footer" id="site-footer">
+    <div class="container footer-inner">
+      <small dir="ltr">© <span id="year"></span> tiktalk academy</small>
+      <div class="policy-links"><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="privacy.html">Privacy</a></div>
+      <div class="contact-links"><a href="mailto:info@tiktalk.ac">info@tiktalk.ac</a><a href="https://wa.me/8618717802869" target="_blank" rel="noreferrer">WhatsApp</a></div>
     </div>
   </footer>
 </body>

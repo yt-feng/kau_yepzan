@@ -31,7 +31,7 @@ jobs:
           enablement: true
 
       - name: Check learning catalog and progression
-        run: node --test tests/learning.test.cjs
+        run: node --test tests/*.test.cjs
 
       - name: Name Pages artifact for this attempt
         id: artifact

@@ -19,298 +19,542 @@ window.startLearning = function (lang) {
   let storage;
   try { storage = window.localStorage; } catch { /* Private browsers may deny storage entirely. */ }
   let state = C.read(storage), mode = 'discover', ordered = [], active = 0, observer, toastTimer, dirty = false, quizItem, lastAnswer = null;
-  let lessonDialog, prefDialog;
-  const mediaEndpoint = 'https://tiktalk-media-resolver.vercel.app/api/lesson';
-  const mediaRequests = new WeakMap();
   const params = new URLSearchParams(location.search);
   const topicParam = params.get('topic');
   if (C.TOPICS.includes(topicParam)) state.topics = [topicParam];
-  let hashId = '';
-  try { hashId = decodeURIComponent(location.hash.slice(1)); } catch { /* Ignore malformed shared links. */ }
-  if (source.find(i => i.id === hashId)?.topic === 'culture' && !state.topics.includes('culture')) state.topics.push('culture');
-  const topicName = topic => c.topics[C.TOPICS.indexOf(topic)] || c.topics[0];
+  const topicName = topic => c.topics[C.TOPICS.indexOf(topic)];
   const getActive = () => ordered[active];
-  const currentVideo = () => root.querySelector('.lesson-slide.is-current video');
+  const currentVideo = () => root.querySelector('.is-current video');
   const persist = () => { if (!C.write(storage,state)) $('localNote').textContent = c.storageError; };
-  function toast(text) {
-    $('learningToast').textContent = text;
-    $('learningToast').hidden = false;
+  const clock = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
+  const icons = {
+    play: '<path d="M6 3v18l15-9z" fill="currentColor" stroke="none"/>',
+    pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+    bookmark: '<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-5Z"/>',
+    sliders: '<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+    search: '<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/>',
+    prev: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+    next: '<path d="M4 12h16m-7 7 7-7-7-7"/>',
+    close: '<path d="m5 5 14 14M5 19 19 5"/>'
+  };
+  const icon = name => `<svg aria-hidden="true" class="clip-icon ${name}" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+  function toast(message) {
+    $('learningToast').textContent = message;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('learningToast').hidden = true; }, 2700);
+    toastTimer = setTimeout(() => { $('learningToast').textContent = ''; }, 2500);
   }
-  root.innerHTML = `<section class="learning-header"><div><span class="editorial-kicker">${c.english} / tiktalk academy</span><h1>${c.title}</h1><p>${c.subtitle}</p></div><button class="button button-secondary" id="openPreferences">${c.preferences} <span aria-hidden="true">☷</span></button></section>
-    <div class="learning-tabs"><div class="segmented" aria-label="${c.watch}"><button id="discoverTab" aria-pressed="true">${c.discover}</button><button id="reviewTab" aria-pressed="false">${c.review} <span id="reviewCount">0</span></button></div><a class="text-link" href="#learningProgress">${c.progress} ↓</a></div>
-    <div class="learning-layout"><div class="watch-column"><div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.watch}"><div id="feedTrack" class="lesson-track"></div></div><div class="feed-pagination"><button id="previousVideo" class="round-button" aria-label="${c.previous}">↑</button><span id="feedPosition"></span><button id="nextVideo" class="round-button" aria-label="${c.next}">↓</button></div></div>
-    <aside id="learningProgress" class="progress-column"><section class="progress-card"><span class="editorial-kicker">${c.dailyWin}</span><div class="progress-value"><strong id="todayCount">0</strong><span id="todayGoal">/ 3</span><span class="progress-flower" aria-hidden="true">✳</span></div><p>${c.today}</p><div class="learning-meter" role="progressbar" aria-label="${c.today}" aria-valuemin="0" id="learningMeter"><span></span></div><p class="progress-caption" id="progressCaption"></p><div class="personal-totals"><div><strong id="recognizedCount">0</strong><small>${c.recognized}</small></div><div><strong id="savedCount">0</strong><small>${c.saved}</small></div></div></section>
-    <section class="progress-card"><div class="shelf-title"><h2>${c.words}</h2><span aria-hidden="true">↗</span></div><div id="wordShelf"></div><button class="text-link" id="openReview">${c.moreWords} →</button></section>
-    <section class="course-nudge"><span aria-hidden="true">一</span><h2>${c.courseTitle}</h2><p>${c.courseLead}</p><a class="text-link" href="products.html">${c.course} ↗</a></section><p class="local-note" id="localNote">${c.storage}</p></aside></div>
-    <dialog class="learning-dialog" id="preferencesDialog" aria-labelledby="preferencesTitle"><div class="dialog-heading"><span class="editorial-kicker">${c.english}</span><button class="round-button" data-close="preferencesDialog" aria-label="${c.close}">×</button></div><h2 id="preferencesTitle">${c.prefTitle}</h2><p>${c.prefLead}</p><form id="preferencesForm"><fieldset><legend>${c.levelLabel}</legend><div class="choice-grid">${c.levels.map((label,i)=>`<label><input type="radio" name="level" value="${i+1}"><span>${label}</span></label>`).join('')}</div></fieldset><fieldset><legend>${c.topicLabel}</legend><div class="choice-grid topic-choices">${C.TOPICS.map((id,i)=>`<label><input type="checkbox" name="topic" value="${id}"><span>${c.topics[i]}</span></label>`).join('')}</div></fieldset><div class="pref-selects"><label>${c.goalLabel}<select name="goal">${[3,5,10].map(n=>`<option value="${n}">${n} ${c.goalUnit}</option>`).join('')}</select></label><label>${c.supportLabel}<select name="support">${['any','english','arabic'].map((x,i)=>`<option value="${x}">${c.supportOptions[i]}</option>`).join('')}</select></label></div><button type="submit" class="button button-primary button-full">${c.savePrefs} ↗</button><button id="skipPreferences" class="text-link button-full" type="button">${c.skip}</button><small>${c.storage}</small></form></dialog>
-    <dialog class="learning-dialog" id="lessonDialog" aria-labelledby="lessonDialogTitle"><div class="dialog-heading"><h2 id="lessonDialogTitle"></h2><button class="round-button" data-close="lessonDialog" aria-label="${c.close}">×</button></div><p id="lessonQuestion" lang="en" dir="ltr"></p><div id="lessonAnswers" class="learning-answers" lang="en" dir="ltr"></div><p id="lessonFeedback" role="status"></p><div id="lessonTakeaway" class="takeaway-card" hidden></div><div class="dialog-actions"><button id="retryQuestion" class="button button-secondary" hidden>${c.retry}</button><button id="saveFromQuiz" class="button button-secondary">${c.save}</button><button id="continueLearning" class="button button-primary">${c.finish}</button></div></dialog>
-    <div id="learningToast" class="learning-toast" role="status" hidden></div>`;
-  prefDialog = $('preferencesDialog'); lessonDialog = $('lessonDialog');
-  function reason(i) { return mode === 'review' ? (C.due(i,state) ? c.due : c.savedButton) : i.level > C.targetLevel(state) ? c.stretch : state.topics.includes(i.topic) && (state.onboarded || C.TOPICS.includes(topicParam)) ? c.picked : c.explore; }
-  function takeaway(i) { return `<span class="editorial-kicker">${c.takeaway}</span><strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><small>${c.example}</small><p class="example-line" lang="en" dir="ltr">${e(i.example)}</p>`; }
-  function slide(i, index) {
-    if (mode === 'review') {
-      const [prompt] = window.REVIEW_QUESTIONS[i.id];
-      return `<article class="lesson-slide review-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${c.review} ${index + 1}"><div class="recall-card"><span class="editorial-kicker">${e(topicName(i.topic))} · ${reason(i)}</span><h2>${c.recallTitle}</h2><p lang="${lang}" dir="${languageDirection}">${e(prompt[lang])}</p><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.recallAction}</button><button data-action="notes" class="text-link">${c.recallHint}</button></div></div></article>`;
+  root.innerHTML = `
+    <header class="learning-header">
+      <h1>${c.title}</h1>
+      <button id="openPreferences">${icon('sliders')}${c.preferences}</button>
+    </header>
+    <div class="learning-tabs">
+      <button id="discoverTab">${c.discover}</button>
+      <button id="reviewTab">${c.review} <span id="reviewCount"></span></button>
+      <button id="jumpToLibrary">${icon('search')}${c.library}</button>
+      <div class="feed-pagination">
+        <button id="previousVideo">${icon('prev')}</button>
+        <span id="feedPosition"></span>
+        <button id="nextVideo">${icon('next')}</button>
+      </div>
+    </div>
+    <div class="learning-layout">
+      <div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.discover}">
+        <div id="feedTrack"></div>
+      </div>
+      <section id="lessonStudy" tabindex="-1">
+        <div id="lessonNotes"></div>
+        <div id="practice" hidden>
+          <div class="editorial-kicker" id="quizLabel"></div>
+          <h2 id="lessonQuestion" tabindex="-1"></h2>
+          <div id="lessonAnswers" lang="en" dir="ltr"></div>
+          <p id="lessonFeedback" role="status"></p>
+          <details id="lessonHint"><summary>${c.recallHint}</summary><div id="lessonTakeaway"></div></details>
+          <div class="lesson-actions">
+            <button class="button button-primary" id="continueLearning" hidden></button>
+            <button class="button button-secondary" id="retryQuestion" hidden>${c.retry}</button>
+            <button data-action="save" id="saveFromQuiz"></button>
+            <button class="text-link" id="closeQuiz"></button>
+          </div>
+        </div>
+      </section>
+      <aside id="clipLibrary">
+        <div class="library-heading"><h2>${c.library}</h2><small id="matchCount" role="status"></small></div>
+        <label class="clip-search">${icon('search')}<input type="search" id="clipSearch" placeholder="${c.search}" aria-label="${c.search}" dir="auto"></label>
+        <div class="library-filters">
+          <select id="topicFilter" aria-label="${c.topicLabel}"><option value="">${c.anyTopic}</option>
+            ${C.TOPICS.map(id => `<option value="${id}">${topicName(id)}</option>`).join('')}
+          </select>
+          <select id="levelFilter" aria-label="${c.levelLabel}"><option value="">${c.anyLevel}</option>
+            ${c.levels.map((level,index) => `<option value="${index+1}">${level}</option>`).join('')}
+          </select>
+        </div>
+        <label class="saved-filter"><input type="checkbox" id="savedFilter">${c.savedOnly}</label>
+        <div id="clipList"></div>
+      </aside>
+      <section id="learningProgress" aria-label="${c.progress}">
+        <div class="clip-totals">
+          <span><strong id="todayCount"></strong> ${c.today}</span>
+          <span><strong id="recognizedCount"></strong> ${c.recognized}</span>
+          <span><strong id="savedCount"></strong> ${c.saved}</span>
+        </div>
+        <progress id="learningMeter" aria-label="${c.today}"></progress>
+        <p id="progressCaption"></p><p id="localNote">${c.storage}</p>
+      </section>
+    </div>
+    <dialog class="learning-dialog" id="preferencesDialog" aria-labelledby="preferencesTitle">
+      <div class="dialog-heading">
+        <h2 id="preferencesTitle">${c.prefTitle}</h2>
+        <button id="closePrefs" aria-label="${c.close}">${icon('close')}</button>
+      </div>
+      <p>${c.prefLead}</p>
+      <form id="preferencesForm">
+        <fieldset><legend>${c.levelLabel}</legend><div class="choice-grid">
+          ${c.levels.map((label,i)=>`<label><input type="radio" name="level" value="${i+1}"><span>${label}</span></label>`).join('')}
+        </div></fieldset>
+        <fieldset><legend>${c.topicLabel}</legend><div class="choice-grid">
+          ${C.TOPICS.map((id,i)=>`<label><input type="checkbox" name="topic" value="${id}"><span>${c.topics[i]}</span></label>`).join('')}
+        </div></fieldset>
+        <div class="pref-selects">
+          <label>${c.goalLabel}<select name="goal">${[3,5,10].map(n=>`<option value="${n}">${n} ${c.goalUnit}</option>`).join('')}</select></label>
+          <label>${c.supportLabel}<select name="support">${['any','english','arabic'].map((x,i)=>`<option value="${x}">${c.supportOptions[i]}</option>`).join('')}</select></label>
+        </div>
+        <button type="submit" class="button button-primary">${c.savePrefs}</button>
+      </form>
+    </dialog>
+    <div id="learningToast" role="status"></div>`;
+  const prefs = $('preferencesDialog'), viewport = $('feedViewport');
+  const jump = node => {
+    node.focus({preventScroll:true});
+    if (node.getBoundingClientRect().top < 75 || node.getBoundingClientRect().bottom > innerHeight) {
+      node.scrollIntoView({block:'start'});
     }
-    return `<article class="lesson-slide" data-id="${e(i.id)}" data-index="${index}" aria-label="${e(i.phrase)}"><div class="video-stage"><video playsinline loop muted preload="none" poster="${e(i.coverUrl || '')}" aria-label="${e(i.phrase)}"></video><div class="video-gradient"></div><div class="lesson-context"><span>${e(topicName(i.topic))}</span><span>${e(c.levels[i.level-1])}</span></div><span class="video-status" role="status" hidden>${c.loading}</span><div class="video-message" hidden><strong role="status">${c.unavailable}</strong><p>${c.unavailableLead}</p><div class="video-recovery"><button data-action="retry" class="button button-secondary">${c.reload}</button>${i.sourceUrl ? `<a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="button button-secondary">${c.originalVideo}</a>` : ''}</div></div><button class="video-play" data-action="play" aria-label="${c.play}" hidden>▶</button><div class="video-caption"><small>${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · ${Math.round(i.durationSeconds || 0)}s</small><h2 lang="en" dir="ltr">${e(i.phrase)}</h2></div><div class="playback-bar"><button data-action="mute">${state.muted ? c.mute : c.sound}</button><button data-action="speed" aria-label="${c.speed}">${state.rate}×</button><button data-action="save" aria-pressed="${!!state.favorites[i.id]}">${state.favorites[i.id] ? '✓ '+c.savedButton : '＋ '+c.save}</button></div><div class="video-timeline"><span></span></div></div>
-      <div class="lesson-action-card"><span class="recommendation-reason">✳ ${reason(i)}</span><div class="lesson-main-actions"><button data-action="quiz" class="button button-primary">${c.quiz} →</button><button data-action="notes" class="text-link">${c.seeNotes}</button></div><div class="pace-feedback"><button data-action="easy">${c.easy}</button><button data-action="hard">${c.hard}</button><button data-action="like" aria-pressed="${!!state.likes[i.id]}">${c.like}</button><button data-action="less">${c.less}</button></div></div></article>`;
+  };
+  const searchText = value => value.toLowerCase().replace(/[’']/g,'').trim();
+  function markCurrentClip() {
+    const list = $('clipList');
+    list.querySelectorAll('[data-clip]').forEach(button => {
+      const isCurrent = button.dataset.clip === getActive()?.id;
+      button.setAttribute('aria-current',String(isCurrent));
+      if (!isCurrent || $('clipSearch') === document.activeElement) return;
+      const row = button.getBoundingClientRect(), bounds = list.getBoundingClientRect();
+      if (row.top < bounds.top || row.bottom > bounds.bottom) {
+        list.scrollTop += row.top - bounds.top - (bounds.height - row.height)/2;
+      }
+    });
   }
-  function pauseAll() { root.querySelectorAll('video').forEach(v=>v.pause()); }
-  function setMediaFeedback(video, status) {
-    const slide = video.closest('.lesson-slide');
-    const failed = status === 'error';
-    slide.classList.toggle('has-media-error', failed);
-    slide.querySelector('.video-status').hidden = status !== 'loading';
-    slide.querySelector('.video-message').hidden = !failed;
-    slide.querySelector('[data-action="play"]').hidden = status !== 'ready';
-    slide.querySelector('[data-action="mute"]').disabled = status !== 'ready';
-    slide.querySelector('[data-action="speed"]').disabled = status !== 'ready';
-    slide.querySelector('[data-action="quiz"]').textContent = (failed ? c.practiceWithoutVideo : c.quiz) + ' →';
+  function renderLibrary() {
+    const q = searchText($('clipSearch').value);
+    const items = source.filter(i =>
+      (!$('savedFilter').checked || state.favorites[i.id]) &&
+      (!$('levelFilter').value || i.level === Number($('levelFilter').value)) &&
+      (!$('topicFilter').value || i.topic === $('topicFilter').value) &&
+      searchText([i.phrase,i.example,i.meaning,topicName(i.topic)].join(' ')).includes(q)
+    );
+    $('matchCount').textContent = items.length + ' / ' + source.length;
+    $('clipList').innerHTML = items.map(i => `
+      <button data-clip="${i.id}">
+        <span><b lang="en" dir="ltr">${e(i.phrase)}</b><small>${topicName(i.topic)} · ${c.levels[i.level-1]}</small></span>
+        <small dir="ltr">${clock(i.durationSeconds)}</small>
+      </button>`).join('') || `<p>${c.noMatch}</p><button class="text-link" data-action="clear">${c.clear}</button>`;
+    markCurrentClip();
+  }
+  for (const id of ['clipSearch','topicFilter','levelFilter','savedFilter']) $(id).addEventListener('input',renderLibrary);
+  $('jumpToLibrary').onclick = () => {
+    $('clipSearch').focus({preventScroll:true});
+    $('clipLibrary').scrollIntoView({block:'start'});
+  };
+  function renderProgress() {
+    const m = C.metrics(source,state);
+    $('todayCount').textContent = m.today + ' / ' + state.goal;
+    $('recognizedCount').textContent = m.recognized;
+    $('savedCount').textContent = m.saved;
+    $('reviewCount').textContent = C.review(source,state).length;
+    $('learningMeter').max = state.goal;
+    $('learningMeter').value = Math.min(m.today,state.goal);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate()-1);
+    const streak = [C.day(),C.day(yesterday)].includes(state.lastDay) ? state.streak : 0;
+    $('progressCaption').textContent = m.today >= state.goal ? c.goalDone : streak ? `${streak} ${streak === 1 && lang === 'en' ? 'day of practice' : c.streak}` : c.emptyProgress;
+  }
+  function syncSave() {
+    const saved = !!state.favorites[getActive()?.id];
+    root.querySelectorAll('[data-action="save"]').forEach(button => {
+      button.innerHTML = icon('bookmark') + (saved ? c.savedButton : c.save);
+      button.setAttribute('aria-pressed',String(saved));
+    });
+  }
+  function renderNotes(i) {
+    $('practice').hidden = true;
+    $('lessonNotes').hidden = false;
+    $('lessonNotes').innerHTML = `
+      <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
+      <h2 lang="en" dir="ltr">${e(i.phrase)}</h2>
+      <p class="clip-meta">${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · <bdi>${clock(i.durationSeconds)}</bdi></p>
+      <div class="lesson-actions">
+        <button class="button button-primary" data-action="quiz">${c.quiz}</button>
+        <button data-action="save"></button>
+      </div>
+      <div class="clip-example">
+        <small>${c.example}</small>
+        <p lang="en" dir="ltr">${e(i.example)}</p>
+        <details id="clipMeaning"><summary>${c.meaning}</summary><p>${e(i.meaning)}</p></details>
+      </div>
+      <details class="clip-tailor">
+        <summary>${c.tailor}</summary>
+        <div class="lesson-actions">
+          <button data-action="easy">${c.easy}</button>
+          <button data-action="hard">${c.hard}</button>
+          <button data-action="like" aria-pressed="${!!state.likes[i.id]}">${c.like}</button>
+          <button data-action="less">${c.less}</button>
+        </div>
+      </details>`;
+    syncSave();
+  }
+  function openQuiz() {
+    const i = getActive(), reviewing = mode === 'review';
+    const review = reviewing && window.REVIEW_QUESTIONS[i.id];
+    quizItem = reviewing ? {...i,prompt:review[0][lang],answers:review[1],correctIndex:0} : i;
+    lastAnswer = null;
+    currentVideo()?.pause();
+    $('lessonNotes').hidden = true;
+    $('practice').hidden = false;
+    $('quizLabel').textContent = reviewing ? topicName(i.topic) + ' · ' + (C.due(i,state) ? c.due : c.savedButton) : c.checkTitle;
+    const q = $('lessonQuestion');
+    q.textContent = quizItem.prompt;
+    q.lang = reviewing ? lang : 'en';
+    q.dir = reviewing ? languageDirection : 'ltr';
+    $('lessonAnswers').innerHTML = C.questionChoices(quizItem).map(({text,index},position) =>
+      `<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
+    $('lessonFeedback').textContent = '';
+    $('lessonHint').open = false;
+    $('lessonTakeaway').innerHTML = `<strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><p lang="en" dir="ltr">${e(i.example)}</p>`;
+    $('retryQuestion').hidden = $('continueLearning').hidden = true;
+    $('closeQuiz').textContent = reviewing ? c.watchAgain : c.back;
+    syncSave();
+  }
+  $('lessonAnswers').addEventListener('click',event => {
+    const option = event.target.closest('[data-answer]');
+    if (!option || lastAnswer !== null) return;
+    lastAnswer = Number(option.dataset.answer);
+    const {correct} = C.answer(state,quizItem,lastAnswer);
+    persist();
+    dirty = true;
+    renderProgress();
+    $('lessonAnswers').querySelectorAll('button').forEach(button => {
+      const index = Number(button.dataset.answer);
+      button.disabled = true;
+      button.classList.toggle('is-correct',index === quizItem.correctIndex);
+      button.classList.toggle('is-wrong',index === lastAnswer && !correct);
+    });
+    $('lessonFeedback').innerHTML = correct ? c.correct : `${c.incorrect} <bdi lang="en">${e(quizItem.answers[quizItem.correctIndex])}</bdi>`;
+    $('lessonHint').open = true;
+    $('retryQuestion').hidden = correct;
+    $('continueLearning').hidden = false;
+    const last = active === ordered.length-1;
+    $('continueLearning').textContent = mode === 'review' ? (last ? c.recallFinish : c.recallNext) : (last ? c.back : c.next);
+    const nextAction = correct ? $('continueLearning') : $('retryQuestion');
+    nextAction.focus({preventScroll:true});
+    if (nextAction.getBoundingClientRect().bottom > innerHeight) nextAction.scrollIntoView({block:'end'});
+  });
+  $('retryQuestion').onclick = () => { openQuiz(); jump($('lessonQuestion')); };
+  $('continueLearning').onclick = () => {
+    if (active + 1 < ordered.length) next();
+    else {
+      if (mode === 'review') toast(c.reviewDone);
+      switchMode('discover',state.activeId);
+    }
+    jump(mode === 'review' ? $('lessonQuestion') : viewport);
+  };
+  $('closeQuiz').onclick = () => {
+    if (mode === 'review') switchMode('discover',getActive().id);
+    else { renderNotes(getActive()); playCurrent(); }
+    jump(viewport);
+  };
+
+  // Keep just the current video mounted. Swipes and search share the same player.
+  let request, timeout, manuallyPaused = false;
+  function stopPlayer() {
+    request?.abort();
+    clearTimeout(timeout);
+    currentVideo()?.pause();
+    const previous = root.querySelector('.is-current');
+    if (previous) {
+      previous.classList.remove('is-current');
+      previous.replaceChildren();
+    }
   }
   function playCurrent() {
-    if (document.hidden || prefDialog.open || lessonDialog.open) return;
-    const v = currentVideo(); if (!v?.getAttribute('src') || v.error) return;
-    v.muted = state.muted; v.playbackRate = state.rate;
-    v.play().catch(() => { const button = v.closest('article').querySelector('[data-action="play"]'); button.textContent = '▶'; button.setAttribute('aria-label', c.play); });
+    const v = currentVideo();
+    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || document.hidden ||
+        !$('practice').hidden || manuallyPaused) return;
+    v.play().catch(() => { /* A browser may require a tap on the play button. */ });
   }
-  async function loadCurrentVideo(video, force = false) {
-    if (!video) return;
-    const previous = mediaRequests.get(video);
-    if (!force && previous?.pending) return;
-    if (!force && previous?.expiresAt > Date.now() + 30_000 && !video.error) {
-      playCurrent();
-      return;
-    }
-    previous?.controller.abort();
+  async function loadCurrentVideo(force = false) {
+    stopPlayer();
+    const i = getActive(), node = $('feedTrack').children[active];
+    if (!i || !node) return;
+    manuallyPaused = false;
+    node.classList.add('is-current');
+    node.innerHTML = `
+      <video playsinline loop muted preload="none" aria-label="${e(i.phrase)}" poster="${e(i.coverUrl)}"></video>
+      <div class="video-status" role="status">${c.loading}</div>
+      <div class="video-message" hidden>
+        <p lang="en" dir="ltr">${e(i.example)}</p>
+        <small role="status">${c.unavailable}</small>
+        <div><button data-action="retry">${c.reload}</button>
+        <a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${c.originalVideo}</a></div>
+      </div>
+      <div class="playback-bar" hidden>
+        <input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="${c.seek}">
+        <div>
+          <button data-action="play" aria-label="${c.play}">${icon('play')}</button>
+          <button data-action="mute">${state.muted ? c.mute : c.sound}</button>
+          <button data-action="speed" aria-label="${c.speed}">${state.rate}×</button>
+          <span dir="ltr">0:00</span>
+        </div>
+      </div>`;
+    const v = currentVideo(), seek = node.querySelector('input');
+    const bar = node.querySelector('.playback-bar'), toggle = node.querySelector('[data-action="play"]');
     const controller = new AbortController();
-    const request = { controller, pending: true, expiresAt: 0 };
-    mediaRequests.set(video, request);
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    setMediaFeedback(video, 'loading');
-    const endpoint = new URL(mediaEndpoint);
-    endpoint.searchParams.set('id', video.closest('.lesson-slide').dataset.id);
-    if (force) endpoint.searchParams.set('t', String(Date.now()));
-    const timeout = setTimeout(() => controller.abort(), 8_000);
+    request = controller;
+    function status(value) {
+      if (controller.signal.aborted || currentVideo() !== v) return;
+      clearTimeout(timeout);
+      node.querySelector('.video-status').hidden = true;
+      node.querySelector('.video-message').hidden = value !== 'error';
+      bar.hidden = v.hidden = value === 'error';
+      if (value === 'error') {
+        v.pause();
+        controller.abort();
+      }
+    }
+    function updatePlay() {
+      toggle.innerHTML = icon(v.paused ? 'play' : 'pause');
+      toggle.setAttribute('aria-label',v.paused ? c.play : c.pause);
+    }
+    v.onloadeddata = () => status('ready');
+    v.onplaying = () => { status('ready'); updatePlay(); };
+    v.onpause = updatePlay;
+    v.onerror = () => status('error');
+    v.onclick = () => toggle.click();
+    v.ontimeupdate = () => {
+      if (!Number.isFinite(v.duration) || !v.duration || currentVideo() !== v) return;
+      seek.value = Math.round(1000 * v.currentTime / v.duration);
+      seek.setAttribute('aria-valuetext',clock(v.currentTime) + ' / ' + clock(v.duration));
+      bar.querySelector('span').textContent = clock(v.currentTime);
+      if (v.currentTime/v.duration > .8 && !document.hidden && !state.completed[i.id]) {
+        state.completed[i.id] = {at:Date.now(),date:C.day()};
+        persist();
+      }
+    };
+    seek.oninput = () => { if (Number.isFinite(v.duration)) v.currentTime = v.duration * seek.value / 1000; };
+    const endpoint = new URL('https://tiktalk-media-resolver.vercel.app/api/lesson');
+    endpoint.searchParams.set('id',i.id);
+    if (force) endpoint.searchParams.set('t',String(Date.now()));
+    timeout = setTimeout(() => status('error'),12000);
     try {
-      const response = await fetch(endpoint, { signal: controller.signal, credentials: 'omit' });
+      const response = await fetch(endpoint,{signal:controller.signal,credentials:'omit'});
       if (!response.ok) throw Error('Video unavailable');
       const media = await response.json();
       const url = new URL(media.url);
       if (url.protocol !== 'https:' || !url.hostname.endsWith('.vzuu.com')) throw Error('Unrecognized video host');
-      if (controller.signal.aborted || !video.isConnected || video !== currentVideo()) return;
-      request.expiresAt = Number(media.expiresAt) || Date.now() + 60_000;
-      video.src = url.href;
-      video.preload = 'auto';
+      if (controller.signal.aborted || currentVideo() !== v) return;
+      v.src = url.href;
+      v.preload = 'auto';
+      v.muted = state.muted;
+      v.playbackRate = state.rate;
       playCurrent();
-    } catch {
-      if (mediaRequests.get(video) === request && video.isConnected && video === currentVideo()) {
-        setMediaFeedback(video, 'error');
-      }
-    } finally {
-      request.pending = false;
-      clearTimeout(timeout);
-    }
+    } catch { status('error'); }
   }
+
   function activate(index) {
-    if (!ordered[index]) return;
     active = index;
-    root.querySelectorAll('.lesson-slide').forEach((node,i)=> {
-      node.classList.toggle('is-current', i === active);
-      // Off-screen buttons must not steal the keyboard user's focus.
-      node.inert = i !== active;
-      const video = node.querySelector('video');
-      if (i !== active && video) {
-        video.pause();
-        const request = mediaRequests.get(video);
-        if (request?.pending) {
-          request.controller.abort();
-          request.pending = false;
-        }
-      }
-    });
-    const lessonId = getActive().id;
-    if (mode === 'discover') {
-      state.activeId = lessonId;
-      persist();
-    }
-    if (mode === 'review') params.set('mode', 'review');
-    else params.delete('mode');
-    history.replaceState(null, '', `${location.pathname}${params.size ? '?' + params : ''}#${encodeURIComponent(lessonId)}`);
-    $('feedPosition').textContent = `${active+1} ${c.number} ${ordered.length}`;
+    const item = getActive();
     $('previousVideo').disabled = active === 0;
-    $('nextVideo').disabled = active === ordered.length-1;
-    void loadCurrentVideo(currentVideo());
-  }
-  function bindFeed() {
-    observer?.disconnect();
-    const viewport = $('feedViewport');
-    observer = new IntersectionObserver(entries=> {
-      const entry = entries.filter(x=>x.isIntersecting && x.intersectionRatio > .6).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-      if (entry && Number(entry.target.dataset.index) !== active) {
-        const index = Number(entry.target.dataset.index);
-        if (index > active && dirty && mode === 'discover') next(index-active);
-        else activate(index);
-      }
-    },{root:viewport,threshold:[.6,.85]});
-    root.querySelectorAll('.lesson-slide').forEach(node => {
-      observer.observe(node);
-      const v = node.querySelector('video');
-      if (!v) return;
-      v.addEventListener('error',()=>{if (v.getAttribute('src')) setMediaFeedback(v, 'error');});
-      v.addEventListener('loadeddata',()=>setMediaFeedback(v, 'ready'));
-      v.addEventListener('playing',()=>{setMediaFeedback(v, 'ready'); node.querySelector('.video-play').textContent='Ⅱ'; node.querySelector('.video-play').setAttribute('aria-label',c.pause);});
-      v.addEventListener('pause',()=>{node.querySelector('.video-play').textContent='▶'; node.querySelector('.video-play').setAttribute('aria-label',c.play);});
-      v.addEventListener('timeupdate',()=> {
-        if (!Number.isFinite(v.duration) || !v.duration) return;
-        node.querySelector('.video-timeline span').style.width = `${Math.min(100,v.currentTime/v.duration*100)}%`;
-        if (v.currentTime/v.duration > .8 && node.classList.contains('is-current') && !document.hidden && !state.completed[node.dataset.id]) { state.completed[node.dataset.id]={at:Date.now(),date:C.day()}; persist(); }
-      });
-    });
-  }
-  function paintFeed() {
-    pauseAll();
-    root.querySelectorAll('video').forEach(video => mediaRequests.get(video)?.controller.abort());
-    $('feedTrack').innerHTML = ordered.map(slide).join('');
-    $('feedViewport').scrollTop = 0;
-    if (!ordered.length) {
-      $('feedTrack').innerHTML = `<div class="review-empty"><span aria-hidden="true">✳</span><h2>${mode === 'review' ? c.reviewEmpty : c.unavailable}</h2><p>${mode === 'review' ? c.reviewLead : c.unavailableLead}</p><button class="button button-primary" data-action="discover">${c.back} ↗</button></div>`;
-      $('feedPosition').textContent = '0'; $('previousVideo').disabled = true; $('nextVideo').disabled = true;
+    $('nextVideo').disabled = active >= ordered.length-1;
+    $('feedPosition').textContent = item ? `${active+1} / ${ordered.length}` : '';
+    if (mode === 'discover') params.delete('mode');
+    else params.set('mode','review');
+    const hash = item ? '#' + encodeURIComponent(item.id) : '';
+    history.replaceState(null,'',location.pathname + (params.size ? '?' + params : '') + hash);
+    if (!item) {
+      $('practice').hidden = true;
+      $('lessonNotes').hidden = false;
+      $('lessonNotes').innerHTML = `<h2>${c.reviewEmpty}</h2><p>${c.reviewLead}</p><button data-action="discover" class="button button-primary">${c.back}</button>`;
       return;
     }
-    bindFeed();
-    requestAnimationFrame(()=> { $('feedViewport').scrollTop = active * $('feedViewport').clientHeight; activate(active); });
+    if (mode === 'review') {
+      openQuiz();
+      return;
+    }
+    state.activeId = item.id;
+    persist();
+    renderNotes(item);
+    markCurrentClip();
+    void loadCurrentVideo();
   }
-  function switchMode(value, keepId) {
-    mode = value; dirty = false;
+  function paintFeed() {
+    observer?.disconnect();
+    stopPlayer();
+    const track = $('feedTrack');
+    track.innerHTML = mode === 'review' ? '' : ordered.map((i,index) =>
+      `<article class="lesson-slide" data-index="${index}" data-id="${i.id}"></article>`).join('');
+    viewport.scrollTop = active * viewport.clientHeight;
+    activate(active);
+    if (mode !== 'discover' || !window.IntersectionObserver) return;
+    observer = new IntersectionObserver(entries => {
+      const hit = entries.find(x => x.intersectionRatio > .6 && x.target.isConnected);
+      if (!hit) return;
+      const index = Number(hit.target.dataset.index);
+      if (index === active || Math.abs(viewport.scrollTop - viewport.clientHeight*index) > viewport.clientHeight*.4) return;
+      if (dirty && index > active) next(index-active);
+      else activate(index);
+    },{root:viewport,threshold:.6});
+    for (const slide of track.children) observer.observe(slide);
+  }
+  function switchMode(value,keepId) {
+    mode = value;
+    dirty = false;
     const reviewing = mode === 'review';
     ordered = reviewing ? C.review(source,state) : C.rank(source,state);
-    active = keepId ? Math.max(0,ordered.findIndex(i=>i.id === keepId)) : 0;
-    $('discoverTab').setAttribute('aria-pressed',String(mode === 'discover'));
-    $('reviewTab').setAttribute('aria-pressed',String(mode === 'review'));
-    $('feedViewport').setAttribute('aria-label', reviewing ? c.review : c.watch);
-    $('previousVideo').setAttribute('aria-label', reviewing ? c.recallPrevious : c.previous);
-    $('nextVideo').setAttribute('aria-label', reviewing ? c.recallNext : c.next);
-    $('wordShelf').closest('section').hidden = reviewing;
-    paintFeed(); renderProgress();
+    // A shared link may point outside the personalized queue. Keep saved interests intact.
+    const selected = source.find(i => i.id === keepId);
+    if (!reviewing && selected && !ordered.includes(selected)) ordered.unshift(selected);
+    active = Math.max(0,ordered.findIndex(i => i.id === keepId));
+    $('discoverTab').setAttribute('aria-pressed',String(!reviewing));
+    $('reviewTab').setAttribute('aria-pressed',String(reviewing));
+    $('previousVideo').setAttribute('aria-label',reviewing ? c.recallPrevious : c.previous);
+    $('nextVideo').setAttribute('aria-label',reviewing ? c.recallNext : c.next);
+    root.classList.toggle('is-reviewing',reviewing);
+    viewport.hidden = $('clipLibrary').hidden = $('jumpToLibrary').hidden = reviewing;
+    paintFeed();
+    renderProgress();
+    if (!reviewing) renderLibrary();
   }
   function next(delta=1) {
-    let repaint = false;
-    if (delta>0 && dirty && mode === 'discover') {
-      const seen = ordered.slice(0,active+1), ids = new Set(seen.map(i=>i.id));
-      ordered = [...seen,...C.rank(source,state).filter(i=>!ids.has(i.id))];
-      dirty=false; repaint=true;
+    const index = active + delta;
+    if (index < 0 || index >= ordered.length) return;
+    if (delta > 0 && dirty && mode === 'discover') {
+      const seen = ordered.slice(0,active+1);
+      ordered = [...seen,...C.rank(source,state).filter(i => !seen.includes(i))];
+      active = index;
+      dirty = false;
+      paintFeed();
+    } else {
+      viewport.scrollTop = index * viewport.clientHeight;
+      activate(index);
     }
-    const index = active+delta;
-    if (index >= ordered.length) { toast(mode === 'review' ? c.reviewDone : c.allReviewed); return; }
-    if (index < 0) return;
-    active=index;
-    if (repaint) { paintFeed(); return; }
-    $('feedViewport').scrollTo({top:index*$('feedViewport').clientHeight, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto':'smooth'});
-    activate(index);
   }
-  function renderProgress() {
-    const m=C.metrics(source,state);
-    $('todayCount').textContent=m.today; $('todayGoal').textContent=`/ ${state.goal}`;
-    $('recognizedCount').textContent=m.recognized; $('savedCount').textContent=m.saved;
-    $('reviewCount').textContent=C.review(source,state).length;
-    $('learningMeter').setAttribute('aria-valuemax',state.goal); $('learningMeter').setAttribute('aria-valuenow',Math.min(state.goal,m.today));
-    $('learningMeter').firstElementChild.style.width=`${Math.min(100,m.today/state.goal*100)}%`;
-    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
-    const streak = [C.day(),C.day(yesterday)].includes(state.lastDay) ? (state.streak || 0) : 0;
-    $('progressCaption').textContent=m.today>=state.goal ? c.goalDone : m.recognized ? `${streak} ${c.streak}` : c.emptyProgress;
-    const shelf=source.filter(i=>state.favorites[i.id] || state.answers[i.id]?.correct).sort((a,b)=>(state.answers[b.id]?.at || state.favorites[b.id]?.at || 0)-(state.answers[a.id]?.at || state.favorites[a.id]?.at || 0)).slice(0,4);
-    $('wordShelf').innerHTML=shelf.length ? shelf.map(i=>`<button class="word-row" data-word="${i.id}"><span lang="en" dir="ltr">${e(i.phrase)}</span><small>${state.favorites[i.id] ? '☆' : '✓'}</small></button>`).join('') : `<p class="empty-shelf">${c.nothing}</p>`;
-  }
-  function syncSave(i) {
-    root.querySelectorAll(`.lesson-slide[data-id="${i.id}"] [data-action="save"]`).forEach(b=> {b.textContent=state.favorites[i.id] ? '✓ '+c.savedButton : '＋ '+c.save; b.setAttribute('aria-pressed',String(!!state.favorites[i.id]));});
-    if (quizItem?.id===i.id) $('saveFromQuiz').textContent=state.favorites[i.id] ? c.savedButton : c.save;
-  }
-  function save(i) { if(state.favorites[i.id]) delete state.favorites[i.id]; else state.favorites[i.id]={at:Date.now()}; persist(); syncSave(i); renderProgress(); if(state.favorites[i.id])toast(c.reviewLater); }
-  function openLesson(i, notesOnly=false) {
-    if(!i) return;
-    const reviewing = mode === 'review';
-    const reviewQuestion = reviewing && !notesOnly ? window.REVIEW_QUESTIONS[i.id] : null;
-    quizItem = reviewQuestion ? {...i, prompt: reviewQuestion[0][lang], answers: reviewQuestion[1], correctIndex: 0} : i;
-    lastAnswer=null; pauseAll();
-    const title = $('lessonDialogTitle');
-    title.textContent = notesOnly ? i.phrase : reviewing ? c.recallTitle : c.checkTitle;
-    title.lang = notesOnly ? 'en' : lang;
-    title.dir = notesOnly ? 'ltr' : languageDirection;
-    const question = $('lessonQuestion');
-    question.textContent = notesOnly ? '' : quizItem.prompt;
-    question.lang = reviewQuestion ? lang : 'en';
-    question.dir = reviewQuestion ? languageDirection : 'ltr';
-    $('lessonAnswers').innerHTML=notesOnly ? '' : C.questionChoices(quizItem).map(({text,index},position)=>`<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
-    $('lessonFeedback').textContent=''; $('retryQuestion').hidden=true;
-    $('lessonTakeaway').innerHTML=takeaway(i); $('lessonTakeaway').hidden=!notesOnly;
-    $('continueLearning').textContent=reviewing ? c.recallBack : c.finish;
-    $('saveFromQuiz').textContent=state.favorites[i.id] ? c.savedButton : c.save;
-    if(!lessonDialog.open)lessonDialog.showModal();
-  }
-  function preferences() {
-    pauseAll();
-    const f=$('preferencesForm');
-    f.querySelectorAll('[name="level"]').forEach(i=>i.checked=Number(i.value)===state.level);
-    f.querySelectorAll('[name="topic"]').forEach(i=>i.checked=state.topics.includes(i.value));
-    f.elements.goal.value=state.goal; f.elements.support.value=state.support;
-    prefDialog.showModal();
-  }
-  root.addEventListener('click',event=> {
-    const button=event.target.closest('button'); if(!button)return;
-    if(button.dataset.close) { $(button.dataset.close).close(); return; }
-    if(button.dataset.word) {openLesson(source.find(i=>i.id===button.dataset.word),true);return;}
-    const action=button.dataset.action; if(!action)return;
-    if(action==='discover'){switchMode('discover');return;}
-    const item=ordered.find(i=>i.id===button.closest('.lesson-slide')?.dataset.id); if(!item)return;
-    const video=button.closest('.lesson-slide').querySelector('video');
-    if(action==='quiz' || action==='notes')openLesson(item,action==='notes');
-    if(action==='save')save(item);
-    if(action==='play'){if(video.paused)playCurrent();else video.pause();}
-    if(action==='mute'){state.muted=!state.muted;video.muted=state.muted;root.querySelectorAll('[data-action="mute"]').forEach(b=>b.textContent=state.muted?c.mute:c.sound);persist();}
-    if(action==='speed'){state.rate=[.75,1,1.25][([.75,1,1.25].indexOf(state.rate)+1)%3];video.playbackRate=state.rate;root.querySelectorAll('[data-action="speed"]').forEach(b=>b.textContent=`${state.rate}×`);persist();}
-    if(action==='retry')void loadCurrentVideo(video, true);
-    if(['easy','hard'].includes(action)){state.level=Math.max(1,Math.min(3,C.targetLevel(state)+(action==='easy'?1:-1)));state.levelSetAt=Date.now();state.feedback[item.id]=action;dirty=true;persist();toast(c.tuned);next();}
-    if(action==='like'){state.likes[item.id]={at:Date.now()};button.setAttribute('aria-pressed','true');dirty=true;persist();toast(c.tuned);}
-    if(action==='less'){state.feedback[item.id]='less';dirty=true;persist();next();}
+  root.addEventListener('click',event => {
+    const b = event.target.closest('button');
+    if (!b) return;
+    if (b.dataset.clip) {
+      if (getActive()?.id !== b.dataset.clip) switchMode('discover',b.dataset.clip);
+      else if (!$('practice').hidden) { renderNotes(getActive()); playCurrent(); }
+      jump(viewport);
+      return;
+    }
+    const action = b.dataset.action;
+    if (!action) return;
+    if (action === 'clear') {
+      $('clipSearch').value = $('topicFilter').value = $('levelFilter').value = '';
+      $('savedFilter').checked = false;
+      renderLibrary();
+      return;
+    }
+    if (action === 'discover') { switchMode('discover',state.activeId); return; }
+    const i = getActive(), v = currentVideo();
+    if (!i) return;
+    if (action === 'quiz') { openQuiz(); jump($('lessonQuestion')); }
+    if (action === 'save') {
+      if (state.favorites[i.id]) delete state.favorites[i.id];
+      else { state.favorites[i.id] = {at:Date.now()}; toast(c.reviewLater); }
+      persist();
+      syncSave();
+      renderProgress();
+      if (mode === 'discover' && $('savedFilter').checked) renderLibrary();
+    }
+    if (action === 'play') {
+      manuallyPaused = !v.paused;
+      if (manuallyPaused) v.pause();
+      else playCurrent();
+    }
+    if (action === 'mute') {
+      v.muted = state.muted = !state.muted;
+      b.textContent = state.muted ? c.mute : c.sound;
+      persist();
+    }
+    if (action === 'speed') {
+      const speeds = [.75,1,1.25];
+      v.playbackRate = state.rate = speeds[(speeds.indexOf(state.rate)+1)%speeds.length];
+      b.textContent = state.rate + '×';
+      persist();
+    }
+    if (action === 'retry') void loadCurrentVideo(true);
+    if (['easy','hard','like','less'].includes(action)) {
+      if (action === 'easy' || action === 'hard') {
+        state.level = Math.max(1,Math.min(3,C.targetLevel(state)+(action === 'easy' ? 1 : -1)));
+        state.levelSetAt = Date.now();
+      }
+      if (action === 'like') {
+        if (state.likes[i.id]) delete state.likes[i.id];
+        else state.likes[i.id] = {at:Date.now()};
+        delete state.feedback[i.id];
+        b.setAttribute('aria-pressed',String(!!state.likes[i.id]));
+      } else {
+        if (action === 'less') delete state.likes[i.id];
+        state.feedback[i.id] = action;
+      }
+      dirty = true;
+      persist();
+      toast(c.tuned);
+      if (action !== 'like') next();
+    }
   });
-  $('lessonAnswers').addEventListener('click',event=> {
-    const b=event.target.closest('[data-answer]');if(!b || lastAnswer!==null)return;
-    lastAnswer=Number(b.dataset.answer);
-    const result=C.answer(state,quizItem,lastAnswer);
-    persist();dirty=true;renderProgress();
-    $('lessonAnswers').querySelectorAll('button').forEach(option=>{const index=Number(option.dataset.answer);option.disabled=true;option.classList.toggle('is-correct',index===quizItem.correctIndex);option.classList.toggle('is-wrong',index===lastAnswer && !result.correct);});
-    $('lessonFeedback').textContent=result.correct?c.correct:c.incorrect;
-    $('lessonTakeaway').hidden=false; $('retryQuestion').hidden=result.correct;
-    const reviewAction = active + 1 < ordered.length ? c.recallNext : c.recallFinish;
-    $('continueLearning').textContent=mode === 'review' ? reviewAction : c.continue;
-  });
-  $('retryQuestion').addEventListener('click',()=>{openLesson(quizItem);$('lessonAnswers').querySelector('button')?.focus();});
-  $('saveFromQuiz').addEventListener('click',()=>save(quizItem));
-  $('continueLearning').addEventListener('click',()=>{const move=lastAnswer!==null;lessonDialog.close();if(move)next();});
-  $('openPreferences').addEventListener('click',preferences);
-  $('preferencesForm').addEventListener('submit',event=> {
-    event.preventDefault();const f=new FormData(event.currentTarget);
-    state=C.normalize({...state,level:Number(f.get('level')),levelSetAt:Date.now(),topics:f.getAll('topic'),goal:Number(f.get('goal')),support:f.get('support'),onboarded:true});
-    persist();prefDialog.close();
+  $('openPreferences').onclick = () => {
+    currentVideo()?.pause();
+    const f = $('preferencesForm');
+    f.elements.level.value = state.level;
+    f.querySelectorAll('[name="topic"]').forEach(i => i.checked = state.topics.includes(i.value));
+    f.elements.goal.value = state.goal;
+    f.elements.support.value = state.support;
+    prefs.showModal();
+  };
+  $('preferencesForm').onsubmit = event => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    state = C.normalize({...state,level:Number(f.get('level')),levelSetAt:Date.now(),topics:f.getAll('topic'),goal:Number(f.get('goal')),support:f.get('support'),onboarded:true});
+    persist();
+    prefs.close();
     params.delete('topic');
     switchMode('discover');
-  });
-  $('skipPreferences').addEventListener('click',()=>{state.onboarded=true;persist();prefDialog.close();});
-  [prefDialog,lessonDialog].forEach(dialog=>{
-    dialog.addEventListener('close',()=>{if(dialog===prefDialog && !state.onboarded){state.onboarded=true;persist();}playCurrent();});
-    dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)dialog.close();}});
-  });
-  $('discoverTab').addEventListener('click',()=>switchMode('discover'));
-  const review=()=>{switchMode('review');$('feedViewport').scrollIntoView({block:'start',behavior:'smooth'});};
-  $('reviewTab').addEventListener('click',review);$('openReview').addEventListener('click',review);
-  $('previousVideo').addEventListener('click',()=>next(-1));$('nextVideo').addEventListener('click',()=>next());
-  $('feedViewport').addEventListener('keydown',event=>{if(event.target!==$('feedViewport'))return;if(['ArrowDown','PageDown','ArrowUp','PageUp'].includes(event.key)){event.preventDefault();next(['ArrowUp','PageUp'].includes(event.key)?-1:1);}if(event.key===' '){event.preventDefault();const v=currentVideo();if(v?.paused)playCurrent();else v?.pause();}});
-  document.addEventListener('visibilitychange',()=>document.hidden?pauseAll():playCurrent());
-  window.addEventListener('resize',()=>{$('feedViewport').scrollTop=active*$('feedViewport').clientHeight;});
+  };
+  $('closePrefs').onclick = () => prefs.close();
+  prefs.onclose = playCurrent;
+  prefs.onclick = event => {
+    if (event.target !== prefs) return;
+    const r = prefs.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) prefs.close();
+  };
+  $('discoverTab').onclick = () => { if (mode !== 'discover') switchMode('discover',state.activeId); };
+  $('reviewTab').onclick = () => { if (mode !== 'review') switchMode('review'); };
+  $('previousVideo').onclick = () => next(-1);
+  $('nextVideo').onclick = () => next();
+  viewport.onkeydown = event => {
+    if (event.target !== viewport) return;
+    if (['ArrowDown','PageDown','ArrowUp','PageUp'].includes(event.key)) {
+      event.preventDefault();
+      next(['ArrowUp','PageUp'].includes(event.key) ? -1 : 1);
+    }
+    if (event.key === ' ') {
+      event.preventDefault();
+      root.querySelector('[data-action="play"]')?.click();
+    }
+  };
+  document.addEventListener('visibilitychange',() => document.hidden ? currentVideo()?.pause() : playCurrent());
+  window.addEventListener('resize',() => { viewport.scrollTop = active*viewport.clientHeight; });
+  let hashId;
+  try { hashId = decodeURIComponent(location.hash.slice(1)); } catch { /* Malformed share link. */ }
   switchMode(params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam ? state.activeId : null));
 };

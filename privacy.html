@@ -1,32 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy | tiktalk academy</title>
-  <meta name="description" content="Privacy information for tiktalk academy visitors and learners." />
-  <link rel="stylesheet" href="./styles.css?v=20260915-discovery" />
-  <link rel="stylesheet" href="./experience.css?v=20260915-discovery" />
-  <script defer src="./translations.js?v=20260913-polish"></script>
-  <script defer src="./experience.js?v=20260915-discovery"></script>
-  <script defer src="./learning-core.js?v=20260915-discovery"></script>
-  <script defer src="./main.js?v=20260915-discovery"></script>
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=20260915-discovery" />
+  <meta name="description" content="Privacy information for tiktalk academy visitors and learners.">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=20261212-1">
+  <link rel="stylesheet" href="./styles.css?v=20261212-1">
+
+  <script defer src="./experience.js?v=20261212-1"></script>
+  <script defer src="./main.js?v=20261212-1"></script>
 </head>
 <body data-page="policy">
-  <header class="site-header"><div class="container nav-shell">
-    <a class="brand" href="index.html"><img class="brand-mark" src="./logo.svg?v=20260915-discovery" alt="" aria-hidden="true"><span class="brand-copy"><strong id="brandName">tiktalk academy</strong><span id="brandTagline">Learn language from tiktalk short videos</span></span></a>
-    <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
-      <a id="navHome" href="index.html">Home</a><a id="navLearn" href="learn.html">Short videos</a><a id="navProducts" href="products.html">Courses</a><a id="navServices" href="services.html">Services</a><a id="navCheckout" href="learn.html">Start free</a><a id="navContact" href="index.html#contact">Contact</a>
-    </nav>
-    <div class="lang-switch"><span id="langLabel">Language</span><button id="lang-en" class="lang-btn" type="button" data-lang="en">EN</button><button class="lang-btn" type="button" data-lang="zh">中</button><button class="lang-btn" type="button" data-lang="ar">AR</button></div>
-  </div></header>
-  <main class="section page-hero"><div class="container policy-shell"><article class="policy-card">
+  <header class="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="index.html" dir="ltr" aria-label="tiktalk academy"><img src="./logo.svg?v=20261212-1" width="40" height="40" alt="">tiktalk</a>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a id="navHome" href="index.html#lessons">Chinese lessons</a>
+        <a id="navProducts" href="products.html">Courses</a>
+        <a id="navLearn" href="learn.html">English videos</a>
+        <a id="navServices" href="services.html">Services</a>
+      </nav>
+      <div class="tools">
+        <a id="phrasebook" href="mandarin.html?saved">Phrasebook</a>
+        <label class="language"><span id="localeIcon"></span><b id="locale"></b>
+          <select id="langSelect" aria-label="Language">
+            <option value="en" lang="en">English</option><option value="zh" lang="zh">中文</option><option value="ar" lang="ar">العربية</option>
+          </select>
+        </label>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main class="section page-hero"><div class="container policy-shell"><article class="policy-card" lang="en" dir="ltr">
     <span class="eyebrow">tiktalk academy</span>
     <h1>Privacy policy</h1>
-    <p class="policy-meta">Last updated: 15 September 2026</p>
+    <p class="policy-meta">Last updated: 12 December 2026</p>
     <h2>Information we receive</h2>
-    <p>The site may receive information that you choose to send by email, such as your name, email address, contact details, learning goal, project details, or timeline. Video practice stores your selected interests, starting level, daily goal, playback preferences, saved expressions, answers, and review dates in this browser. These records personalize recommendations and progress locally; they are not synchronized across devices or sent to an analytics service.</p>
+    <p>The site may receive information that you choose to send by email, such as your name, email address, contact details, learning goal, project details, or timeline. Mandarin lessons store saved lines, lesson progress and display preferences in this browser. Video practice stores your selected interests, starting level, daily goal, playback preferences, saved expressions, answers, and review dates in this browser. These records personalize recommendations and progress locally; they are not synchronized across devices or sent to an analytics service.</p>
     <h2>Payments</h2>
     <p>When you enroll in a course, Paddle processes payment, billing, tax, and transaction information under its own privacy terms. tiktalk academy does not ask for or store full card details on this static site.</p>
     <h2>How information is used</h2>
@@ -36,6 +48,12 @@
     <h2>Contact and choices</h2>
     <p>For privacy questions or a request about an inquiry, email <a href="mailto:info@tiktalk.ac">info@tiktalk.ac</a>. You can clear local learning progress through your browser’s site-data controls.</p>
   </article></div></main>
-  <footer class="footer"><div class="container"><small>© <span id="year"></span> tiktalk academy · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></small></div></footer>
+  <footer class="footer" id="site-footer">
+    <div class="container footer-inner">
+      <small dir="ltr">© <span id="year"></span> tiktalk academy</small>
+      <div class="policy-links"><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="privacy.html">Privacy</a></div>
+      <div class="contact-links"><a href="mailto:info@tiktalk.ac">info@tiktalk.ac</a><a href="https://wa.me/8618717802869" target="_blank" rel="noreferrer">WhatsApp</a></div>
+    </div>
+  </footer>
 </body>
 </html>

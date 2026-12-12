@@ -1,0 +1,298 @@
+window.startMandarin = function () {
+  const { tr, lang, icon } = window.tiktalk;
+  const root = document.getElementById('mandarinApp');
+  const catalog = window.MANDARIN;
+  const lines = new Map();
+  catalog.forEach(scene => scene.lines.forEach((line, n) => lines.set(scene.id + '-' + n, { scene, line })));
+  const key = 'tiktalk.mandarin.v1';
+  const params = new URLSearchParams(location.search);
+  const home = document.body.dataset.page === 'home';
+  const savedView = !home && params.has('saved');
+  const lesson = catalog.find(s => s.id === params.get('lesson')) || catalog[0];
+  const title = scene => scene.title[lang];
+  const url = scene => 'mandarin.html?lesson=' + scene.id;
+  const number = scene => String(catalog.indexOf(scene) + 1).padStart(2, '0');
+  const plate = scene => `<div class="scene-art art-${scene.id}" aria-hidden="true"></div>`;
+  const doneLabel = tr('Completed', '已完成', 'مكتمل');
+  const playLabel = tr('Listen', '听发音', 'استمع');
+  const stopLabel = tr('Stop', '停止', 'إيقاف');
+  const playAll = tr('Play all', '播放全部', 'استمع للكل');
+  const add = tr('Save to phrasebook', '加入收藏夹', 'احفظ في عباراتي');
+  const remove = tr('Remove from phrasebook', '移出收藏夹', 'احذف من عباراتي');
+  const allLabel = tr('All lessons', '全部小课', 'جميع الدروس');
+  const startLabel = tr('Start first lesson', '开始第一课', 'ابدأ الدرس الأول');
+  const phrasebook = tr('My phrasebook', '我的收藏夹', 'عباراتي');
+  const local = tr('Saved in this browser.', '仅保存在当前浏览器。', 'محفوظ في هذا المتصفّح.');
+  const state = {saved: [], done: [], last: '', pinyin: true, meaning: true, slow: false};
+  function read() {
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (!data) return;
+      if (Array.isArray(data.saved)) state.saved = [...new Set(data.saved.filter(id => lines.has(id)))];
+      if (Array.isArray(data.done)) state.done = catalog.map(s => s.id).filter(id => data.done.includes(id));
+      state.last = data.last;
+      for (const flag of ['pinyin','meaning','slow']) if (typeof data[flag] === 'boolean') state[flag] = data[flag];
+    } catch { /* keep in-memory defaults */ }
+  }
+  read();
+  const notice = document.createElement('div');
+  notice.className = 'notice';
+  notice.setAttribute('role','status');
+  notice.hidden = true;
+  root.after(notice);
+  let timer;
+  function announce(message) {
+    clearTimeout(timer);
+    notice.textContent = message;
+    notice.hidden = false;
+    timer = setTimeout(() => { notice.hidden = true; }, 3200);
+  }
+  function write() {
+    try { localStorage.setItem(key, JSON.stringify(state)); }
+    catch { announce(tr('This browser can’t keep progress after you leave.', '浏览器无法保存进度，关闭后会丢失。', 'لا يمكن لهذا المتصفح حفظ التقدم بعد المغادرة.')); }
+  }
+  function nextUp() {
+    const current = catalog.find(s => s.id === state.last);
+    if (!current) return catalog.find(s => !state.done.includes(s.id));
+    return catalog.slice(catalog.indexOf(current)).concat(catalog).find(s => !state.done.includes(s.id));
+  }
+  function homePage() {
+    const first = catalog[0], sample = first.lines[first.focus];
+    const target = nextUp();
+    const returning = Boolean(state.last || state.done.length);
+    const categories = [tr('All','全部','الكل'), tr('Food & drink','美食','المأكولات'), tr('Out & about','出行','التنقّل'), tr('Social','社交','التواصل')];
+    const tags = {noodles:1, tea:1, market:1, metro:2, friends:3, photo:3};
+    root.innerHTML = `<section class="container home-hero">
+        <div class="introduction">
+          <div class="eyebrow">${tr('Mandarin for beginners','零基础普通话','الصينية للمبتدئين')}</div>
+          <h1>${tr('Chinese for<br><em>everyday life.</em>','日常中文，<br><em>从点碗面开始。</em>','الصينية في<br><em>حياتك اليومية</em>')}</h1>
+          <p>${tr('Order lunch, ask for directions, or make plans with a friend. Listen to short conversations and practice each line.','在小面馆点一碗面，出门问路，和朋友约时间。听一段对话，再跟着一句句说。','اطلب غداءك، أو اسأل عن الطريق، أو اتفق مع صديق على موعد. استمع إلى محادثات قصيرة وتدرّب جملة بجملة.')}</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="${url(target || first)}">${!returning ? startLabel : target ? tr('Continue lesson ', '继续第 ', 'تابع الدرس ') + number(target) + (lang === 'zh' ? ' 课' : '') : tr('Review lessons','重新练习','راجع الدروس')} ${icon('arrow')}</a>
+            <a class="text-link" href="#lessons">${tr('Browse lessons','浏览小课','تصفّح الدروس')} ${icon('down')}</a>
+          </div>
+        </div>
+        <div class="poster">
+          <img src="assets/noodle-shop.webp" width="1536" height="1024" fetchpriority="high" alt="${tr('A customer ordering beef noodles at a street stall','食客在街边面馆点牛肉面','زبونة تطلب النودلز في مطعم شعبي')}">
+          <button class="sound-bite" data-play="noodles-0" dir="ltr" aria-label="${playLabel} · ${sample.zh}">
+            <span class="listen-icon">${icon('sound')}</span>
+            <span class="sample-line"><strong lang="zh">${sample.zh}</strong><span>${sample.pinyin}</span></span>
+            ${icon('audio')}
+          </button>
+        </div>
+      </section>
+      <section class="container scene-list" id="lessons">
+        <div class="lessons-heading">
+          <h2>${tr('Free lessons','免费小课','دروس مجانية')}${returning ? `<small>${state.done.length} / ${catalog.length} ${doneLabel}</small>` : ''}</h2>
+          <div class="categories" role="group" aria-label="${tr('Filter by topic','按话题筛选','اختر موضوعًا')}">${categories.map((label,i)=>`<button data-category="${i}" aria-pressed="${!i}">${label}</button>`).join('')}</div>
+        </div>
+        <div class="scenes">${catalog.map(scene => `<a class="scene" data-group="${tags[scene.id]}" href="${url(scene)}">
+          <div class="scene-cover">${plate(scene)}</div>
+          <div class="scene-meta">${tr('Lesson ','第 ','الدرس ')}${number(scene)}${lang==='zh'?' 课':''}
+            ${state.done.includes(scene.id) ? `<span>${icon('check')} ${doneLabel}</span>` : ''}
+          </div>
+          <h3>${title(scene)} ${icon('arrow')}</h3>
+          <p dir="ltr" lang="zh">${scene.lines[scene.focus].zh}</p>
+        </a>`).join('')}</div>
+      </section>
+      <section class="container next-paths">
+        <a href="products.html"><h2>${tr('Chinese courses','系统中文课程','دورات الصينية')} ${icon('arrow')}</h2><p>${tr('Study pronunciation, characters and word formation.','系统学习发音、汉字和构词。','ادرس النطق والحروف وتكوين الكلمات.')}</p></a>
+        <a href="learn.html"><h2>${tr('English videos','英语视频','فيديوهات الإنجليزية')} ${icon('arrow')}</h2><p>${tr('Practice English with 28 short clips and quizzes.','看 28 条短视频，练听力、做小测、复习英文表达。','تدرّب على الإنجليزية عبر ٢٨ مقطعًا قصيرًا واختبارات.')}</p></a>
+      </section>`;
+    if (location.hash === '#lessons') requestAnimationFrame(() => document.getElementById('lessons').scrollIntoView());
+  }
+
+  function controls() {
+    const toggle = (id, label) => `<button class="option" data-flag="${id}" aria-pressed="${state[id]}">${icon('check')}${label}</button>`;
+    return `<div class="listen-tools">
+      <button class="button button-primary" data-play="all"><span class="listen-icon">${icon('play')}</span><span class="all-label">${playAll}</span></button>
+      <button class="rate" data-flag="slow" aria-pressed="${state.slow}" aria-label="${tr('Slow playback','慢速播放','إبطاء الصوت')}" dir="ltr">${state.slow ? '0.75×' : '1×'}</button>
+      <div class="hints">${toggle('pinyin',tr('Pinyin','拼音','بينين'))}${toggle('meaning',tr('Translation','英译','الترجمة'))}</div>
+    </div>`;
+  }
+  function row(id) {
+    const { scene, line } = lines.get(id);
+    const saved = state.saved.includes(id);
+    return `<div class="line" data-line="${id}">
+      <button data-play="${id}" aria-label="${playLabel} · ${line.zh}"><span class="listen-icon">${icon('sound')}</span></button>
+      <div class="line-copy">
+        <strong dir="ltr" lang="zh">${line.zh}</strong>
+        <span class="pinyin" dir="ltr" lang="zh-Latn">${line.pinyin}</span>
+        <span class="translation" lang="${lang === 'zh' ? 'en' : lang}">${lang === 'ar' ? line.ar : line.en}</span>
+        ${savedView ? `<a href="${url(scene)}">${title(scene)} ${icon('arrow')}</a>` : ''}
+      </div>
+      <button data-save="${id}" aria-label="${saved ? remove : add} · ${line.zh}" title="${saved ? remove : add}" aria-pressed="${saved}">${icon('bookmark')}</button>
+    </div>`;
+  }
+  const back = `<a class="text-link return" href="index.html#lessons">${icon('back')} ${allLabel}</a>`;
+  function book() {
+    document.title = phrasebook + ' | tiktalk academy';
+    root.innerHTML = `<div class="container book">${back}<h1>${phrasebook}</h1>
+      <div class="book-languages"><strong>${tr('Mandarin','中文','الصينية')}</strong>
+        <a class="text-link" href="learn.html?mode=review">${tr('Review English phrases','复习英语表达','راجع عبارات الإنجليزية')} ${icon('arrow')}</a>
+      </div><p>${local}</p>
+      ${state.saved.length ? controls()+state.saved.map(row).join('') : `<div class="empty">${icon('bookmark')}<p>${tr('Tap the bookmark beside a line to practice it here.','点击对话旁的书签，就可以在这里复习那句话。','اضغط على علامة الحفظ بجانب أي جملة للتدرّب عليها هنا.')}</p><a class="button button-primary" href="${url(nextUp() || catalog[0])}">${tr('Open a lesson','去练习','افتح درسًا')} ${icon('arrow')}</a></div>`}
+    </div>`;
+  }
+  function lessonPage() {
+    state.last = lesson.id;
+    write();
+    document.title = title(lesson) + ' | tiktalk academy';
+    const i = catalog.indexOf(lesson);
+    const next = catalog[i+1];
+    root.innerHTML = `<div class="container lesson-page">
+      <div class="lesson-nav">${back}
+        <div class="steps" dir="ltr">${catalog.map(scene => `<a href="${url(scene)}" ${scene===lesson?'aria-current="step"':''} class="${state.done.includes(scene.id)?'complete':''}" title="${title(scene)}" aria-label="${title(scene)}">${number(scene)}</a>`).join('')}</div>
+      </div>
+      <div class="reading">
+        <div class="reading-aside">
+          <div class="story">
+            ${plate(lesson)}
+            <div class="eyebrow">${tr('Lesson ','第 ','الدرس ')}${number(lesson)}${lang === 'zh' ? ' 课' : ''}</div>
+            <h1>${title(lesson)}</h1>
+          </div>
+          <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p></aside>
+        </div>
+        <div class="dialogue">
+          ${controls()}${lesson.lines.map((line,index) => row(lesson.id + '-' + index)).join('')}
+        </div>
+        <section class="check">
+          <h2>${tr('Your turn','换你来说','دورك الآن')}</h2>
+          <p>${lesson.quiz.prompt[lang]}</p>
+          <div class="responses">${lesson.quiz.choices.map((phrase,n) => `<button data-choice="${n}" dir="ltr" lang="zh"><span>${'ABC'[n]}</span><b>${phrase}<small class="pinyin" lang="zh-Latn">${lesson.quiz.pinyin[n]}</small></b></button>`).join('')}</div>
+          <div id="result" role="status"></div>
+          <div class="after-check">
+            <a class="text-link" href="mandarin.html?saved">${icon('bookmark')} ${phrasebook}</a>
+            <a class="button button-secondary" id="nextScene" href="${next ? url(next) : 'index.html#lessons'}">${next ? title(next) : allLabel} ${icon('arrow')}</a>
+          </div>
+        </section>
+      </div>
+    </div>`;
+  }
+  function answer(button) {
+    const correct = Number(button.dataset.choice) === lesson.quiz.correct;
+    const feedback = root.querySelector('#result');
+    const link = root.querySelector('#nextScene');
+    button.classList.add(correct ? 'right' : 'miss');
+    button.disabled = true;
+    if (!correct) {
+      feedback.textContent = tr('Try another answer. The usage note may help.', '再试一次，可以参考用法笔记。', 'جرّب إجابة أخرى. راجع الملاحظة اللغوية.');
+      return;
+    }
+    root.querySelectorAll('[data-choice]').forEach(b => { b.disabled = true; });
+    button.insertAdjacentHTML('beforeend',icon('check'));
+    feedback.innerHTML = `<strong>${tr('That’s right.','答对了！','صحيح!')}</strong> ${lesson.quiz.why[lang]}`;
+    if (!state.done.includes(lesson.id)) state.done.push(lesson.id);
+    root.querySelector('[aria-current="step"]').classList.add('complete');
+    write();
+    const next = nextUp();
+    link.className = 'button button-primary';
+    link.href = next ? url(next) : 'index.html#lessons';
+    link.innerHTML = (next ? title(next) : allLabel) + icon('arrow');
+    if (!next) feedback.insertAdjacentHTML('beforeend', `<p>${tr('All six lessons complete.','六节课全部完成。','أكملت الدروس الستة.')}</p>`);
+    link.focus({preventScroll:true});
+    link.scrollIntoView({block:'nearest'});
+  }
+  function updateFlags() {
+    root.classList.toggle('no-pinyin', !state.pinyin);
+    root.classList.toggle('no-meaning', !state.meaning);
+  }
+  function draw() {
+    if (home) homePage();
+    else if (savedView) book();
+    else lessonPage();
+    updateFlags();
+  }
+  draw();
+
+  // Reuse one player across turns so sequential playback works on mobile.
+  const player = new Audio();
+  let active, gap, run = 0;
+  function mark(button, playing) {
+    if (!button) return;
+    const all = button.dataset.play === 'all';
+    button.classList.toggle('playing', playing);
+    button.querySelector('.listen-icon').innerHTML = icon(playing ? 'stop' : all ? 'play' : 'sound');
+    if (all) button.querySelector('.all-label').textContent = playing ? stopLabel : playAll;
+    else button.setAttribute('aria-label', (playing ? stopLabel : playLabel) + ' · ' + lines.get(button.dataset.play).line.zh);
+  }
+  function stop() {
+    ++run;
+    clearTimeout(gap);
+    player.onended = player.onerror = null;
+    player.pause();
+    root.querySelectorAll('.playing').forEach(b => mark(b,false));
+    active = null;
+  }
+  function listen(button) {
+    const continuing = active === button || button.classList.contains('playing');
+    stop();
+    if (continuing) return;
+    active = button;
+    const token = run;
+    const id = button.dataset.play;
+    const queue = id === 'all' ? [...root.querySelectorAll('[data-line]')].map(el => el.dataset.line) : [id];
+    mark(button,true);
+    function playNext() {
+      if (run !== token) return;
+      const lineId = queue.shift();
+      if (!lineId) return stop();
+      const current = root.querySelector(`[data-play="${lineId}"]`);
+      mark(current,true);
+      player.src = 'assets/audio/' + lineId + '.mp3';
+      player.playbackRate = state.slow ? 0.75 : 1;
+      player.onended = () => {
+        mark(current,false);
+        if (queue.length) gap = setTimeout(playNext, state.slow ? 950 : 460);
+        else stop();
+      };
+      const failed = () => {
+        if (token !== run) return;
+        stop();
+        announce(tr('Audio couldn’t load. Tap to try again.', '音频暂时无法载入，请点击重试。', 'تعذّر تحميل الصوت. اضغط للمحاولة مجددًا.'));
+      };
+      player.onerror = failed;
+      player.play().catch(failed);
+    }
+    playNext();
+  }
+
+  root.addEventListener('click', event => {
+    const b = event.target.closest('button');
+    if (!b) return;
+    const { category, play, save, choice, flag } = b.dataset;
+    if (category !== undefined) {
+      root.querySelectorAll('[data-category]').forEach(el => el.setAttribute('aria-pressed', String(el === b)));
+      root.querySelectorAll('[data-group]').forEach(el => { el.hidden = category!=='0' && el.dataset.group!==category; });
+    }
+    if (play) listen(b);
+    if (choice !== undefined) answer(b);
+    if (save) {
+      const wasSaved = state.saved.includes(save);
+      state.saved = wasSaved ? state.saved.filter(id => id !== save) : [save, ...state.saved];
+      b.setAttribute('aria-pressed',String(!wasSaved));
+      b.title = wasSaved ? add : remove;
+      b.setAttribute('aria-label', b.title + ' · ' + lines.get(save).line.zh);
+      announce(wasSaved ? tr('Removed from phrasebook','已移出收藏夹','حُذفت من عباراتك') : tr('Saved to phrasebook','已加入收藏夹','حُفظت في عباراتك'));
+      write();
+      if (savedView) {
+        stop();
+        book();
+      }
+    }
+    if (flag) {
+      state[flag] = !state[flag];
+      b.setAttribute('aria-pressed',String(state[flag]));
+      if (flag === 'slow') {
+        player.playbackRate = state.slow ? 0.75 : 1;
+        b.textContent = player.playbackRate + '×';
+      }
+      updateFlags();
+      write();
+    }
+  });
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) { read(); draw(); }
+  });
+};

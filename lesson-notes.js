@@ -17,7 +17,7 @@ window.LESSON_NOTES = {
   A014: [2, 'daily', 'Knock on the door', 'Please knock on the door.', 'Tap 轻敲，knock 敲门，bang on 用力砰砰敲。', 'Tap نقر خفيف؛ knock طرق؛ bang on طرق بقوة.'],
   A016: [2, 'food', 'Calories', 'This meal has 500 calories.', 'Calories：衡量食物能量的单位。', 'Calories: وحدات لقياس الطاقة في الطعام.'],
   A017: [1, 'daily', 'Open / closed', 'The shop is open.', 'Open：开着的；closed：关着的。', 'Open: مفتوح؛ closed: مغلق.'],
-  A018: [1, 'daily', 'Can I try it on?', 'Can I try it on?', '买衣服时可以这样问：“我能试穿吗？”', 'اسأل في متجر الملابس: هل يمكنني تجربته؟'],
+  A018: [1, 'daily', 'Can I try it on?', 'I like this jacket. Can I try it on?', '买衣服时可以这样问：“我能试穿吗？”', 'اسأل في متجر الملابس: هل يمكنني تجربته؟'],
   A019: [1, 'daily', "That's it", "That's it. We are done.", 'That’s it 可以表示“就这些，完成了”。', 'يمكن أن تعني That’s it: هذا كل شيء، انتهينا.'],
   A020: [3, 'work', 'Characteristic', 'Patience is a useful characteristic.', 'Characteristic：特征或特质。', 'Characteristic: صفة أو سمة مميزة.'],
   A021: [3, 'daily', 'Gullible', "Don't be so gullible.", 'Gullible：容易轻信或受骗的。', 'Gullible: ساذج وسهل الخداع.'],
