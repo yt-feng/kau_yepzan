@@ -41,7 +41,7 @@ This repository is a static GitHub Pages site, so it does not yet contain a serv
 
 ## Content release
 
-The Mandarin reader uses two alternating synthesized voices generated locally with [Kokoro 1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). For every line keep `assets/audio/{lesson-id}-{zero-based-line-number}.mp3` in sync with the text. Lessons use the six cells in `assets/scenes.webp` in reading order. Display settings, saved lines and solved checks use the separate `tiktalk.mandarin.v1` browser storage key.
+The Mandarin reader uses two alternating synthesized voices, `zh-CN-XiaoxiaoNeural` and `zh-CN-YunxiNeural`, recorded in advance using the [edge-tts client](https://github.com/rany2/edge-tts). Learners play the static audio without contacting the speech service. The normal playback gap is 340 ms, with 950 ms for slow practice. Bump the track version in `mandarin.js` and the matching script versions on the home and reader pages when updating voice files. For every line keep `assets/audio/{lesson-id}-{zero-based-line-number}.mp3` in sync with the text. Lessons use the six cells in `assets/scenes.webp` in reading order. Display settings, saved lines and solved checks use the separate `tiktalk.mandarin.v1` browser storage key.
 
 The English catalog has 28 teaching clips. Topic and difficulty labels are editorial groupings for this catalog, not certified proficiency levels. Chinese and Arabic are also interface/phrase-note languages; they are not additional video-course catalogs. Video-native captions may still contain Arabic. Learning notes are not synchronized subtitles.
 

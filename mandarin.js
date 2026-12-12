@@ -207,6 +207,19 @@ window.startMandarin = function () {
 
   // Reuse one player across turns so sequential playback works on mobile.
   const player = new Audio();
+  const trackUrl = id => 'assets/audio/' + id + '.mp3?v=20261212-2';
+  // Load the next turn while the current speaker is talking. A slow or failed
+  // prefetch falls back to the normal player URL, including on replay.
+  const prepared = new Map();
+  async function prepare(id, token) {
+    if (!id || prepared.has(id)) return;
+    try {
+      const response = await fetch(trackUrl(id));
+      if (!response.ok) return;
+      const blob = await response.blob();
+      if (token === run && !prepared.has(id)) prepared.set(id, URL.createObjectURL(blob));
+    } catch { /* Normal playback can still fetch the file directly. */ }
+  }
   let active, gap, run = 0;
   function mark(button, playing) {
     if (!button) return;
@@ -239,11 +252,11 @@ window.startMandarin = function () {
       if (!lineId) return stop();
       const current = root.querySelector(`[data-play="${lineId}"]`);
       mark(current,true);
-      player.src = 'assets/audio/' + lineId + '.mp3';
+      player.src = prepared.get(lineId) || trackUrl(lineId);
       player.playbackRate = state.slow ? 0.75 : 1;
       player.onended = () => {
         mark(current,false);
-        if (queue.length) gap = setTimeout(playNext, state.slow ? 950 : 460);
+        if (queue.length) gap = setTimeout(playNext, state.slow ? 950 : 340);
         else stop();
       };
       const failed = () => {
@@ -253,6 +266,7 @@ window.startMandarin = function () {
       };
       player.onerror = failed;
       player.play().catch(failed);
+      if (queue.length) void prepare(queue[0], token);
     }
     playNext();
   }
@@ -291,7 +305,11 @@ window.startMandarin = function () {
       write();
     }
   });
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', () => {
+    stop();
+    prepared.forEach(src => URL.revokeObjectURL(src));
+    prepared.clear();
+  });
   window.addEventListener('pageshow', event => {
     if (event.persisted) { read(); draw(); }
   });
