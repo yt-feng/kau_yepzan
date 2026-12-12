@@ -1,0 +1,49 @@
+TikTalk Chinese–English dictionary
+
+The dictionary data in words.txt is adapted from CC-CEDICT, maintained by
+the CC-CEDICT community and published by MDBG.
+CEDICT - Copyright (C) 1997, 1998 Paul Andrew Denisowski
+
+Project and contributors   https://cc-cedict.org/wiki/
+Source download            https://www.mdbg.net/chinese/dictionary?page=cedict
+Source release             2026-12-11T09:06:54Z
+Uncompressed SHA-256       fa472128ae9ea140d00982ac7c5dff73b5d515eccac3a6eff600b0e22171dbfb
+Source entries             125,571
+TikTalk additions          27
+Total entries              125,598
+
+Changes by TikTalk include additional classroom phrases, ranking, HSK tags,
+pinyin search keys, a compact column format and tone marks in the reader.
+The adapted dictionary is shared under the same Creative Commons
+Attribution-ShareAlike 4.0 International license.
+https://creativecommons.org/licenses/by-sa/4.0/
+No endorsement by the original authors is implied.
+
+HSK tags are a lookup aid, assigned by simplified headword using the
+2021 levels (n1 through n7) in Complete HSK Vocabulary by Yanis Zafirópulos.
+Level 7 covers levels 7–9. A tag need not apply to every sense of a word.
+https://github.com/drkameleon/complete-hsk-vocabulary
+Revision 7ac65bf1a6387d35f1ade478906172a19311c7f9
+Snapshot 52d8e64ba65a6db4a38ea34302c6de5df53cdb5145254b25edcbf93b80676434
+
+MIT License
+
+Copyright (c) 2026 Yanis Zafirópulos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

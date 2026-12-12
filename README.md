@@ -33,6 +33,18 @@ This repository contains the multilingual website for:
 - media-resolver/ — Vercel endpoint that requests an active playback URL when a lesson opens
 - .github/workflows/deploy.yml — GitHub Pages deployment workflow
 
+## In-context study
+
+The [dictionary](https://tiktalk.ac/tools.html?mode=dictionary), [translator](https://tiktalk.ac/tools.html?mode=translate) and [vocabulary deck](https://tiktalk.ac/tools.html?mode=review) also open inside a lesson. A lesson word retains its original sentence and its meaning in that turn. The open-book button opens a sentence for reconstruction or a listen-and-repeat comparison. Use Role-play to practice either side. Typed characters and pinyin work without a microphone.
+
+- `study-data.js` supplies word boundaries, contextual senses and 18 recorded variations on the 24 lines. `example-translations.js` adds matching Chinese and Arabic for the 28 original English examples. Course translations in any of the six directions work without an external translator.
+- `study.js` manages the shared tools and their in-panel navigation. `study-core.js` handles matching, scene suggestions, exercise tokens, optional locally generated English recall cues and FSRS reviews. The review deck uses `tiktalk.vocabulary.v1`. The lesson phrasebook and video review stores retain their existing keys.
+- `dictionary-core.js` reads [CC-CEDICT and HSK data](assets/dictionary/NOTICE.txt) on first use. See `scripts/build_dictionary.py` to refresh the dataset. Searches are processed in memory. Course chunks use editorial glosses first. Other text uses longest matches and may have more than one possible reading.
+- `translation-core.js` has separate on-device and explicitly requested online paths. See [translation behavior and data handling](docs/translation.md). No automatic online fallback. The optional English cue checks for an already available browser language model and never initiates a model download itself.
+- `coach.js` compares typed or recognized responses to a curated set of accepted replies. It offers contextual alternatives, hints for common mix-ups and a retry round. `shadow.js` compares the relative pitch of a recording with the course take locally using YIN. It releases audio on exit. Speech recognition for role-play can use an external browser service. Neither tool assigns pronunciation grades.
+- `assets/study/` contains the 18 variation recordings and multi-character word audio, synthesized in advance with Xiaoxiao. Other dictionary pronunciations can use the browser’s Mandarin voice. Single-word synthesis can vary on polyphonic characters.
+- Licensed dependencies under `assets/vendor/` are loaded only when needed. [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), [pinyin-pro](https://github.com/zh-lx/pinyin-pro) and [Hanzi Writer](https://github.com/chanind/hanzi-writer) use their respective MIT licenses. The 9,574 stroke guides are grouped by code point into 256 local gzip files under the separate [Arphic Public License](assets/strokes/ARPHICPL.TXT). [Glyph credits](assets/strokes/COPYING.md). Rebuild from pinned npm distributions using `scripts/build_study_assets.cjs`.
+
 ## Payment boundary
 
 The published Chinese Foundations + Practice bundle is connected to Paddle Checkout through Paddle.js. The site contains only Paddle's public client-side token and the public price reference for the USD 199 one-time course path. Paddle documents client-side tokens as the browser-safe credential for Paddle.js; API keys and webhook secrets are not included here.
@@ -51,7 +63,7 @@ See `docs/product-direction.md` for the intended product structure and next cont
 
 The KAU course cards remain a public scaffold for the lesson content. Upload the final lesson files, learning outcomes, and access rules as they are ready. The bundle price is already configured in Paddle and the other course paths remain inquiry-based until their content and prices are published.
 
-Paid enrollment is reserved for the digital course products. Translation and one-to-one support remain separate inquiry-based services.
+Paid enrollment is reserved for the digital course products. Human translation and one-to-one support remain separate inquiry-based services. The self-study translation tool is free.
 
 ## Contact
 

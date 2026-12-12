@@ -203,6 +203,13 @@ document.addEventListener('keydown', event => {
 const active = { home:'navHome', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
   products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn' };
 $(active[pageKey])?.setAttribute('aria-current', 'page');
+setText('navDict',tr('Dictionary','词典','القاموس'));
+setText('navTranslate',tr('Translate','翻译','الترجمة'));
+$('quickLookup').setAttribute('aria-label',$('navDict').textContent);
+setText('toolHeading',tr('Chinese dictionary & translation','中文词典与翻译','قاموس الصينية والترجمة'));
+if (window.startStudy) {
+  for (const id of ['navDict','quickLookup','navTranslate']) $(id).dataset.tool=id==='navTranslate'?'translate':'dictionary';
+}
 const phraseLabel = tr('Phrasebook','收藏夹','عباراتي');
 $('phrasebook').innerHTML = icon('bookmark') + '<span>' + phraseLabel + '</span>';
 $('phrasebook').setAttribute('aria-label', phraseLabel);
@@ -335,3 +342,4 @@ renderProducts();
 renderServices();
 renderCheckout();
 renderSuccess();
+if (window.startStudy) window.startStudy();

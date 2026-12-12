@@ -389,3 +389,29 @@ aside .summary-box { padding:0; }
 @media(prefers-reduced-motion:reduce) {
   *,*:before,*:after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
 }
+
+/* Study tools stay in the header even on the catalog and policy pages. */
+#quickLookup { display:none; }
+.nav-shell { gap:16px; }
+.site-nav { gap:clamp(15px,2.05vw,31px); }
+.site-nav a { white-space:nowrap; }
+@media (min-width:961px) and (max-width:1199px) {
+  .nav-shell { width:94%; }
+  .site-nav { font-size:14px; gap:14px; }
+  .tools { gap:10px; }
+  .language { padding-inline-start:12px; }
+  .brand { font-size:32px; }
+}
+@media (min-width:961px) and (max-width:1060px) {
+  #phrasebook span { display:none; }
+}
+@media (max-width:960px) {
+  .site-nav { gap:0; }
+  #quickLookup { display:grid; place-items:center; width:32px; min-height:44px; }
+}
+@media(max-width:380px) {
+  .nav-shell { gap:6px; }
+  .brand { font-size:26px; gap:3px; }
+  .brand img { width:30px; height:30px; }
+  .language>.icon, #localeIcon { display:none; }
+}

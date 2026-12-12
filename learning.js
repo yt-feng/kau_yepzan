@@ -198,6 +198,7 @@ window.startLearning = function (lang) {
       <div class="clip-example">
         <small>${c.example}</small>
         <p lang="en" dir="ltr">${e(i.example)}</p>
+        <button class="clip-translate" data-study-line="${e(i.id)}">${window.tiktalk.icon('book')} ${window.tiktalk.tr('Translate & practice','翻译和练习','ترجم وتدرّب')}</button>
         <details id="clipMeaning"><summary>${c.meaning}</summary><p>${e(i.meaning)}</p></details>
       </div>
       <details class="clip-tailor">
@@ -286,7 +287,7 @@ window.startLearning = function (lang) {
   }
   function playCurrent() {
     const v = currentVideo();
-    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || document.hidden ||
+    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || document.querySelector('.study-drawer[open]') || document.hidden ||
         !$('practice').hidden || manuallyPaused) return;
     v.play().catch(() => { /* A browser may require a tap on the play button. */ });
   }

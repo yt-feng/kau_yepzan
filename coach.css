@@ -1,0 +1,82 @@
+/* Conversation practice. Use the reader's paper, type and local illustrations. */
+html:has(.tk-coach[open]) { overflow:hidden; }
+.tk-coach {
+  --tc-space:clamp(18px,4.2vw,30px);
+  background:var(--paper); color:var(--ink); font:400 16px/1.55 var(--sans);
+  border:0; border-radius:16px; box-shadow:0 14px 58px #191f1b33;
+  width:min(548px, calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 32px);
+  padding:0 var(--tc-space) var(--tc-space); overscroll-behavior:contain; overflow-wrap:anywhere;
+}
+.tk-coach::backdrop { background:rgb(20 26 19 / .5); }
+.tk-coach .tc-head {
+  display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) 42px; gap:16px;
+  position:sticky; top:0; z-index:1; background:var(--paper); border-bottom:1px solid var(--line);
+  padding-block:20px; margin-block-end:18px;
+}
+.tk-coach .scene-art { width:92px; aspect-ratio:2; border-radius:5px; }
+.tk-coach h2 { font-size:clamp(22px,5vw,29px); line-height:1.12; }
+.tk-coach .tc-kicker { color:var(--red); font:700 12px/1.4 var(--sans); letter-spacing:.06em; margin-block-end:5px; }
+.tk-coach .tc-close,.tk-coach [data-clip] {
+  width:42px; height:42px; display:grid; place-items:center; border-radius:50%; flex:none;
+}
+.tk-coach .tc-close:hover,.tk-coach [data-clip] { background:var(--soft); }
+.tk-coach [data-clip]:is(:hover,[aria-pressed="true"]) { color:white; background:var(--red); }
+.tk-coach .tc-line { display:flex; align-items:flex-start; gap:14px; margin-top:8px; }
+.tk-coach .tc-line + .tc-line { padding-top:14px; margin-top:14px; border-top:1px solid var(--line); }
+.tk-coach .tc-phrase { display:grid; }
+.tk-coach .tc-phrase strong { font:550 22px/1.5 var(--sans); }
+.tk-coach .tc-phrase span { color:#955031; font-size:15px; }
+.tk-coach[dir="rtl"] .tc-phrase > *, .tk-coach[dir="rtl"] .tc-yours { text-align:right; }
+.tk-coach .tc-line p { font-size:15px; color:var(--muted); margin-top:3px; }
+.tk-coach .tc-partner { padding-bottom:20px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+.tk-coach :is(.tc-role,.tc-options,.tc-footer) { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:4px 18px; }
+.tk-coach .tc-role { margin-bottom:5px; }
+.tk-coach .tc-role h3,.tk-coach .tc-label { font:650 14px/1.45 var(--sans); color:var(--muted); letter-spacing:normal; }
+.tk-coach .tc-role h3 { color:var(--green); }
+.tk-coach .tc-label { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 10px; }
+.tk-coach .tc-label .tc-study { margin-block:-8px; min-height:40px; font-weight:550; color:var(--muted); font-size:13px; }
+.tk-coach .tc-label .tc-study:hover { color:var(--red); }
+.tk-coach .tc-study .icon { width:16px; height:16px; }
+.tk-coach h3[tabindex="-1"]:focus { outline:none; }
+.tk-coach .text-link { font-size:14px; gap:5px; }
+.tk-coach .button { font-size:15px; min-height:46px; padding:10px 20px; }
+.tk-coach button:disabled { background:var(--soft); color:var(--muted); }
+.tk-coach label { display:block; font-size:19px; font-weight:520; line-height:1.4; }
+.tk-coach .tc-entry { display:flex; margin-top:13px; gap:10px; }
+.tk-coach #tc-input {
+  min-width:0; flex:1; border:1px solid #aaafa5; background:#fffefa; border-radius:8px;
+  padding:9px 12px; font-size:17px; line-height:1.5;
+}
+.tk-coach[dir="rtl"] #tc-input:placeholder-shown { direction:rtl; }
+.tk-coach #tc-input::placeholder { font-size:16px; color:var(--muted); }
+.tk-coach #tc-input:focus { outline:2px solid var(--green); outline-offset:1px; }
+.tk-coach .tc-options { margin-top:7px; justify-content:flex-start; }
+.tk-coach [data-act="speak"][aria-pressed="true"] { color:var(--red); }
+.tk-coach [data-act="reveal"] { margin-inline-start:auto; color:var(--muted); }
+.tk-coach [data-act="reveal"]:hover { color:var(--red); }
+.tk-coach .tc-feedback:not(:empty),.tk-coach .tc-status:not(:empty) {
+  margin-top:10px; padding-inline-start:14px; border-inline-start:2px solid var(--red); font-size:15px;
+}
+.tk-coach .tc-feedback .tc-phrase { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.tk-coach .tc-feedback .tc-phrase strong { font-size:19px; }
+.tk-coach #tc-privacy { color:var(--muted); font-size:13px; margin-top:12px; }
+.tk-coach .tc-sample,.tk-coach .tc-footer,.tk-coach .tc-other { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
+.tk-coach .tc-sample .text-link { color:var(--green); }
+.tk-coach .tc-answer { display:flex; gap:6px; align-items:center; margin-block:14px; color:var(--green); font-size:27px; }
+.tk-coach .tc-yours { font-size:18px; margin-block-end:18px; }
+.tk-coach .tc-other .tc-phrase { margin-top:8px; }
+.tk-coach .tc-other strong { font-size:19px; }
+@media (max-width:480px), (max-height:540px) {
+  .tk-coach .tc-head { grid-template-columns:minmax(0,1fr) 42px; gap:10px; padding-block:14px; margin-block-end:14px; }
+  .tk-coach .scene-art { display:none; }
+  .tk-coach .tc-entry,.tk-coach .tc-options { column-gap:10px; }
+  .tk-coach .tc-role { column-gap:10px; }
+  .tk-coach .tc-line { gap:10px; }
+  .tk-coach .tc-phrase strong { font-size:20px; }
+  .tk-coach .tc-partner { padding-bottom:12px; margin-bottom:6px; }
+  .tk-coach label { font-size:17px; }
+  .tk-coach .button { padding-inline:14px; }
+}
+@media (max-height:420px) {
+  .tk-coach .tc-head { position:static; }
+}

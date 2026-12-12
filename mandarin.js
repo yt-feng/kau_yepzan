@@ -81,6 +81,10 @@ window.startMandarin = function () {
           </button>
         </div>
       </section>
+      <div class="container study-strip">
+        <a href="tools.html?mode=dictionary" data-tool="dictionary">${icon('book')}<strong>${tr('Dictionary','词典','القاموس')}</strong><span>${tr('Chinese, pinyin or English','查中文、拼音或英文','الصينية أو البينين أو الإنجليزية')}</span>${icon('arrow')}</a>
+        <a href="tools.html?mode=translate" data-tool="translate"><strong>${tr('Translate','翻译','الترجمة')}</strong><span>${tr('Turn a sentence into practice','把一句话变成练习','حوّل جملة إلى تمرين')}</span>${icon('arrow')}</a>
+      </div>
       <section class="container scene-list" id="lessons">
         <div class="lessons-heading">
           <h2>${tr('Free lessons','免费小课','دروس مجانية')}${returning ? `<small>${state.done.length} / ${catalog.length} ${doneLabel}</small>` : ''}</h2>
@@ -113,14 +117,18 @@ window.startMandarin = function () {
   function row(id) {
     const { scene, line } = lines.get(id);
     const saved = state.saved.includes(id);
+    const words = window.TikStudyData?.turns.find(item=>item.id===id)?.parts;
+    const zh = words?.map(({text})=>/\p{Script=Han}/u.test(text)?`<button type="button" data-lookup="${text}">${text}</button>`:text).join('')||line.zh;
+    const breakdown=tr('Study sentence','拆解这句话','ادرس الجملة');
     return `<div class="line" data-line="${id}">
       <button data-play="${id}" aria-label="${playLabel} · ${line.zh}"><span class="listen-icon">${icon('sound')}</span></button>
       <div class="line-copy">
-        <strong dir="ltr" lang="zh">${line.zh}</strong>
+        <strong dir="ltr" lang="zh">${zh}</strong>
         <span class="pinyin" dir="ltr" lang="zh-Latn">${line.pinyin}</span>
         <span class="translation" lang="${lang === 'zh' ? 'en' : lang}">${lang === 'ar' ? line.ar : line.en}</span>
         ${savedView ? `<a href="${url(scene)}">${title(scene)} ${icon('arrow')}</a>` : ''}
       </div>
+      <button data-study-line="${id}" aria-label="${breakdown} · ${line.zh}" title="${breakdown}">${icon('book')}</button>
       <button data-save="${id}" aria-label="${saved ? remove : add} · ${line.zh}" title="${saved ? remove : add}" aria-pressed="${saved}">${icon('bookmark')}</button>
     </div>`;
   }
@@ -131,6 +139,7 @@ window.startMandarin = function () {
       <div class="book-languages"><strong>${tr('Mandarin','中文','الصينية')}</strong>
         <a class="text-link" href="learn.html?mode=review">${tr('Review English phrases','复习英语表达','راجع عبارات الإنجليزية')} ${icon('arrow')}</a>
       </div><p>${local}</p>
+      <a href="tools.html?mode=review" class="book-review" data-tool="review">${icon('book')} ${tr('My words','生词本','كلماتي')}<span data-word-count></span><small data-word-due hidden></small>${icon('arrow')}</a>
       ${state.saved.length ? controls()+state.saved.map(row).join('') : `<div class="empty">${icon('bookmark')}<p>${tr('Tap the bookmark beside a line to practice it here.','点击对话旁的书签，就可以在这里复习那句话。','اضغط على علامة الحفظ بجانب أي جملة للتدرّب عليها هنا.')}</p><a class="button button-primary" href="${url(nextUp() || catalog[0])}">${tr('Open a lesson','去练习','افتح درسًا')} ${icon('arrow')}</a></div>`}
     </div>`;
   }
@@ -154,7 +163,10 @@ window.startMandarin = function () {
           <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p></aside>
         </div>
         <div class="dialogue">
-          ${controls()}${lesson.lines.map((line,index) => row(lesson.id + '-' + index)).join('')}
+          ${controls()}
+          <div class="dialogue-guide"><span>${tr('Tap a word for its meaning.','点中文词语查释义。','اضغط على الكلمة لمعرفة معناها.')}</span>
+          <button class="text-link" data-coach>${icon('audio')} ${tr('Role-play','角色对练','تبادل الأدوار')}</button></div>
+          ${lesson.lines.map((line,index) => row(lesson.id + '-' + index)).join('')}
         </div>
         <section class="check">
           <h2>${tr('Your turn','换你来说','دورك الآن')}</h2>
@@ -279,6 +291,7 @@ window.startMandarin = function () {
       root.querySelectorAll('[data-category]').forEach(el => el.setAttribute('aria-pressed', String(el === b)));
       root.querySelectorAll('[data-group]').forEach(el => { el.hidden = category!=='0' && el.dataset.group!==category; });
     }
+    if (b.hasAttribute('data-coach')) {stop();window.TikCoach.open(lesson,lang);}
     if (play) listen(b);
     if (choice !== undefined) answer(b);
     if (save) {
@@ -292,6 +305,7 @@ window.startMandarin = function () {
       if (savedView) {
         stop();
         book();
+        document.dispatchEvent(new Event('studycount'));
       }
     }
     if (flag) {
@@ -305,6 +319,7 @@ window.startMandarin = function () {
       write();
     }
   });
+  document.addEventListener('studyopen',stop);
   window.addEventListener('pagehide', () => {
     stop();
     prepared.forEach(src => URL.revokeObjectURL(src));
