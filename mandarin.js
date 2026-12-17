@@ -20,7 +20,6 @@ window.startMandarin = function () {
   const add = tr('Save to phrasebook', '加入收藏夹', 'احفظ في عباراتي');
   const remove = tr('Remove from phrasebook', '移出收藏夹', 'احذف من عباراتي');
   const allLabel = tr('All lessons', '全部小课', 'جميع الدروس');
-  const startLabel = tr('Start first lesson', '开始第一课', 'ابدأ الدرس الأول');
   const phrasebook = tr('My phrasebook', '我的收藏夹', 'عباراتي');
   const local = tr('Saved in this browser.', '仅保存在当前浏览器。', 'محفوظ في هذا المتصفّح.');
   const state = {saved: [], done: [], last: '', pinyin: true, meaning: true, slow: false};
@@ -62,15 +61,19 @@ window.startMandarin = function () {
     const returning = Boolean(state.last || state.done.length);
     const categories = [tr('All','全部','الكل'), tr('Food & drink','美食','المأكولات'), tr('Out & about','出行','التنقّل'), tr('Social','社交','التواصل')];
     const tags = {noodles:1, tea:1, market:1, metro:2, friends:3, photo:3};
+    let library;
+    try { library=window.LearningCore.read(localStorage); } catch { library=window.LearningCore.defaults(); }
+    const count=Object.keys(library.postcards).filter(k=>window.TikRounds.picture(k)&&library.postcards[k]?.earned>0).length;
     root.innerHTML = `<section class="container home-hero">
         <div class="introduction">
-          <div class="eyebrow">${tr('Mandarin for beginners','零基础普通话','الصينية للمبتدئين')}</div>
-          <h1>${tr('Chinese for<br><em>everyday life.</em>','日常中文，<br><em>从点碗面开始。</em>','الصينية في<br><em>حياتك اليومية</em>')}</h1>
-          <p>${tr('Order lunch, ask for directions, or make plans with a friend. Listen to short conversations and practice each line.','在小面馆点一碗面，出门问路，和朋友约时间。听一段对话，再跟着一句句说。','اطلب غداءك، أو اسأل عن الطريق، أو اتفق مع صديق على موعد. استمع إلى محادثات قصيرة وتدرّب جملة بجملة.')}</p>
+          <div class="eyebrow">${tr('English & Mandarin','英语和中文','الإنجليزية والصينية')}</div>
+          <h1>${tr('Relax and<br><em>keep learning.</em>','放轻松，<br><em>慢慢学。</em>','استرخِ<br><em>وواصل التعلّم</em>')}</h1>
+          <p>${tr('Play with a line from a short English video or order noodles in Mandarin. One little conversation at a time.','听一段英语，拼出一句话。也可以走进中文面馆，点一碗牛肉面。每次来，轻松学一句。','جرّب جملة من فيديو إنجليزي قصير، أو اطلب طبق نودلز بالصينية. تعلّم محادثة صغيرة كل مرة.')}</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="${url(target || first)}">${!returning ? startLabel : target ? tr('Continue lesson ', '继续第 ', 'تابع الدرس ') + number(target) + (lang === 'zh' ? ' 课' : '') : tr('Review lessons','重新练习','راجع الدروس')} ${icon('arrow')}</a>
-            <a class="text-link" href="#lessons">${tr('Browse lessons','浏览小课','تصفّح الدروس')} ${icon('down')}</a>
+            <a class="button button-primary" href="learn.html?play=round">${icon('play')} ${tr('Play in English','玩英语听力','العب بالإنجليزية')}</a>
+            <a class="text-link" href="${url(target || first)}">${returning && target ? tr('Continue Mandarin','继续学中文','تابع الصينية') : tr('Try Mandarin','练中文','جرّب الصينية')} ${icon('arrow')}</a>
           </div>
+          <a class="home-album" href="learn.html?play=album"><img src="./logo.svg" alt="">${count?tr('My postcards','我的明信片','بطاقاتي البريدية')+' · '+count+' / 28':tr('Collect a postcard with each new phrase','每学一句，收集一张明信片','اجمع بطاقة بريدية مع كل عبارة جديدة')} ${icon('arrow')}</a>
         </div>
         <div class="poster">
           <img src="assets/noodle-shop.webp" width="1536" height="1024" fetchpriority="high" alt="${tr('A customer ordering beef noodles at a street stall','食客在街边面馆点牛肉面','زبونة تطلب النودلز في مطعم شعبي')}">
@@ -148,6 +151,7 @@ window.startMandarin = function () {
     write();
     document.title = title(lesson) + ' | tiktalk academy';
     const i = catalog.indexOf(lesson);
+    const clip=Object.keys(window.TikRounds.pairs).find(k=>window.TikRounds.pairs[k]===lesson.id);
     const next = catalog[i+1];
     root.innerHTML = `<div class="container lesson-page">
       <div class="lesson-nav">${back}
@@ -161,6 +165,7 @@ window.startMandarin = function () {
             <h1>${title(lesson)}</h1>
           </div>
           <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p></aside>
+          ${clip?`<a class="lesson-english" href="learn.html#${clip}">${icon('play')} ${params.get('from')===clip ? tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي'):tr('Try an English clip','试试英语短片','جرّب فيديو بالإنجليزية')} ${icon('arrow')}</a>`:''}
         </div>
         <div class="dialogue">
           ${controls()}

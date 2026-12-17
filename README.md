@@ -1,6 +1,6 @@
 # tiktalk academy
 
-Mandarin conversation lessons and short-video English practice at https://tiktalk.ac/.
+Relax and keep learning. Mandarin conversation lessons and short-video English practice at https://tiktalk.ac/.
 
 This repository contains the multilingual website for:
 
@@ -33,6 +33,10 @@ This repository contains the multilingual website for:
 - media-resolver/ — Vercel endpoint that requests an active playback URL when a lesson opens
 - .github/workflows/deploy.yml — GitHub Pages deployment workflow
 
+## English listening games
+
+All 28 English clips support [a listening round](https://tiktalk.ac/learn.html?play=round&lang=en#A010) with local example audio, word tiles or dictation, an applied question and a collectible phrase postcard. The video player also supports saving an A/B loop. See [listening rounds and research references](docs/rounds.md) for course pairings and review rules.
+
 ## In-context study
 
 The [dictionary](https://tiktalk.ac/tools.html?mode=dictionary), [translator](https://tiktalk.ac/tools.html?mode=translate) and [vocabulary deck](https://tiktalk.ac/tools.html?mode=review) also open inside a lesson. A lesson word retains its original sentence and its meaning in that turn. The open-book button opens a sentence for reconstruction or a listen-and-repeat comparison. Use Role-play to practice either side. Typed characters and pinyin work without a microphone.
@@ -57,7 +61,7 @@ The Mandarin reader uses two alternating synthesized voices, `zh-CN-XiaoxiaoNeur
 
 The English catalog has 28 teaching clips. Topic and difficulty labels are editorial groupings for this catalog, not certified proficiency levels. Chinese and Arabic are also interface/phrase-note languages; they are not additional video-course catalogs. Video-native captions may still contain Arabic. Learning notes are not synchronized subtitles.
 
-Preferences and answers are local to the browser. Ranking combines the chosen topics, three starting bands, recent first attempts, explicit difficulty feedback, and explanation preference. Review includes saved phrases, mistakes, and due expressions. A new scenario tests each expression before the learner opens its original wording or notes. Correct recognition schedules another look after 1, 2, 4, then 7 days. Same-day repeats count once. Existing saved phrases and answer records migrate from the earlier interface.
+Preferences and answers are local to the browser. Ranking combines the chosen topics, three starting bands, recent first attempts, explicit difficulty feedback, and explanation preference. Review includes saved phrases, mistakes, and due expressions. A new scenario tests each expression before the learner opens its original wording or notes. Independent recognition schedules another look after 1, 2, 4, then 7 days. An assisted round shortens the wait to at most ten minutes. Same-day repeats count once. Existing saved phrases and answer records migrate from the earlier interface.
 
 See `docs/product-direction.md` for the intended product structure and next content work.
 

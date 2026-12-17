@@ -80,7 +80,7 @@ const $ = id => document.getElementById(id);
 const pageKey = document.body.dataset.page;
 const path = location.pathname.split('/').pop();
 const pageTitles = {
-  home: tr('Learn Chinese through conversation','学说日常中文','تعلّم الصينية بالمحادثة'),
+  home: tr('Relax and keep learning','放轻松，慢慢学','استرخِ وواصل التعلّم'),
   learn: t.navLearn, products: t.productsPageTitle, services: t.servicesPageTitle,
   enrollment: t.checkoutTitle, success: tr('Checkout','结账','الدفع')
 };

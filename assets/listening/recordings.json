@@ -1,0 +1,147 @@
+{
+  "voice": "en-US-AriaNeural",
+  "rate": "-7%",
+  "client": "https://github.com/rany2/edge-tts",
+  "tracks": {
+    "A000": {
+      "text": "My employer is hiring.",
+      "durationMs": 1860,
+      "sha256": "8b473f0de047fc0abba08ffce7b6fc3672f62ae5d3eb9e3988a3bb9a313868ac"
+    },
+    "A001": {
+      "text": "They are my friends.",
+      "durationMs": 1500,
+      "sha256": "ad8c2ff97821397dfffd544a5bd06f435e62088be0e6493880a67d49a03b6999"
+    },
+    "A002": {
+      "text": "Please go on.",
+      "durationMs": 1230,
+      "sha256": "df2015cd86599ca801ba1e9e5cf30d9b0beaa131d122d39e8906cafbe6efb662"
+    },
+    "A003": {
+      "text": "The Night of Decree is significant in Islam.",
+      "durationMs": 2910,
+      "sha256": "4a319647250e2263d04e76897d82861dc439c55f3b44a94340a6255a20953ae4"
+    },
+    "A004": {
+      "text": "I know this song by heart.",
+      "durationMs": 1830,
+      "sha256": "6844c1ae1a71f5be27277e552bb47c9523a4623225975e9c8c324b37487a51f9"
+    },
+    "A005": {
+      "text": "Take a breath. Let it go.",
+      "durationMs": 2440,
+      "sha256": "c0237e9be3550058faee65f1d739422dbeef139e8af72656728e687e31843355"
+    },
+    "A006": {
+      "text": "Enough is enough. Please stop.",
+      "durationMs": 2670,
+      "sha256": "41aa7ae6c886a31149ad07c9b840e481be9e91978d844b5af2b007e790cc3160"
+    },
+    "A007": {
+      "text": "I have been here since Monday.",
+      "durationMs": 1970,
+      "sha256": "54eb93800ef66187f5757899df82aacfcbeafb1df02ef1aa75b56e12d0402914"
+    },
+    "A009": {
+      "text": "He gave the book to me.",
+      "durationMs": 1590,
+      "sha256": "8c301d07df7b82e0c1d791d5eb71acbacfa3f94f1d70131a60008fc24b5eb93f"
+    },
+    "A010": {
+      "text": "Tea or coffee? As you like.",
+      "durationMs": 2560,
+      "sha256": "dbd00ab125dbc637cf263bdd8688a66a86f9d06a4a70f63882a09cc06a6e827f"
+    },
+    "A011": {
+      "text": "Fill the cup. I feel happy.",
+      "durationMs": 2710,
+      "sha256": "d67cb5f0bd09e6da1045bc6c1a63bdcd453d620b555a806c13dbb307d75b580c"
+    },
+    "A012": {
+      "text": "Chicken contains protein.",
+      "durationMs": 1920,
+      "sha256": "b01ad4a79711c75a565e2bcb2a3dce3717f18a3c7fd688adf788ab8e2302c1d7"
+    },
+    "A013": {
+      "text": "I hate the heat.",
+      "durationMs": 1380,
+      "sha256": "5bb1eee13fa325bac26e9430eee265803570cd6e8349152ae56bca1957947807"
+    },
+    "A014": {
+      "text": "Please knock on the door.",
+      "durationMs": 1670,
+      "sha256": "3f53a96d668453e7511f629c4aa68afb881bf639e32f855bf55bc53f58ba1420"
+    },
+    "A016": {
+      "text": "This meal has 500 calories.",
+      "durationMs": 2530,
+      "sha256": "babcef99b2a7dab9969a6843348d4ecd2e4d9b7b5932e11ae11205e125fb8e1f"
+    },
+    "A017": {
+      "text": "The shop is open.",
+      "durationMs": 1530,
+      "sha256": "40dc09443aaecded742b7181c2af34dc597a05da3f46187e4fb2aa6ed798a647"
+    },
+    "A018": {
+      "text": "I like this jacket. Can I try it on?",
+      "durationMs": 3030,
+      "sha256": "6838155096a6c7366366637c1ef974667a9c87365439e3aed8b3611045b8e76d"
+    },
+    "A019": {
+      "text": "That's it. We are done.",
+      "durationMs": 2330,
+      "sha256": "ddcefda9c94de9fcde3ab8e6f4d7fa630f392eebd4676a79733d1a23a78f7a75"
+    },
+    "A020": {
+      "text": "Patience is a useful characteristic.",
+      "durationMs": 2530,
+      "sha256": "ad213ca9d3c8879de14e581d70a7fcc74124f61b9cfcd5b87352d115405cd246"
+    },
+    "A021": {
+      "text": "Don't be so gullible.",
+      "durationMs": 1660,
+      "sha256": "e0fc7905d8ddb7f9d17b1b48f9da5be9174d9ac6dc17b30f27fcff22d383f72a"
+    },
+    "A022": {
+      "text": "I'd like the salmon, please.",
+      "durationMs": 2110,
+      "sha256": "b0efc9130aefb2385cd14998b69ac11033745f85b4b63a4ce17b35f004ed5665"
+    },
+    "A023": {
+      "text": "I have a cough.",
+      "durationMs": 1330,
+      "sha256": "5f46642f3960da326ba6471bef3ded1b1d6e046c7be6cbc0ece077b17be65ca0"
+    },
+    "A024": {
+      "text": "Did you do it by yourself?",
+      "durationMs": 1760,
+      "sha256": "f13483e85885de87c02d9d0eda0744903f686f2ba97ff3756bc721a3833798ed"
+    },
+    "A025": {
+      "text": "You look tired today.",
+      "durationMs": 1590,
+      "sha256": "496d8c24c1b84272371f0d695baa5c9904113478b5adf044d288c43addd2bcfb"
+    },
+    "A026": {
+      "text": "I feel sick.",
+      "durationMs": 1270,
+      "sha256": "fd1d91ed2702144fd221fa47bd4a15d0f2d36208108145f672c00b5e5187acc1"
+    },
+    "A027": {
+      "text": "I want to read this book.",
+      "durationMs": 1690,
+      "sha256": "69b8f7d1f141ac79523a61a1cbca17b90ae9a82e30872e943c700e72fe931f56"
+    },
+    "A028": {
+      "text": "I live in a small apartment.",
+      "durationMs": 1940,
+      "sha256": "c052e2230bd285a3cf165f82306769ccd4256c656922c73934469999a2223e6c"
+    },
+    "A029": {
+      "text": "A dove is flying over the park.",
+      "durationMs": 2190,
+      "sha256": "a42a2a97ad6ce4af454995ce1215a51ecc437a5a96b32e09657785e84003f3ad"
+    }
+  }
+}

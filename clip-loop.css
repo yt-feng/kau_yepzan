@@ -1,0 +1,84 @@
+/* Keep listening tools out of the picture and the swipe viewport. */
+.video-stage .clip-loop {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  font-size: .84rem;
+}
+.clip-loop-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.learning-app .clip-loop-actions :is(select,button) {
+  min-height: 40px;
+  min-width: 40px;
+  width: auto;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background-color: transparent;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.learning-app .clip-loop-actions .clip-rate {
+  padding-inline: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.learning-app .clip-loop-actions .clip-back {
+  direction: ltr;
+  flex: 1 0 auto;
+}
+.learning-app .clip-loop-actions .clip-mark {
+  flex: 2 0 auto;
+  background: #e7efe7;
+  color: var(--green);
+  border-color: transparent;
+}
+.clip-loop-actions .clip-mark::before {
+  content: '↻';
+  display: inline-block;
+  margin-inline-end: 5px;
+  font: 1.12rem/1 var(--sans);
+  vertical-align: -.06em;
+}
+.learning-app .clip-marked .clip-mark { color: var(--paper); background: var(--green); }
+.learning-app .clip-loop-actions .clip-clear { font-size: 1.2rem; line-height: 1; }
+.learning-app .clip-loop-actions :is(button,select):hover { border-color: var(--green); }
+.learning-app .clip-loop-actions button:active { background: var(--ink); color: var(--paper); }
+@media (min-width:681px) {
+  .video-stage:has(.clip-loop) { row-gap: 10px; }
+}
+@media (max-width:680px) {
+  .clip-loop { margin-block-start: 8px; }
+  .learning-app .clip-loop-actions :is(select,button) { min-height: 44px; }
+  .learning-app .clip-loop-actions .clip-rate { font-size: 1rem; }
+}
+.clip-loop-meta {
+  display: flex;
+  gap: 0 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.clip-loop-meta .clip-loop-status:empty { display: none; }
+.clip-loop-meta .clip-loop-status:not(:empty) { padding-block: 6px; color: var(--green); }
+.learning-app .clip-loop-meta button:not(.button) {
+  min-height: 38px;
+  color: var(--green);
+  font-weight: 600;
+  text-align: start;
+  touch-action: manipulation;
+}
+.learning-app .clip-loop-meta .clip-remove:not(.button) { color: var(--muted); }
+.learning-app .clip-loop-meta button:not(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--red);
+}

@@ -1,6 +1,7 @@
 window.startLearning = function (lang) {
   const root = document.getElementById('learningApp');
   if (!root) return;
+  const {tr} = window.tiktalk;
   const C = window.LearningCore, c = window.LEARNING_COPY[lang];
   const languageDirection = lang === 'ar' ? 'rtl' : 'ltr';
   const e = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -25,7 +26,7 @@ window.startLearning = function (lang) {
   const topicName = topic => c.topics[C.TOPICS.indexOf(topic)];
   const getActive = () => ordered[active];
   const currentVideo = () => root.querySelector('.is-current video');
-  const persist = () => { if (!C.write(storage,state)) $('localNote').textContent = c.storageError; };
+  const persist = () => { const ok=C.write(storage,state); if (!ok) $('localNote').textContent = c.storageError; return ok; };
   const clock = seconds => Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
   const icons = {
     play: '<path d="M6 3v18l15-9z" fill="currentColor" stroke="none"/>',
@@ -46,7 +47,9 @@ window.startLearning = function (lang) {
   root.innerHTML = `
     <header class="learning-header">
       <h1>${c.title}</h1>
-      <button id="openPreferences">${icon('sliders')}${c.preferences}</button>
+      <div class="learning-utilities">
+        <button id="myCards"><img src="./logo.svg" width="26" height="26" alt=""><span>${tr('Postcards','明信片','البطاقات')}</span><bdi id="cardCount"></bdi></button>
+        <button id="openPreferences">${icon('sliders')}${c.preferences}</button></div>
     </header>
     <div class="learning-tabs">
       <button id="discoverTab">${c.discover}</button>
@@ -63,6 +66,7 @@ window.startLearning = function (lang) {
         <div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.discover}">
           <div id="feedTrack"></div>
         </div>
+        <div id="clipLoop" class="clip-loop" hidden></div>
       </div>
       <section id="lessonStudy" tabindex="-1">
         <div id="lessonNotes"></div>
@@ -91,7 +95,8 @@ window.startLearning = function (lang) {
             ${c.levels.map((level,index) => `<option value="${index+1}">${level}</option>`).join('')}
           </select>
         </div>
-        <label class="saved-filter"><input type="checkbox" id="savedFilter">${c.savedOnly}</label>
+        <div class="library-switches"><label class="saved-filter"><input type="checkbox" id="savedFilter">${c.savedOnly}</label>
+        <label class="saved-filter"><input type="checkbox" id="loopsFilter">${tr('Saved loops','收藏的片段','مقاطع التكرار المحفوظة')}</label></div>
         <div id="clipList"></div>
       </aside>
       <section id="learningProgress" aria-label="${c.progress}">
@@ -169,6 +174,7 @@ window.startLearning = function (lang) {
   function renderLibrary() {
     const q = searchText($('clipSearch').value);
     const items = source.filter(i =>
+      (!$('loopsFilter').checked || state.loops[i.id]) &&
       (!$('savedFilter').checked || state.favorites[i.id]) &&
       (!$('levelFilter').value || i.level === Number($('levelFilter').value)) &&
       (!$('topicFilter').value || i.topic === $('topicFilter').value) &&
@@ -178,16 +184,24 @@ window.startLearning = function (lang) {
     $('clipList').innerHTML = items.map(i => `
       <button data-clip="${i.id}">
         <span><b lang="en" dir="ltr">${e(i.phrase)}</b><small>${topicName(i.topic)} · ${c.levels[i.level-1]}</small></span>
-        <small dir="ltr">${clock(i.durationSeconds)}</small>
+        <small dir="ltr">${state.loops[i.id]?'↻ ':''}${clock(i.durationSeconds)}</small>
       </button>`).join('') || `<p>${c.noMatch}</p><button class="text-link" data-action="clear">${c.clear}</button>`;
     markCurrentClip();
   }
-  for (const id of ['clipSearch','topicFilter','levelFilter','savedFilter']) $(id).addEventListener('input',renderLibrary);
+  for (const id of ['clipSearch','topicFilter','levelFilter','savedFilter','loopsFilter']) $(id).addEventListener('input',renderLibrary);
   $('jumpToLibrary').onclick = () => {
     $('clipSearch').focus({preventScroll:true});
     $('clipLibrary').scrollIntoView({block:'start'});
   };
+  let progressTimer;
   function renderProgress() {
+    clearTimeout(progressTimer);
+    const now=Date.now();
+    const upcoming=Object.values(state.answers).map(a=>a?.dueAt).filter(at=>at>now);
+    if(upcoming.length)progressTimer=setTimeout(()=>{
+      renderProgress();
+      if(mode==='review' && !getActive())switchMode('review');
+    },Math.min(86400000, Math.min(...upcoming)-now+50));
     const m = C.metrics(source,state);
     $('todayCount').textContent = m.today + ' / ' + state.goal;
     $('recognizedCount').textContent = m.recognized;
@@ -214,8 +228,14 @@ window.startLearning = function (lang) {
       <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
       <h2 lang="en" dir="ltr">${e(i.phrase)}</h2>
       <p class="clip-meta">${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · <bdi>${clock(i.durationSeconds)}</bdi></p>
+      <button class="round-launch" data-action="round">
+        <span class="round-art"><span class="scene-art art-${window.TikRounds.picture(i.id)}"></span></span>
+        <span><strong>${state.postcards[i.id]?.earned ? tr('Play again','再玩一局','العب من جديد') : tr('Play a round','玩一局','العب جولة')}</strong>
+        <small>${tr('Listen, build and reply','听一句，拼一句，答一句','استمع ورتّب وأجب')}</small></span>
+        ${window.tiktalk.icon('arrow')}
+      </button>
       <div class="lesson-actions">
-        <button class="button button-primary" data-action="quiz">${c.quiz}</button>
+        <button class="button button-secondary" data-action="quiz">${c.quiz}</button>
         <button data-action="save"></button>
       </div>
       <div class="clip-example">
@@ -310,7 +330,7 @@ window.startLearning = function (lang) {
   }
   function playCurrent() {
     const v = currentVideo();
-    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || document.querySelector('.study-drawer[open]') || document.hidden ||
+    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || rounds.awake() || document.querySelector('.study-drawer[open]') || document.hidden ||
         !$('practice').hidden || manuallyPaused) return;
     v.play().catch(() => { /* A browser may require a tap on the play button. */ });
   }
@@ -334,7 +354,6 @@ window.startLearning = function (lang) {
         <div>
           <button data-action="play" aria-label="${c.play}">${icon('play')}</button>
           <button data-action="mute">${state.muted ? c.mute : c.sound}</button>
-          <button data-action="speed" aria-label="${c.speed}">${state.rate}×</button>
           <span dir="ltr">0:00</span>
         </div>
       </div>`;
@@ -342,6 +361,25 @@ window.startLearning = function (lang) {
     const bar = node.querySelector('.playback-bar'), toggle = node.querySelector('[data-action="play"]');
     const controller = new AbortController();
     request = controller;
+    const unmountLoop=window.ClipLoop.mount({
+      video:v, host:$('clipLoop'), lang,
+      saved:state.loops[i.id],
+      onSave:range=>{
+        const previous=state.loops[i.id];
+        if(range)state.loops[i.id]=range;
+        else delete state.loops[i.id];
+        if(!persist()) {
+          if(previous)state.loops[i.id]=previous;
+          else delete state.loops[i.id];
+          return false;
+        }
+        renderLibrary();
+        return true;
+      },
+      onRate:rate=>{state.rate=rate;persist();},
+      onPlay:()=>{manuallyPaused=false;playCurrent();}
+    });
+    controller.signal.addEventListener('abort',unmountLoop,{once:true});
     function status(value) {
       if (controller.signal.aborted || currentVideo() !== v) return;
       clearTimeout(timeout);
@@ -463,7 +501,7 @@ window.startLearning = function (lang) {
     if (delta > 0 && dirty && mode === 'discover') {
       const seen = ordered.slice(0,active+1);
       ordered = [...seen,...C.rank(source,state).filter(i => !seen.includes(i))];
-      active = index;
+      active = Math.min(index,ordered.length-1);
       dirty = false;
       paintFeed();
     } else {
@@ -484,7 +522,7 @@ window.startLearning = function (lang) {
     if (!action) return;
     if (action === 'clear') {
       $('clipSearch').value = $('topicFilter').value = $('levelFilter').value = '';
-      $('savedFilter').checked = false;
+      $('loopsFilter').checked = $('savedFilter').checked = false;
       renderLibrary();
       return;
     }
@@ -510,12 +548,7 @@ window.startLearning = function (lang) {
       b.textContent = state.muted ? c.mute : c.sound;
       persist();
     }
-    if (action === 'speed') {
-      const speeds = [.75,1,1.25];
-      v.playbackRate = state.rate = speeds[(speeds.indexOf(state.rate)+1)%speeds.length];
-      b.textContent = state.rate + '×';
-      persist();
-    }
+    if (action === 'round') rounds.start(i);
     if (action === 'retry') void loadCurrentVideo(true);
     if (['easy','hard','like','less'].includes(action)) {
       if (action === 'easy' || action === 'hard') {
@@ -563,7 +596,7 @@ window.startLearning = function (lang) {
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) prefs.close();
   };
   $('discoverTab').onclick = () => { if (mode !== 'discover') switchMode('discover',state.activeId); };
-  $('reviewTab').onclick = () => { if (mode !== 'review') switchMode('review'); };
+  $('reviewTab').onclick = () => switchMode('review');
   $('previousVideo').onclick = () => next(-1);
   $('nextVideo').onclick = () => next();
   const wheelStep = C.createWheelPager();
@@ -603,7 +636,32 @@ window.startLearning = function (lang) {
   });
   document.addEventListener('visibilitychange',() => document.hidden ? currentVideo()?.pause() : playCurrent());
   window.addEventListener('resize',() => { viewport.scrollTop = active*viewport.clientHeight; });
+  const rounds=window.createRounds({
+    items:source, getState:()=>state, topicName,
+    pause:()=>currentVideo()?.pause(),
+    resume:()=>{
+      if(mode==='discover' && $('practice').hidden) {
+        const launch=getActive() && root.querySelector('[data-action="round"]');
+        if(launch && state.postcards[getActive().id]?.earned)
+          launch.querySelector('strong').textContent=tr('Play again','再玩一局','العب من جديد');
+        playCurrent();
+      }
+    },
+    update:()=>{const ok=persist();dirty=true;renderProgress();return ok;},
+    visit:i=>{if(mode!=='discover'||getActive()?.id!==i.id||!$('practice').hidden)switchMode('discover',i.id);}
+  });
+  $('myCards').onclick=rounds.album;
+  const entry=params.get('play');
+  params.delete('play');
   let hashId;
   try { hashId = decodeURIComponent(location.hash.slice(1)); } catch { /* Malformed share link. */ }
-  switchMode(params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam ? state.activeId : null));
+  if(entry==='round' && !hashId) hashId=window.TikRounds.recommend(C.rank(source,state),state)?.id;
+  switchMode(!entry && params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam ? state.activeId : null));
+  if(entry==='round' && getActive()) rounds.start(getActive(),false);
+  else if(entry==='album') rounds.album();
+  window.addEventListener('pageshow',ev=>{
+    if(!ev.persisted)return;
+    if(storage)state=C.read(storage);
+    rounds.refresh();renderProgress();syncSave();if(mode==='discover')renderLibrary();
+  });
 };

@@ -8,7 +8,7 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
   function defaults() {
-    return { onboarded: false, level: 1, topics: ['daily', 'food'], goal: 3, support: 'any', muted: true, rate: 1, favorites: {}, likes: {}, answers: {}, completed: {}, feedback: {}, activeId: '', lastDay: '', streak: 0 };
+    return { onboarded: false, level: 1, topics: ['daily', 'food'], goal: 3, support: 'any', muted: true, rate: 1, loops: {}, postcards: {}, favorites: {}, likes: {}, answers: {}, completed: {}, feedback: {}, activeId: '', lastDay: '', streak: 0 };
   }
   function normalize(raw) {
     const s = { ...defaults(), ...(raw && typeof raw === 'object' ? raw : {}) };
@@ -17,8 +17,8 @@
     s.topics = Array.isArray(s.topics) ? s.topics.filter(t => TOPICS.includes(t)) : ['daily', 'food'];
     if (!s.topics.length) s.topics = ['daily', 'food'];
     s.support = ['any', 'english', 'arabic'].includes(s.support) ? s.support : 'any';
-    s.rate = [0.75, 1, 1.25].includes(Number(s.rate)) ? Number(s.rate) : 1;
-    ['favorites', 'likes', 'answers', 'completed', 'feedback'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+    s.rate = [0.5, 0.75, 1, 1.25, 1.5].includes(Number(s.rate)) ? Number(s.rate) : 1;
+    ['loops', 'postcards', 'favorites', 'likes', 'answers', 'completed', 'feedback'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
     return s;
   }
   function read(storage) {
