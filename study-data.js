@@ -10,6 +10,7 @@ window.TikStudyData = (() => {
     photo: ['能|帮|我|拍|张|照|吗|？','当然|。|横着|拍|还是|竖着|拍|？','竖着|拍|，|谢谢|！','好|，|看|镜头|！']
   };
   const gloss = {
+    我们:['wǒmen','us, we','نحن، لنا'], 两碗:['liǎng wǎn','two bowls of','طبقان من'], 火车站:['huǒchēzhàn','train station','محطة القطار'],
     来:['lái','I’ll have…','أريد…'], 一碗:['yì wǎn','a bowl of','طبق من'], 牛肉面:['niúròumiàn','beef noodles','نودلز باللحم البقري'],
     要:['yào','want, would like','يريد'], 放:['fàng','to add, to put in','يضيف'], 辣椒:['làjiāo','chili pepper','فلفل حار'], 吗:['ma','marks a yes-or-no question','أداة سؤال إجابته نعم أو لا'],
     不要:['bú yào','don’t want','لا أريد'], 辣:['là','spicy','حارّ'], 谢谢:['xièxie','thank you','شكرًا'], 好:['hǎo','okay, sure','حسنًا'], 马上:['mǎshàng','right away','حالًا'],

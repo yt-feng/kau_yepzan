@@ -201,8 +201,9 @@ document.addEventListener('keydown', event => {
   }
 });
 const active = { home:'navHome', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
-  products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn' };
+  products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn', journal:'navJournal' };
 $(active[pageKey])?.setAttribute('aria-current', 'page');
+setText('navJournal',tr('Journal','学习手记','المدوّنة'));
 setText('navDict',tr('Dictionary','词典','القاموس'));
 setText('navTranslate',tr('Translate','翻译','الترجمة'));
 $('quickLookup').setAttribute('aria-label',$('navDict').textContent);
@@ -337,6 +338,7 @@ function renderSuccess() {
 
 
 if (pageKey === 'home' || pageKey === 'mandarin') window.startMandarin();
+if (pageKey === 'journal') window.YepzanJournal.read();
 if (pageKey === 'learn') window.startLearning(currentLang);
 renderProducts();
 renderServices();

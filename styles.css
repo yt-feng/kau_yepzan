@@ -66,7 +66,7 @@ html:not([lang="en"]) :is(.eyebrow,.editorial-kicker,.card-topline,.scene-meta,.
 .footer-inner { padding-block:34px; justify-content:space-between; gap:22px; font-size:14px; color:var(--muted); flex-wrap:wrap; }
 .footer-inner div { gap:22px; }
 .footer-inner small { font-size:inherit; }
-.contact-links { font-weight:600; color:var(--ink); }
+.contact-links { font-weight:600; }
 
 /* The illustrated conversation on the front page */
 .home-hero { display:grid; grid-template-columns:44fr 56fr; align-items:center; padding-block:clamp(52px,5vw,76px) clamp(70px,6.4vw,100px); }
@@ -82,17 +82,10 @@ html[lang="zh"] .introduction p { text-wrap:balance; }
 .hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:15px; margin-top:28px; }
 .introduction .hero-actions { gap:clamp(16px,2.2vw,36px); margin-top:32px; }
 .introduction .button { min-height:55px; padding-inline:27px; gap:16px; font-size:16px; }
-.introduction .text-link .icon { width:16px; }
-.poster { position:relative; }
-.poster img { display:block; width:103%; margin-inline-start:-1%; height:auto; mix-blend-mode:multiply; }
-.sound-bite { position:absolute; inset-inline-start:7%; bottom:1%; display:flex; align-items:center; gap:15px; padding:14px 18px 14px 14px; background:#fffef9; border-radius:12px; box-shadow:0 4px 18px #31230e1a,0 1px 2px #31230e17; border:1px solid #33251312; text-align:left; }
 .listen-icon { display:grid; place-items:center; }
 .sound-bite .listen-icon { background:var(--red); color:white; width:44px; height:44px; border-radius:50%; }
 .sound-bite .listen-icon .icon { width:23px; height:23px; }
 .sound-bite:hover .listen-icon, .sound-bite.playing .listen-icon { background:#962912; }
-.sound-bite .icon-audio { width:26px; height:26px; color:var(--red); }
-.playing .icon-audio { animation:pulse .48s infinite alternate; }
-@keyframes pulse { to { transform:scaleY(.45); } }
 .sample-line { display:grid; gap:2px; font-size:14px; color:var(--muted); }
 .sample-line strong { font-size:20px; line-height:1.4; font-weight:600; color:var(--ink); }
 .scene-list { border-top:1px solid #c7c8bd; padding-top:36px; }
@@ -254,7 +247,6 @@ aside .summary-box { padding:0; }
   .language { padding-inline-start:16px; }
   .nav-shell { gap:18px; }
   .site-nav { gap:20px; }
-  .sound-bite { bottom:-3%; }
   .reading { column-gap:36px; }
 }
 @media(max-width:960px) {
@@ -270,8 +262,6 @@ aside .summary-box { padding:0; }
   .introduction p { font-size:16px; }
   .introduction .hero-actions { gap:12px; margin-top:22px; }
   .introduction .button { font-size:14px; padding-inline:16px; min-height:48px; }
-  .introduction .text-link { font-size:14px; gap:3px; }
-  .sound-bite { gap:10px; padding:9px 14px; bottom:-9%; inset-inline-start:3%; }
   .sound-bite .listen-icon { width:38px; height:38px; }
   .sample-line strong { font-size:18px; }
   .scenes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 4%; }
@@ -295,9 +285,6 @@ aside .summary-box { padding:0; }
   .introduction p { max-width:440px; margin:auto; text-wrap:balance; }
   .introduction .hero-actions { justify-content:center; gap:22px; }
   .introduction .button { padding-inline:20px; }
-  .poster { width:min(100%,520px); margin:auto; }
-  .poster img { width:100%; margin:0; }
-  .sound-bite { bottom:-12px; inset-inline-start:4%; }
   .lessons-heading { align-items:flex-start; flex-direction:column; gap:10px; margin-bottom:20px; }
   .lessons-heading h2 { font-size:36px; }
   .scene-list { padding-top:30px; }
@@ -351,10 +338,8 @@ aside .summary-box { padding:0; }
   .home-hero { padding-top:35px; }
   .sample-line { font-size:12px; }
   .sample-line strong { font-size:16px; }
-  .sound-bite { padding:9px 12px; gap:10px; border-radius:9px; }
   .sound-bite .listen-icon { width:34px; height:34px; }
   .sound-bite .listen-icon .icon { width:19px; }
-  .sound-bite .icon-audio { width:21px; }
   .categories { width:100%; gap:10px 14px; flex-wrap:wrap; justify-content:space-between; }
   .categories button { font-size:14px; }
   .scenes,.next-paths { grid-template-columns:1fr; }
@@ -414,4 +399,40 @@ aside .summary-box { padding:0; }
   .brand { font-size:26px; gap:3px; }
   .brand img { width:30px; height:30px; }
   .language>.icon, #localeIcon { display:none; }
+}
+
+/* The dark masthead and warm accent come from the original YepZan site. */
+:root { --charcoal:#191916; --ochre:#a05224; --apricot:#f9b579; }
+.site-header,.footer {background:var(--charcoal); color:var(--paper); border:0}
+.nav-shell {min-height:76px}
+.site-header .brand {color:var(--paper)}
+.site-header a:hover,.site-nav a[aria-current],#phrasebook[aria-current],.footer a[aria-current],.footer a:hover {color:var(--apricot)}
+.site-header .language:before {background:#ffffff42}
+.site-header select {color:var(--ink)}
+.site-header .nav-toggle span {background:currentColor}
+.site-header :focus-visible,.site-header .language:focus-within,.footer :focus-visible {outline-color:var(--apricot)}
+.footer-inner {color:#e0ded6}
+.routine-link {color:var(--ochre);display:flex;justify-content:flex-start;margin-top:16px}
+.routine-link+.lesson-english {margin-top:0}
+.usage .text-link {margin-top:9px;color:var(--ochre);justify-content:start}
+.usage .text-link:hover {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:780px) {
+  .reading-aside :is(.routine-link,.lesson-english) {order:2;margin-block:-8px}
+}
+@media(min-width:1200px) {
+  .site-nav {gap:clamp(16px,1.65vw,28px)}
+  .tools {gap:18px}
+  .language {padding-inline-start:18px}
+}
+@media(min-width:961px) and (max-width:1110px) {
+  .site-nav {gap:12px}
+  #phrasebook span {display:none}
+}
+@media(max-width:960px) {
+  .nav-shell {min-height:68px}
+  .site-header .site-nav {background:var(--charcoal);border:0;max-height:calc(100svh - 68px);overflow:auto}
+  .site-header .site-nav a {border-color:#ffffff25}
+}
+@media(max-width:560px) {
+  .nav-shell {min-height:62px}
 }

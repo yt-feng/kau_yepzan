@@ -56,7 +56,7 @@ window.startMandarin = function () {
     return catalog.slice(catalog.indexOf(current)).concat(catalog).find(s => !state.done.includes(s.id));
   }
   function homePage() {
-    const first = catalog[0], sample = first.lines[first.focus];
+    const first = catalog[0];
     const target = nextUp();
     const returning = Boolean(state.last || state.done.length);
     const categories = [tr('All','全部','الكل'), tr('Food & drink','美食','المأكولات'), tr('Out & about','出行','التنقّل'), tr('Social','社交','التواصل')];
@@ -64,26 +64,26 @@ window.startMandarin = function () {
     let library;
     try { library=window.LearningCore.read(localStorage); } catch { library=window.LearningCore.defaults(); }
     const count=Object.keys(library.postcards).filter(k=>window.TikRounds.picture(k)&&library.postcards[k]?.earned>0).length;
-    root.innerHTML = `<section class="container home-hero">
+    root.innerHTML = `<div class="home-cover"><section class="container home-hero">
         <div class="introduction">
-          <div class="eyebrow">${tr('English & Mandarin','英语和中文','الإنجليزية والصينية')}</div>
+          <div class="eyebrow">${tr('Mandarin & English','中文与英语','الصينية والإنجليزية')}</div>
           <h1>${tr('Relax and<br><em>keep learning.</em>','放轻松，<br><em>慢慢学。</em>','استرخِ<br><em>وواصل التعلّم</em>')}</h1>
-          <p>${tr('Play with a line from a short English video or order noodles in Mandarin. One little conversation at a time.','听一段英语，拼出一句话。也可以走进中文面馆，点一碗牛肉面。每次来，轻松学一句。','جرّب جملة من فيديو إنجليزي قصير، أو اطلب طبق نودلز بالصينية. تعلّم محادثة صغيرة كل مرة.')}</p>
+          <p class="cover-prompt"></p>
           <div class="hero-actions">
-            <a class="button button-primary" href="learn.html?play=round">${icon('play')} ${tr('Play in English','玩英语听力','العب بالإنجليزية')}</a>
-            <a class="text-link" href="${url(target || first)}">${returning && target ? tr('Continue Mandarin','继续学中文','تابع الصينية') : tr('Try Mandarin','练中文','جرّب الصينية')} ${icon('arrow')}</a>
+            <a class="button button-primary" href="${url(target || first)}">${returning && target ? tr('Continue Mandarin','继续学中文','تابع الصينية') : tr('Try Mandarin','练中文','جرّب الصينية')} ${icon('arrow')}</a>
+            <a class="button english-play" href="learn.html?play=round">${icon('play')} ${tr('Play in English','玩英语听力','العب بالإنجليزية')}</a>
           </div>
           <a class="home-album" href="learn.html?play=album"><img src="./logo.svg" alt="">${count?tr('My postcards','我的明信片','بطاقاتي البريدية')+' · '+count+' / 28':tr('Collect a postcard with each new phrase','每学一句，收集一张明信片','اجمع بطاقة بريدية مع كل عبارة جديدة')} ${icon('arrow')}</a>
         </div>
-        <div class="poster">
-          <img src="assets/noodle-shop.webp" width="1536" height="1024" fetchpriority="high" alt="${tr('A customer ordering beef noodles at a street stall','食客在街边面馆点牛肉面','زبونة تطلب النودلز في مطعم شعبي')}">
-          <button class="sound-bite" data-play="noodles-0" dir="ltr" aria-label="${playLabel} · ${sample.zh}">
-            <span class="listen-icon">${icon('sound')}</span>
-            <span class="sample-line"><strong lang="zh">${sample.zh}</strong><span>${sample.pinyin}</span></span>
-            ${icon('audio')}
-          </button>
+        <div class="cover-print" role="group" aria-label="${tr('Preview a lesson','小课试听','معاينة درس')}">
+          <div class="cover-preview" aria-live="polite" aria-atomic="true"></div>
+          <div class="print-nav">
+            <button data-flip="-1" aria-label="${tr('Previous scene','上个场景','المشهد السابق')}">${icon('back')}</button>
+            <button data-flip="1" aria-label="${tr('Next scene','下个场景','المشهد التالي')}">${icon('arrow')}</button>
+          </div>
         </div>
-      </section>
+      </section></div>
+      <div id="dailyRoute" class="daily-route"></div>
       <div class="container study-strip">
         <a href="tools.html?mode=dictionary" data-tool="dictionary">${icon('book')}<strong>${tr('Dictionary','词典','القاموس')}</strong><span>${tr('Chinese, pinyin or English','查中文、拼音或英文','الصينية أو البينين أو الإنجليزية')}</span>${icon('arrow')}</a>
         <a href="tools.html?mode=translate" data-tool="translate"><strong>${tr('Translate','翻译','الترجمة')}</strong><span>${tr('Turn a sentence into practice','把一句话变成练习','حوّل جملة إلى تمرين')}</span>${icon('arrow')}</a>
@@ -105,8 +105,76 @@ window.startMandarin = function () {
       <section class="container next-paths">
         <a href="products.html"><h2>${tr('Chinese courses','系统中文课程','دورات الصينية')} ${icon('arrow')}</h2><p>${tr('Study pronunciation, characters and word formation.','系统学习发音、汉字和构词。','ادرس النطق والحروف وتكوين الكلمات.')}</p></a>
         <a href="learn.html"><h2>${tr('English videos','英语视频','فيديوهات الإنجليزية')} ${icon('arrow')}</h2><p>${tr('Practice English with 28 short clips and quizzes.','看 28 条短视频，练听力、做小测、复习英文表达。','تدرّب على الإنجليزية عبر ٢٨ مقطعًا قصيرًا واختبارات.')}</p></a>
-      </section>`;
-    if (location.hash === '#lessons') requestAnimationFrame(() => document.getElementById('lessons').scrollIntoView());
+      </section>
+      <div id="fromYepzan"></div>`;
+    window.YepzanJournal.home(root.querySelector('#fromYepzan'));
+    mountPreview(target || first);
+    if (['#lessons','#dailyRoute','#fromYepzan'].includes(location.hash))
+      requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+  }
+
+  // Keep the picture, sample, lesson link and daily practice on the same scene.
+  function mountPreview(target) {
+    const labels = [
+      ['listen',tr('Morning','早上','صباحًا'),tr('Listen','听对话','استمع')],
+      ['words',tr('Midday','午间','ظهرًا'),tr('Recall words','记词义','راجع الكلمات')],
+      ['speak',tr('Evening','晚上','مساءً'),tr('Speak','跟读','تحدّث')]
+    ];
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem('tiktalk.routine.v1')); } catch { /* Optional resume point. */ }
+    const resume = labels.some(([key])=>key===saved?.practice) && catalog.find(s=>s.id===saved.lesson);
+    let index = catalog.indexOf(resume || target);
+    const card = root.querySelector('.cover-preview');
+    const link = root.querySelector('.hero-actions .button-primary');
+    const original = link.innerHTML;
+    const strip = root.querySelector('#dailyRoute');
+    const prompts = {
+      noodles:tr('Order noodles','点碗牛肉面','اطلب طبق نودلز'),
+      tea:tr('Order milk tea with less ice','要一杯少冰的奶茶','اطلب شايًا بالحليب مع قليل من الثلج'),
+      metro:tr('Ask for directions','问路去地铁站','اسأل عن الطريق إلى المترو'),
+      market:tr('Ask how much fruit costs','问问橘子多少钱一斤','اسأل عن سعر اليوسفي'),
+      friends:tr('Make plans with a friend','和朋友约个时间','اتّفق على موعد مع صديق'),
+      photo:tr('Ask someone to take a photo','请人帮忙拍张照','اطلب من أحدهم أن يلتقط لك صورة')
+    };
+    function show() {
+      const scene=catalog[index], sample=scene.lines[scene.focus], id=scene.id+'-'+scene.focus;
+      const art = index===0 ? '<img src="assets/noodle-shop.webp" width="1536" height="1024" fetchpriority="high" alt="">' : plate(scene);
+      const lnk = url(scene);
+      const prompt = prompts[scene.id];
+      root.querySelector('.cover-prompt').textContent = tr(
+        prompt+' in Mandarin or catch a line from an English video. Start with one sentence.',
+        '用中文'+prompt+'，或是听懂英语短片里的一句台词。先从一句话开始。',
+        prompt+' بالصينية أو التقط جملة من مقطع إنجليزي. ابدأ بجملة واحدة.');
+      link.href = scene===resume ? lnk+'&practice='+saved.practice : lnk;
+      link.innerHTML = scene===resume ? tr('Resume practice','继续练习','تابع التدريب')+' '+icon('arrow') :
+        scene===target ? original : tr('Open lesson','进入小课','افتح الدرس')+' '+icon('arrow');
+      card.innerHTML = `<a class="print-scene" href="${lnk}" aria-label="${title(scene)}">${art}</a>
+        <div class="print-caption">
+          <button class="sound-bite" data-play="${id}" aria-label="${playLabel} · ${sample.zh}">
+            <span class="listen-icon">${icon('sound')}</span>
+            <span class="sample-line" dir="ltr"><strong lang="zh">${sample.zh}</strong><span lang="zh-Latn">${sample.pinyin}</span></span>
+          </button>
+        </div>
+        <span class="print-index" dir="ltr">${number(scene)} / ${String(catalog.length).padStart(2,'0')}</span>`;
+      strip.innerHTML = `<div class="container routine-steps">
+        <div class="routine-heading">
+          <a href="journal.html?story=fifteen"><bdi dir="ltr">YepZan!</bdi> ${tr('The 15-minute method','十五分钟练习法','طريقة الـ١٥ دقيقة')} ${icon('arrow')}</a>
+          <span>${title(scene)}</span>
+        </div>
+        ${labels.map(([key,time,label],i)=>{
+          const current = resume===scene && saved.practice===key;
+          return `<a class="daily-step" href="${lnk}&practice=${key}" ${current?'aria-current="step"':''}>
+            <span class="step-number" dir="ltr">0${i+1}</span>
+            <span><small>${current?tr('Resume','继续上次练习','متابعة التدريب'):time+' · '+tr('5 min','5 分钟','٥ دقائق')}</small><strong>${label}</strong></span>${icon('arrow')}</a>`;
+        }).join('')}
+      </div>`;
+    }
+    root.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>{
+      stop();
+      index = (index + Number(b.dataset.flip) + catalog.length) % catalog.length;
+      show();
+    });
+    show();
   }
 
   function controls() {
@@ -151,6 +219,7 @@ window.startMandarin = function () {
     write();
     document.title = title(lesson) + ' | tiktalk academy';
     const i = catalog.indexOf(lesson);
+    const related = window.YepzanStories.find(s=>s.scene===lesson.id);
     const clip=Object.keys(window.TikRounds.pairs).find(k=>window.TikRounds.pairs[k]===lesson.id);
     const next = catalog[i+1];
     root.innerHTML = `<div class="container lesson-page">
@@ -164,7 +233,10 @@ window.startMandarin = function () {
             <div class="eyebrow">${tr('Lesson ','第 ','الدرس ')}${number(lesson)}${lang === 'zh' ? ' 课' : ''}</div>
             <h1>${title(lesson)}</h1>
           </div>
-          <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p></aside>
+          <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p>
+            ${related ? `<a class="text-link" href="journal.html?story=${related.id}">${icon('book')} ${related[lang].title} ${icon('arrow')}</a>` : ''}
+          </aside>
+          <a class="routine-link text-link" ${guided() ? 'hidden' : ''} href="${url(lesson)}&practice=listen">${icon('audio')} ${tr('YepZan! 15-minute routine','YepZan! 十五分钟练习','تدريب YepZan! في ١٥ دقيقة')} ${icon('arrow')}</a>
           ${clip?`<a class="lesson-english" href="learn.html#${clip}">${icon('play')} ${params.get('from')===clip ? tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي'):tr('Try an English clip','试试英语短片','جرّب فيديو بالإنجليزية')} ${icon('arrow')}</a>`:''}
         </div>
         <div class="dialogue">
@@ -214,13 +286,16 @@ window.startMandarin = function () {
     root.classList.toggle('no-pinyin', !state.pinyin);
     root.classList.toggle('no-meaning', !state.meaning);
   }
+  const guided = () => ['listen','words','speak'].includes(new URLSearchParams(location.search).get('practice'));
   function draw() {
     if (home) homePage();
     else if (savedView) book();
-    else lessonPage();
+    else {
+      lessonPage();
+      if (guided()) window.startRoutine({root,lesson,stop});
+    }
     updateFlags();
   }
-  draw();
 
   // Reuse one player across turns so sequential playback works on mobile.
   const player = new Audio();
@@ -238,6 +313,7 @@ window.startMandarin = function () {
     } catch { /* Normal playback can still fetch the file directly. */ }
   }
   let active, gap, run = 0;
+  draw();
   function mark(button, playing) {
     if (!button) return;
     const all = button.dataset.play === 'all';
