@@ -1,4 +1,4 @@
-# tiktalk academy
+# tiktalk
 
 Relax and keep learning. Mandarin conversation lessons and short-video English practice at https://tiktalk.ac/.
 
@@ -13,8 +13,8 @@ This repository contains the multilingual website for:
 ## Pages
 
 - index.html — illustrated Mandarin lesson library, inline listening sample, topic filters and resume link
-- journal.html — six stories adapted from the [YepZan archive](https://y-feng.wixsite.com/yepzan/blog) in English, Chinese and Arabic. The original Jeddah photograph and source are linked from [the story](https://tiktalk.ac/journal.html?story=jeddah).
-- journal-data.js, journal.js, journal.css — local stories, interactive audio pairs, article reader and the YepZan home sections. Student comments are paraphrases from the [original site](https://y-feng.wixsite.com/yepzan).
+- journal.html — six tiktalk stories in English, Chinese and Arabic, each paired with a Mandarin dialogue.
+- journal-data.js, journal.js, journal.css — stories, listening pairs, reader and home sections. Student comments describe Yutong’s earlier classes.
 - routine.js, routine.css — three suggested five-minute sessions within each Mandarin lesson. Use `?lesson=noodles&practice=listen`, `&practice=words` or `&practice=speak`. The local bookmark `tiktalk.routine.v1` is separate from lesson completion.
 - mandarin.html — free lessons and saved phrases. Link to a lesson with `?lesson=noodles` or open `?saved`
 - mandarin.js, mandarin-data.js — reader controls, local progress, lesson texts, pinyin and question keys

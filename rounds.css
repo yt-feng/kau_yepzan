@@ -12,7 +12,7 @@
 .learning-utilities,#myCards {display:flex;align-items:center;gap:24px}
 .learning-app #myCards {
   font:650 14px/1.25 var(--sans);gap:7px;min-height:44px;
-  color:var(--green);white-space:nowrap;
+  color:var(--ochre);white-space:nowrap;
 }
 #myCards bdi {font-size:12px;font-variant-numeric:tabular-nums}
 #myCards img {transform:rotate(-10deg);transition:transform .2s}

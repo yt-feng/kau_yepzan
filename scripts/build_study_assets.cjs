@@ -24,7 +24,7 @@ for(const file of fs.readdirSync(folder).sort()){
   groups[ch.codePointAt(0)%256].push(JSON.stringify(ch)+':'+data);
 }
 for(const [index,entries] of groups.entries()){
-  const meta='"_notice":"Original glyph JSON, grouped and compressed on 2026-12-12 by TikTalk. © 1999 Arphic Technology Co., Ltd., © 2016 Shaunak Kishore. Arphic Public License in ARPHICPL.TXT. No warranty."';
+  const meta='"_notice":"Original glyph JSON, grouped and compressed on 2026-12-12 by tiktalk. © 1999 Arphic Technology Co., Ltd., © 2016 Shaunak Kishore. Arphic Public License in ARPHICPL.TXT. No warranty."';
   const chunk='{'+[meta,...entries].join(',')+'}';
   fs.writeFileSync(path.join(dest,'strokes',index+'.gz'),zlib.gzipSync(chunk,{level:9}));
 }

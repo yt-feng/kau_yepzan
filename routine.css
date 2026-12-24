@@ -16,7 +16,7 @@
 .routine-mast,.routine-prompt {justify-content:space-between}
 .routine-mast {font-size:.87rem; margin-block-start:-8px}
 .routine-mast a {font-weight:650; padding-block:10px}
-.routine-mast bdi {font:italic 600 1.22rem/1 "Newsreader",Georgia,serif; color:var(--ochre)}
+.routine-mast bdi {font-size:1.22rem; color:var(--ochre)}
 .routine-mast button {color:var(--muted); font-size:.83rem; flex-shrink:0; min-height:42px}
 .routine-switch {
   display:grid;

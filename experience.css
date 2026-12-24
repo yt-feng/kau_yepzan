@@ -1,5 +1,6 @@
 /* English video lessons */
 .learning-app {
+  --red:var(--ochre);
   --player-height: clamp(460px, 64svh, 610px);
   --gutter: clamp(26px, 3.5vw, 54px);
   padding-block: clamp(24px, 4vw, 52px) 68px;
@@ -26,6 +27,10 @@
   gap: 16px;
 }
 .learning-header h1 { font-size: clamp(2.25rem, 4vw, 3.7rem); }
+html[lang=en] .learning-header h1 {font-family:var(--display);letter-spacing:-.035em}
+.learning-app .button {border-radius:4px}
+.learning-app .button-primary {background:var(--charcoal)}
+.learning-app .button-primary:hover {background:var(--ochre)}
 .learning-app :is(#openPreferences,#jumpToLibrary,[data-action=save]) {
   display: inline-flex;
   align-items: center;
@@ -343,15 +348,15 @@
     width:var(--step-size);
     height:var(--step-size);
     border-radius:50%;
-    color:var(--ink);
-    background:#eae9e1;
-    border:1px solid #dbdcd1;
+    color:var(--paper);
+    background:var(--charcoal);
+    border:1px solid var(--charcoal);
   }
   .learning-app .video-stage .feed-pagination button:hover:enabled,
   .learning-app .video-stage .feed-pagination button:focus-visible {
     color:white;
-    background:var(--ink);
-    border-color:var(--ink);
+    background:var(--ochre);
+    border-color:var(--ochre);
   }
   .learning-app .video-stage .feed-pagination button:active:enabled {background:var(--red);border-color:var(--red)}
   .video-stage .feed-pagination button:disabled {opacity:.43}

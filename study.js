@@ -118,7 +118,7 @@ window.startStudy = function () {
     });
     $('[data-do="back"]').hidden=!stack.length;
     if(tools) {
-      document.title=titles[page.mode]+' | tiktalk academy';
+      document.title=titles[page.mode]+' | tiktalk';
       document.querySelectorAll('[data-tool]').forEach(a=>{
         if(a.dataset.tool===page.mode)a.setAttribute('aria-current','page');
         else a.removeAttribute('aria-current');

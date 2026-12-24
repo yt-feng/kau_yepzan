@@ -1,15 +1,11 @@
 // The same editorial collection is used for the home shelf, index and reader.
-window.YepzanJournal = (() => {
-  const stories = window.YepzanStories;
+window.tiktalkJournal = (() => {
+  const stories = window.tiktalkStories;
   const href = story => 'journal.html?story=' + story.id;
   const practice = story => 'mandarin.html?lesson='+story.scene+'&practice=listen';
-  const photoAlt = tr => tr('Yutong Feng and the other participants at the signing in Jeddah',
-    'Yutong Feng 与签约仪式参与者在吉达的合影','يوتـونغ فنغ والمشاركون في حفل التوقيع في جدّة');
   const journalName = tr => tr('Journal','学习手记','المدوّنة');
-  const nameplate = tr => `<bdi dir="ltr">YepZan!</bdi> ${journalName(tr)}`;
-  function cover(story, eager=false) {
-    const {tr} = window.tiktalk;
-    if(story.id==='jeddah') return `<img class="journal-photo" src="assets/yepzan-jeddah.png" width="690" height="417" alt="${photoAlt(tr)}" loading="${eager?'eager':'lazy'}">`;
+  const nameplate = tr => `<bdi dir="ltr" class="wordmark">tiktalk</bdi> ${journalName(tr)}`;
+  function cover(story) {
     if(story.id==='fifteen') return `<div class="minute-print" dir="ltr" aria-hidden="true"><div class="clock-face"><b>15</b><span>MIN</span></div></div>`;
     if(story.id==='hsk') return `<div class="exam-print" dir="ltr" aria-hidden="true"><span>HSK</span><span lang="zh">听力</span></div>`;
     return `<div class="scene-art art-${story.scene}" aria-hidden="true"></div>`;
@@ -23,7 +19,7 @@ window.YepzanJournal = (() => {
     </a>`;
   }
 
-  // Paraphrases of the three slides in the original YepZan classroom archive.
+  // These notes describe past classes with Yutong.
   function recollections(holder) {
     const {tr,icon}=window.tiktalk;
     const slides=[
@@ -42,13 +38,13 @@ window.YepzanJournal = (() => {
     ];
     let n=0;
     holder.innerHTML=`<div class="container">
-      <h2>${tr('Notes from the YepZan! classroom','记得那堂 YepZan! 中文课','من صفوف YepZan!')}</h2>
+      <h2>${tr('From Yutong’s classes','Yutong 的课堂回忆','من دروس يوتونغ')}</h2>
       <div class="voices-inner">
         <button aria-label="${tr('Previous student','上一位学员','المشارك السابق')}" data-voice="-1">${icon('back')}</button>
         <div class="voice-copy" aria-live="polite" aria-atomic="true"></div>
         <button aria-label="${tr('Next student','下一位学员','المشارك التالي')}" data-voice="1">${icon('arrow')}</button>
       </div>
-      <a class="voice-source" href="https://y-feng.wixsite.com/yepzan" target="_blank" rel="noopener noreferrer">${tr('Adapted from the original student comments','据 YepZan! 原站学员反馈整理','بتصرّف من آراء المتعلّمين في الموقع الأصلي')} ↗</a>
+      <p class="voice-source">${tr('Adapted from student feedback on Yutong’s earlier classes.','据 Yutong 过往课程的学员反馈整理。','بتصرّف من آراء طلّاب يوتونغ في دروسه السابقة.')}</p>
     </div>`;
     const paint=()=>{
       const [who,where,note]=slides[n];
@@ -78,20 +74,18 @@ window.YepzanJournal = (() => {
   function shelf(root) {
     const {tr,lang,icon}=window.tiktalk;
     const [lead,...others]=stories;
-    document.title='YepZan! '+journalName(tr)+' | tiktalk academy';
+    document.title=journalName(tr)+' | tiktalk';
     root.innerHTML=`<div class="journal-mast"><div class="container">
       <h1>${nameplate(tr)}</h1>
-      <p>${tr('Six stories from the original YepZan! journal, each with a Mandarin conversation to try.',
-        '从吉达的签约合影到街角的水果摊。六篇旧手记，每一篇都配了一段可以开口练的中文对话。',
-        'ستّ مقالات من مدوّنة YepZan! الأصلية، مع حوار صيني تتدرّب عليه في كلّ منها.')}</p>
+      <p>${tr('From a group photo to a bowl of noodles, explore six everyday moments through short Mandarin conversations.',
+        '从请人拍张合影到点一碗面，读六篇手记，听一听这些日常小事用中文怎么说。',
+        'من التقاط صورة جماعية إلى طلب طبق من المعكرونة، عِش ستّة مواقف يومية عبر حوارات صينية قصيرة.')}</p>
     </div></div>
     <div class="container journal-index">
       <a class="journal-feature" href="${href(lead)}">
-        <div>${cover(lead,true)}</div>
+        <div>${cover(lead)}</div>
         <div><div class="eyebrow">${lead[lang].category}</div><h2>${lead[lang].title}</h2>
-        <p>${tr('What did a signing in Jeddah have to do with learning Mandarin in Arabic? Start with the group photo.',
-          '一场在吉达举行的签约仪式，和用阿拉伯语学中文有什么关系？从这张合影讲起。',
-          'ما علاقة توقيع اتفاقية في جدّة بتعلّم الصينية بالعربية؟ تبدأ الحكاية بصورة جماعية.')}</p>
+        <p>${lead[lang].intro}</p>
         <span class="text-link">${tr('Read the story','阅读手记','اقرأ القصة')} ${icon('arrow')}</span></div>
       </a>
       <section><h2>${tr('From the classroom','课堂笔记','من الصفّ')}</h2>
@@ -107,8 +101,7 @@ window.YepzanJournal = (() => {
     const next=stories[(stories.indexOf(story)+1)%stories.length];
     const copy=story[lang], scene=window.MANDARIN.find(s=>s.id===story.scene);
     const lines=story.pair.map(key=>window.TikStudyData.all.find(l=>l.id===key));
-    const sourceDate=new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(story.date));
-    document.title=copy.title+' | YepZan! · tiktalk academy';
+    document.title=copy.title+' | tiktalk';
     document.querySelector('meta[name="description"]').content=copy.intro;
     const listen=tr('Listen','听发音','استمع');
     const study=tr('Study sentence','拆解这句话','ادرس الجملة');
@@ -117,10 +110,8 @@ window.YepzanJournal = (() => {
       <header><div class="eyebrow">${copy.category}</div><h1>${copy.title}</h1><p>${copy.intro}</p></header>
       <div class="article-grid">
         <div class="journal-text">
-          ${id==='jeddah'?`<figure>${cover(story,true)}<figcaption>${photoAlt(tr)} · YepZan!</figcaption></figure>`:''}
           ${copy.paragraphs.map(p=>`<p>${lang==='ar'?p.replace(/[\p{Script=Han}，。？！]+/gu,'<bdi dir="ltr" lang="zh">$&</bdi>'):p}</p>`).join('')}
-          <div class="original"><span>${tr('Adapted from YepZan!','改编自 YepZan! 原文','بتصرّف عن YepZan!')} · <time datetime="${story.date}">${sourceDate}</time></span>
-          <a href="${story.source}" target="_blank" rel="noopener noreferrer">${tr('Read original','阅读原文','اقرأ الأصل')} ↗</a></div>
+          <a class="text-link" href="mandarin.html?lesson=${scene.id}">${tr('Open the full dialogue','阅读完整对话','افتح الحوار كاملًا')} ${icon('arrow')}</a>
         </div>
         <aside class="article-practice">
           <div class="scene-art art-${scene.id}" aria-hidden="true"></div>

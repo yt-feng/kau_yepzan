@@ -24,9 +24,9 @@ The public [MyMemory API](https://mymemory.translated.net/doc/spec.php) accepts 
 - The [W3C translation API proposal](https://github.com/webmachinelearning/translation-api) and [Chrome implementation guide](https://developer.chrome.com/docs/ai/translator-api) document pair availability, model downloads, progress, cancellation and browser support.
 - [Edge's Translator playground](https://github.com/MicrosoftEdge/Demos/tree/main/built-in-ai/playgrounds/translator-api) separates checking a language pair from starting a translation.
 - [Inline Translate](https://github.com/WINEEL/chrome-inline-translate) and [Chrome Translate](https://github.com/lete114/chrome-translate) show how to keep a translation close to the original text.
-- [Local Translator](https://github.com/mikakostoev/local-translator) distinguishes local translation from an optional online provider. TikTalk requires a new action for each online query and uses the documented MyMemory endpoint.
+- [Local Translator](https://github.com/mikakostoev/local-translator) distinguishes local translation from an optional online provider. tiktalk requires a new action for each online query and uses the documented MyMemory endpoint.
 
-These are design and API references. This module was written for TikTalk and bundles no extension code, model weights or external scripts.
+These are design and API references. This module was written for tiktalk and bundles no extension code, model weights or external scripts.
 
 ## Verification
 

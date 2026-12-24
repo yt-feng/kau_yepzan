@@ -25,7 +25,16 @@
     try {
       const raw = storage.getItem(KEY);
       if (raw) return normalize(JSON.parse(raw));
-      const old = JSON.parse(storage.getItem('yepzanShortsState.v2') || '{}');
+      // The previous player stored its records under a site-specific prefix.
+      let previousKey;
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (!key?.endsWith('ShortsState.v2')) continue;
+        if (previousKey) return defaults();
+        previousKey = key;
+      }
+      if (!previousKey) return defaults();
+      const old = JSON.parse(storage.getItem(previousKey) || '{}');
       return normalize({ favorites: old.favorites, likes: old.likes, answers: old.answers, completed: old.completed, muted: old.muted !== false, rate: old.rate });
     } catch { return defaults(); }
   }

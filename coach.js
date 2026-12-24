@@ -330,9 +330,9 @@
       <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
         <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
       </svg><span>${speakText}</span></button>`;
-    const privacy = tr('Your browser may send speech to its recognition service. TikTalk doesn’t save your audio.',
-      '浏览器可能将语音发送给其识别服务。TikTalk 不保存录音。',
-      'قد يرسل متصفّحك الصوت إلى خدمة التعرّف على الكلام. لا يحفظ TikTalk تسجيلك.');
+    const privacy = tr('Your browser may send speech to its recognition service. tiktalk doesn’t save your audio.',
+      '浏览器可能将语音发送给其识别服务。tiktalk 不保存录音。',
+      'قد يرسل متصفّحك الصوت إلى خدمة التعرّف على الكلام. لا يحفظ tiktalk تسجيلك.');
     const sample = () => `<div class="tc-sample" hidden>
       ${label(sampleText, index())}
       ${row(index())}

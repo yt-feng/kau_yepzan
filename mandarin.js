@@ -106,10 +106,10 @@ window.startMandarin = function () {
         <a href="products.html"><h2>${tr('Chinese courses','系统中文课程','دورات الصينية')} ${icon('arrow')}</h2><p>${tr('Study pronunciation, characters and word formation.','系统学习发音、汉字和构词。','ادرس النطق والحروف وتكوين الكلمات.')}</p></a>
         <a href="learn.html"><h2>${tr('English videos','英语视频','فيديوهات الإنجليزية')} ${icon('arrow')}</h2><p>${tr('Practice English with 28 short clips and quizzes.','看 28 条短视频，练听力、做小测、复习英文表达。','تدرّب على الإنجليزية عبر ٢٨ مقطعًا قصيرًا واختبارات.')}</p></a>
       </section>
-      <div id="fromYepzan"></div>`;
-    window.YepzanJournal.home(root.querySelector('#fromYepzan'));
+      <div id="journalShelf"></div>`;
+    window.tiktalkJournal.home(root.querySelector('#journalShelf'));
     mountPreview(target || first);
-    if (['#lessons','#dailyRoute','#fromYepzan'].includes(location.hash))
+    if (['#lessons','#dailyRoute','#journalShelf'].includes(location.hash))
       requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
   }
 
@@ -158,7 +158,7 @@ window.startMandarin = function () {
         <span class="print-index" dir="ltr">${number(scene)} / ${String(catalog.length).padStart(2,'0')}</span>`;
       strip.innerHTML = `<div class="container routine-steps">
         <div class="routine-heading">
-          <a href="journal.html?story=fifteen"><bdi dir="ltr">YepZan!</bdi> ${tr('The 15-minute method','十五分钟练习法','طريقة الـ١٥ دقيقة')} ${icon('arrow')}</a>
+          <a href="journal.html?story=fifteen"><bdi dir="ltr" class="wordmark">tiktalk</bdi> ${tr('15-minute practice','十五分钟练习','تدريب في ١٥ دقيقة')} ${icon('arrow')}</a>
           <span>${title(scene)}</span>
         </div>
         ${labels.map(([key,time,label],i)=>{
@@ -205,7 +205,7 @@ window.startMandarin = function () {
   }
   const back = `<a class="text-link return" href="index.html#lessons">${icon('back')} ${allLabel}</a>`;
   function book() {
-    document.title = phrasebook + ' | tiktalk academy';
+    document.title = phrasebook + ' | tiktalk';
     root.innerHTML = `<div class="container book">${back}<h1>${phrasebook}</h1>
       <div class="book-languages"><strong>${tr('Mandarin','中文','الصينية')}</strong>
         <a class="text-link" href="learn.html?mode=review">${tr('Review English phrases','复习英语表达','راجع عبارات الإنجليزية')} ${icon('arrow')}</a>
@@ -217,9 +217,9 @@ window.startMandarin = function () {
   function lessonPage() {
     state.last = lesson.id;
     write();
-    document.title = title(lesson) + ' | tiktalk academy';
+    document.title = title(lesson) + ' | tiktalk';
     const i = catalog.indexOf(lesson);
-    const related = window.YepzanStories.find(s=>s.scene===lesson.id);
+    const related = window.tiktalkStories.find(s=>s.scene===lesson.id);
     const clip=Object.keys(window.TikRounds.pairs).find(k=>window.TikRounds.pairs[k]===lesson.id);
     const next = catalog[i+1];
     root.innerHTML = `<div class="container lesson-page">
@@ -236,7 +236,7 @@ window.startMandarin = function () {
           <aside class="usage"><h2>${tr('A note on usage','用法笔记','ملاحظة لغوية')}</h2><p>${lesson.note[lang]}</p>
             ${related ? `<a class="text-link" href="journal.html?story=${related.id}">${icon('book')} ${related[lang].title} ${icon('arrow')}</a>` : ''}
           </aside>
-          <a class="routine-link text-link" ${guided() ? 'hidden' : ''} href="${url(lesson)}&practice=listen">${icon('audio')} ${tr('YepZan! 15-minute routine','YepZan! 十五分钟练习','تدريب YepZan! في ١٥ دقيقة')} ${icon('arrow')}</a>
+          <a class="routine-link text-link" ${guided() ? 'hidden' : ''} href="${url(lesson)}&practice=listen">${icon('audio')} ${tr('Try the 15-minute routine','练习 15 分钟','جرّب تدريب الـ١٥ دقيقة')} ${icon('arrow')}</a>
           ${clip?`<a class="lesson-english" href="learn.html#${clip}">${icon('play')} ${params.get('from')===clip ? tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي'):tr('Try an English clip','试试英语短片','جرّب فيديو بالإنجليزية')} ${icon('arrow')}</a>`:''}
         </div>
         <div class="dialogue">

@@ -243,7 +243,7 @@ def js_string(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build static video lesson data for tiktalk academy from the source spreadsheet and Zhihu APIs.")
+    parser = argparse.ArgumentParser(description="Build static video lesson data for tiktalk from the source spreadsheet and Zhihu APIs.")
     parser.add_argument("--source", default="docs/视频数据表格.xlsx")
     parser.add_argument("--output", default="video-data.js")
     parser.add_argument("--lens-map", default="media-resolver/lens-ids.json")

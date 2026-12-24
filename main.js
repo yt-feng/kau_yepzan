@@ -84,7 +84,7 @@ const pageTitles = {
   learn: t.navLearn, products: t.productsPageTitle, services: t.servicesPageTitle,
   enrollment: t.checkoutTitle, success: tr('Checkout','结账','الدفع')
 };
-if (pageTitles[pageKey]) document.title = pageTitles[pageKey] + ' | tiktalk academy';
+if (pageTitles[pageKey]) document.title = pageTitles[pageKey] + ' | tiktalk';
 
 const PAYMENT_COPY = {
   en: {
@@ -338,7 +338,7 @@ function renderSuccess() {
 
 
 if (pageKey === 'home' || pageKey === 'mandarin') window.startMandarin();
-if (pageKey === 'journal') window.YepzanJournal.read();
+if (pageKey === 'journal') window.tiktalkJournal.read();
 if (pageKey === 'learn') window.startLearning(currentLang);
 renderProducts();
 renderServices();

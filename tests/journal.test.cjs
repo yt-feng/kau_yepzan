@@ -8,15 +8,15 @@ const context = vm.createContext({window:{}});
 for (const script of ['mandarin-data','study-data','journal-data']) {
   vm.runInContext(fs.readFileSync(path.join(root,script+'.js'),'utf8'),context);
 }
-const {YepzanStories:stories, MANDARIN, TikStudyData} = context.window;
+const {tiktalkStories:stories, MANDARIN, TikStudyData} = context.window;
 
-test('each Mandarin lesson has a distinct trilingual journal story and original source', () => {
+test('each Mandarin lesson has a distinct trilingual journal story with no external dependencies', () => {
   assert.equal(stories.length, MANDARIN.length);
   assert.deepEqual(new Set(stories.map(s=>s.scene)),new Set(MANDARIN.map(l=>l.id)));
-  for(const key of ['id','source']) assert.equal(new Set(stories.map(s=>s[key])).size,stories.length);
+  assert.equal(new Set(stories.map(s=>s.id)).size,stories.length);
   for (const story of stories) {
     assert.match(story.id,/^[a-z]+$/);
-    assert.match(story.source,/^https:\/\/y-feng\.wixsite\.com\/yepzan\/post\/[a-z0-9-]+$/);
+    assert.doesNotMatch(JSON.stringify(story), /https?:[/][/]/i);
     assert.equal(new Date(story.date).toISOString().slice(0,10),story.date);
     for (const [lang,pattern] of Object.entries({zh:/\p{Script=Han}/u,en:/[a-z]/i,ar:/\p{Script=Arabic}/u})) {
       const copy=story[lang];

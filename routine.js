@@ -75,7 +75,7 @@
     panel.className = 'routine';
     panel.setAttribute('aria-label', title);
     panel.innerHTML = `<div class="routine-mast">
-        <a href="journal.html?story=fifteen"><bdi dir="ltr">YepZan!</bdi> · ${title}</a>
+        <a href="journal.html?story=fifteen"><bdi dir="ltr" class="wordmark">tiktalk</bdi> · ${title}</a>
         <button type="button" data-routine="exit">${tr('Exit practice','退出练习','إنهاء التدريب')}</button>
       </div>
       <div class="routine-switch" role="group" aria-label="${title}">

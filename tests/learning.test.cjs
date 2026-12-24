@@ -111,10 +111,15 @@ test('every review has a new context in all supported languages and three usable
 });
 test('saved phrases remain reviewable and old learner records migrate without loss',()=> {
   const old={favorites:{A000:{at:10}},answers:{A001:{correct:true,at:20}},xp:40};
-  const storage={getItem:key=>key==='yepzanShortsState.v2'?JSON.stringify(old):null};
+  const data=new Map([['lang','en'],['previousShortsState.v2',JSON.stringify(old)]]);
+  const storage={get length(){return data.size;},key:i=>Array.from(data.keys())[i],getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
   const s=C.read(storage);assert.ok(s.favorites.A000);assert.ok(s.answers.A001.correct);
   assert.ok(C.review(items,s).some(i=>i.id==='A000'));
   assert.equal(s.onboarded,false);
+  s.onboarded=true;
+  assert.ok(C.write(storage,s));
+  assert.equal(C.read(storage).onboarded,true);
+  assert.deepEqual(JSON.parse(data.get('previousShortsState.v2')),old);
 });
 test('unavailable storage and invalid preferences do not prevent learning',()=> {
   const storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};

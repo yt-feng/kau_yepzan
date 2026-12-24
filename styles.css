@@ -3,7 +3,12 @@
 @font-face{font-family:"Newsreader";src:url("assets/fonts/newsreader-latin-standard-italic.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 @font-face{font-family:"DM Sans";src:url("assets/fonts/dm-sans-latin-ext-standard-normal.woff2") format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
 @font-face{font-family:"DM Sans";src:url("assets/fonts/dm-sans-latin-standard-normal.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+@font-face {
+  font-family:Oswald; font-style:normal; font-weight:200 700; font-display:swap;
+  src:url("assets/fonts/oswald-latin-wght-normal.woff2") format("woff2");
+}
 :root {
+  --display:Oswald,"DM Sans",sans-serif;
   --paper:#faf9f5; --ink:#20251f; --muted:#5f635b; --line:#dcdcd0;
   --red:#c43c23; --soft:#efeee7; --green:#32664d;
   --serif:"Newsreader", "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
@@ -47,7 +52,9 @@ html:not([lang="en"]) :is(.eyebrow,.editorial-kicker,.card-topline,.scene-meta,.
 .site-header { border-bottom:1px solid var(--line); position:relative; z-index:5; }
 .nav-shell,.brand,.site-nav,.tools,#phrasebook,.language,.language b,.footer-inner,.footer-inner div { display:flex; align-items:center; }
 .nav-shell { min-height:84px; justify-content:space-between; gap:26px; }
-.brand { font:850 36px/1 "DM Sans",sans-serif; letter-spacing:-.061em; gap:7px; color:#191f1b; }
+.brand,.wordmark { font:850 1em/1 "DM Sans",sans-serif; letter-spacing:-.061em; text-transform:none; }
+.eyebrow.wordmark { font-size:18px; }
+.brand { font-size:36px; gap:7px; color:#191f1b; }
 .brand img { transform:rotate(-6deg); }
 .brand:hover { color:var(--ink); }
 .site-nav,.tools { font-size:15px; font-weight:600; line-height:1.35; }
@@ -401,7 +408,7 @@ aside .summary-box { padding:0; }
   .language>.icon, #localeIcon { display:none; }
 }
 
-/* The dark masthead and warm accent come from the original YepZan site. */
+/* Shared site navigation and lesson links */
 :root { --charcoal:#191916; --ochre:#a05224; --apricot:#f9b579; }
 .site-header,.footer {background:var(--charcoal); color:var(--paper); border:0}
 .nav-shell {min-height:76px}

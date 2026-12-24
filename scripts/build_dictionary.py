@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild TikTalk's browser dictionary using Python 3 and curl.
+"""Rebuild tiktalk's browser dictionary using Python 3 and curl.
 
 Download the UTF-8 CC-CEDICT .txt.gz from
 https://www.mdbg.net/chinese/dictionary?page=cedict
@@ -132,7 +132,7 @@ def build(path, hsk):
     (OUT / "words.txt").write_bytes(database)
     stamp = re.search(r"#! date=(\S+)", text)[1]
     mit = (OUT / "HSK-LICENSE.txt").read_text(encoding="utf-8")
-    notice = f"""TikTalk Chinese–English dictionary
+    notice = f"""tiktalk Chinese–English dictionary
 
 The dictionary data in words.txt is adapted from CC-CEDICT, maintained by
 the CC-CEDICT community and published by MDBG.
@@ -143,10 +143,10 @@ Source download            https://www.mdbg.net/chinese/dictionary?page=cedict
 Source release             {stamp}
 Uncompressed SHA-256       {checksum(raw)}
 Source entries             {count:,}
-TikTalk additions          {len(rows) - count:,}
+tiktalk additions          {len(rows) - count:,}
 Total entries              {len(rows):,}
 
-Changes by TikTalk include additional classroom phrases, ranking, HSK tags,
+Changes by tiktalk include additional classroom phrases, ranking, HSK tags,
 pinyin search keys, a compact column format and tone marks in the reader.
 The adapted dictionary is shared under the same Creative Commons
 Attribution-ShareAlike 4.0 International license.

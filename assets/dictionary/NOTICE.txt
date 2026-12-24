@@ -1,4 +1,4 @@
-TikTalk Chinese–English dictionary
+tiktalk Chinese–English dictionary
 
 The dictionary data in words.txt is adapted from CC-CEDICT, maintained by
 the CC-CEDICT community and published by MDBG.
@@ -9,10 +9,10 @@ Source download            https://www.mdbg.net/chinese/dictionary?page=cedict
 Source release             2026-12-11T09:06:54Z
 Uncompressed SHA-256       fa472128ae9ea140d00982ac7c5dff73b5d515eccac3a6eff600b0e22171dbfb
 Source entries             125,571
-TikTalk additions          27
+tiktalk additions          27
 Total entries              125,598
 
-Changes by TikTalk include additional classroom phrases, ranking, HSK tags,
+Changes by tiktalk include additional classroom phrases, ranking, HSK tags,
 pinyin search keys, a compact column format and tone marks in the reader.
 The adapted dictionary is shared under the same Creative Commons
 Attribution-ShareAlike 4.0 International license.
