@@ -1,4 +1,4 @@
-// A shuffled deck with stable back/forward navigation. Keep only three rounds in memory.
+// Lazily choose the next unseen reel. Rewinding walks the actual viewing history.
 (function(root){
   'use strict';
   const rows=root.QuranReels, byId=new Map(root.QuranCatalog.map(x=>[x.id,x]));
@@ -7,49 +7,47 @@
     const source=byId.get(reel.id);
     return {...source,reel,cues:source.cues.filter(c=>c.n>=reel.first&&c.n<=reel.last)};
   }
-  function create(mode='all',initial,random=Math.random){
+  function create(mode='all',initial,random=Math.random,picks=null){
     const pool=rows.filter(r=>mode==='all'||byId.get(r.id).kind===mode);
-    if(!pool.length) throw new RangeError('Unknown feed');
-    let rounds=[],index=0,round=0;
-    function draw(neighbor,front=false){
-      let bag=pool.slice(),result=[];
-      const take=r=>{result.push(r);bag.splice(bag.indexOf(r),1);neighbor=r;};
-      if(!rounds.length){
-        const pinned=byKey.get(initial);
-        if(pool.includes(pinned)) take(pinned);
-      }
-      while(bag.length){
-        // Prefer a new chapter and setting, even across the edge of a deck.
-        const other=bag.filter(x=>x.id!==neighbor?.id);
-        const variety=other.filter(x=>x.scene!==neighbor?.scene);
-        const options=variety.length?variety:other.length?other:bag;
-        take(options[Math.floor(random()*options.length)]);
-      }
-      return front?result.reverse():result;
+    if(!pool.length)throw new RangeError('Unknown feed');
+    let bag=pool.slice(),index=0,peek;
+    function randomPick(choices,neighbor){
+      const other=choices.filter(x=>x.id!==neighbor?.id);
+      const variety=other.filter(x=>x.scene!==neighbor?.scene);
+      const options=variety.length?variety:other.length?other:choices;
+      return options[Math.floor(random()*options.length)];
     }
-    rounds.push(draw());
+    function choose(history){
+      if(!bag.length)bag=pool.slice();
+      return picks?picks.pick(bag,history,random):randomPick(bag,history.at(-1));
+    }
+    function take(r){bag.splice(bag.indexOf(r),1);return r;}
+    const pinned=byKey.get(initial);
+    const trail=[take(pool.includes(pinned)?pinned:choose([]))];
     function at(delta=0){
       if(![-1,0,1].includes(delta))throw new RangeError('Step one card at a time');
-      const i=index+delta;
-      if(i<0){
-        if(!round){rounds.unshift(draw(rounds[0][0],true));round++;if(rounds.length>3)rounds.pop();}
-        return rounds[round-1].at(-1);
-      }
-      if(i===pool.length){
-        if(!rounds[round+1]){
-          rounds.push(draw(rounds[round].at(-1)));
-          if(rounds.length>3){rounds.shift();round--;}
+      if(index+delta<0){
+        // Allow a downward swipe even at the very beginning, without consuming the next deck.
+        const earlier=[],options=pool.slice();
+        while(options.length){
+          const r=randomPick(options,earlier[0]||trail[0]);
+          earlier.unshift(r);options.splice(options.indexOf(r),1);
         }
-        return rounds[round+1][0];
+        trail.unshift(...earlier);index+=earlier.length;
       }
-      return rounds[round][i];
+      if(index+delta<trail.length)return trail[index+delta];
+      const stamp=picks?.stamp||'random';
+      if(!peek||peek.stamp!==stamp)peek={stamp,r:choose(trail)};
+      return peek.r;
     }
     function move(delta){
-      at(delta);
+      const r=at(delta);
+      if(index+delta===trail.length){
+        trail.push(take(r));peek=null;
+      }
       index+=delta;
-      if(index<0){round--;index=pool.length-1;}
-      if(index===pool.length){round++;index=0;}
-      return at();
+      if(index>=3*pool.length){trail.splice(0,pool.length);index-=pool.length;}
+      return r;
     }
     return {mode,at,move,size:pool.length};
   }

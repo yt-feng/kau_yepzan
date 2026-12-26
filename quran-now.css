@@ -1,0 +1,68 @@
+/* Prayer times and the next recommendation share the space under the channel heading. */
+#qNow{margin-top:16px;color:#1b4940;font-size:14px;line-height:1.4}
+.qp-bar,#qpClock,#qpTune,#qpNext,.qp-five,.qp-end,.qp-tags,.qp-toggle{display:flex;align-items:center}
+.qp-bar{gap:10px;justify-content:space-between}
+#qpClock,#qpTune,#qpNext{text-align:start;min-height:44px;gap:11px}
+#qpClock{flex:1}
+#qpClock svg,#qpTune svg{flex:none}
+#qpClock .icon{height:15px;width:15px}
+#qpClock span{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#qpClock strong{font-weight:690;font-size:16px}
+#qpClock bdi{font-variant-numeric:tabular-nums;font-weight:500;padding-inline-start:3px}
+#qpClock small{font-size:14px;color:var(--pine)}
+#qpTune{gap:7px;justify-content:center;font-size:13px;font-weight:620}
+#qpClock:hover small,#qpTune:hover span{text-decoration:underline}
+#qpView{width:100%}
+.qp-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0 12px;width:100%}
+.qp-five span{border-radius:10px;display:block;text-align:center;padding:8px 1px;color:#51645c;background:#eaece4;font-size:13px;white-space:nowrap}
+.qp-five span.qp-coming{background:#194e42;color:white}
+.qp-five bdi{display:block;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.qp-five sup{font-size:10px;vertical-align:top}
+#qpNext{width:100%;background:#e8efe7;padding:9px 14px 9px 10px;border-radius:15px;margin-block:5px;gap:13px}
+#qpNext:hover{background:#dceadc}
+#qpNext img{width:44px;height:56px;object-fit:cover;object-position:center 55%;border-radius:8px;flex:none}
+#qpNext span{flex:1}
+#qpNext small{font-size:13px;color:#46645b}
+#qpNext strong{font-weight:680;display:block;font-size:17px;margin-top:3px}
+#qpNext .icon{width:21px;height:21px;flex:none}
+#qpStatus:not(:empty),#qpNotice:not(:empty){color:#8b511c;font-size:14px;padding-block:6px}
+.qp-dialog h3{font-size:18px;margin:22px 0 8px;color:#173d34}
+.qp-dialog p{font-size:14px;margin:12px 0 16px;line-height:1.55;color:#52635c}
+.qp-dialog label{font-weight:620;color:#203f37;font-size:15px}
+.qp-dialog select{display:block;margin-top:6px;width:100%;font:inherit;font-size:16px;font-weight:460;color:#193f36;background:#fff;border:1px solid #c9d4cd;border-radius:11px;padding:8px;min-height:45px}
+.qp-dialog button:not(.q-primary){min-height:42px;font-size:14px;color:var(--pine);font-weight:610}
+.qp-dialog button:disabled{opacity:.48;cursor:default}
+.qp-dialog button:enabled:not(.q-primary):hover{text-decoration:underline}
+#qpOptions{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:16px}
+#qpOptions label{min-width:0}
+#qpPreview{margin-top:12px}
+#qpPreview small{color:var(--pine);font-size:13px}
+.qp-end,.qp-tags{gap:7px;flex-wrap:wrap}
+.qp-end{margin-top:15px;gap:15px;border-top:1px solid var(--line);padding-top:15px}
+.qp-toggle{gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.qp-toggle input{width:20px;height:20px;accent-color:var(--pine)}
+.qp-tags button{border-radius:24px;padding:5px 13px;border:1px solid #c0d0c5}
+.qp-tags button[aria-pressed=true]{background:var(--mint);border-color:#387565}
+#qpLikes:empty{display:none}
+#qNow+.q-shortcuts{margin-block:14px 8px}
+@media(max-width:760px){
+  .q-panel{padding-top:6px;display:flex;flex-direction:column}
+  #qNow{order:-1;margin:0 0 18px}
+  #qpClock{gap:7px}
+  #qpClock span{gap:2px 8px}
+  #qpClock strong,#qpClock small{font-size:14px}
+  #qpNext{gap:10px}
+  #qpNext img{height:51px;width:41px}
+  #qpNext strong{font-size:16px}
+  #qpNext small{font-size:12px}
+  .qp-five span{font-size:12px}
+  .qp-five bdi{font-size:14px}
+}
+@media(max-width:420px){
+  #qpOptions{grid-template-columns:100%}
+  #qpTune{min-width:42px}
+  #qpTune{font-size:12px;gap:5px;flex:none}
+  #qpClock span{display:grid;gap:1px}
+  .qp-five{gap:2px}
+  .qp-dialog .qp-five span{font-size:11px}
+}

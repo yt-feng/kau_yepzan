@@ -54,9 +54,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   const restore=Object.hasOwn(types,prefs?.mode)&&(!requested||
     (requested.key===prefs.last && (prefs.mode==='all'||prefs.mode===item(requested.id).kind)));
   const mode=restore?prefs.mode:'all';
-  let feed=F.create(mode,requested?.key||prefs?.last||(mode==='dua'?'OD-121':'94-5-6'));
+  const picks=window.QuranPicks.open(store);
+  const newFeed=(selected,pin)=>F.create(selected,pin,Math.random,picks);
+  // Explicit links and recent sessions take precedence over a cold start.
+  const recent=prefs&&(!prefs.at||Date.now()-prefs.at<30*60000);
+  let feed=newFeed(mode,requested?.key||(recent?prefs?.last:null));
   let auto=prefs?.auto!==false;
-  const remember=()=>{try{store.setItem(feedKey,JSON.stringify({last:track.reel?.key||feed.at().key,whole:!track.reel,mode:feed.mode,auto}));}catch{}};
+  const remember=()=>{try{store.setItem(feedKey,JSON.stringify({last:track.reel?.key||feed.at().key,whole:!track.reel,mode:feed.mode,auto,at:Date.now()}));}catch{}};
   let track=item(query.get('clip'))||F.cut(feed.at());
   let line=track.cues.find(c=>c.n===Number(query.get('verse')))||track.cues[0];
   let position=line.start, current=null, playing=false, looping=false, trilogy=false, frame;
@@ -90,6 +94,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     <section class="q-panel">
       <header class="q-head"><div><h1>${langTitle}</h1><p>${tr(totals.all+' clips · '+totals.surah+' surahs · '+totals.dua+' supplications',totals.all+' 条短片 · '+totals.surah+' 章 · '+totals.dua+' 条祈求词',totals.all+' مقطعًا · '+totals.surah+' سورة · '+totals.dua+' دعاء')}</p></div>
         <button id="qBrowse">${grid}${more}</button></header>
+      <section id="qNow" aria-label="${tr('For this moment','此刻推荐','اقتراحات الآن')}"></section>
       <div class="q-shortcuts"><button id="qBed">${moon} ${tr('Bedtime · 3 surahs','睡前三章','سور قبل النوم')} <bdi>1:32</bdi></button>
       <button id="qDaily">${icon('book')} ${dua}</button><button id="qWhole"></button></div>
       <div class="q-tabs">
@@ -101,6 +106,46 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div id="qClipWarning" role="alert"></div><div id="qLocal" role="status"></div>
     </section>`;
   const video=$('qScene'), range=$('qSeek');
+  const nowPanel=window.quranNow({picks,getFeed:()=>feed,getTrack:()=>track,dialog,dismiss,
+    advance:()=>{step(1,true);bringPlayer();},icon,tr,lang});
+  // Merge covered ranges so seeking over the same audio cannot inflate completion.
+  const impression=()=>({anchor:null,spans:[],counted:false,replayed:false,generation:picks.generation});
+  let heard=impression();
+  const heardKeys=new Set();
+  function resetMeter(){
+    heardKeys.clear();heard=impression();
+  }
+  function measuring(){
+    if(heard.generation!==picks.generation)resetMeter();
+    return picks.enabled&&!!track.reel;
+  }
+  function checkReplay(until){
+    if(until==null||!measuring()||heard.replayFrom==null||
+       until-heard.replayFrom<.4||document.hidden)return;
+    heard.replayed=true;heard.replayFrom=null;
+    picks.note(track.reel,'replay',0,heard.slot);
+    nowPanel.paint();
+  }
+  function meter(until=voice.position()){
+    if(!measuring())return;
+    checkReplay(until);
+    if(heard.anchor!=null&&until>heard.anchor){
+      const merged=[];
+      for(const [a,b] of [...heard.spans,[heard.anchor,until]].sort((a,b)=>a[0]-b[0])){
+        const prev=merged.at(-1);
+        if(prev&&prev[1]>=a)prev[1]=Math.max(prev[1],b);else merged.push([a,b]);
+      }
+      heard.spans=merged;
+      if(merged.some(([a,b])=>b-a>=.4))heardKeys.add(track.reel.key);
+    }
+    heard.anchor=heard.replayFrom=null;
+  }
+  function finishListening(){
+    if(!measuring()||heard.counted||!heard.spans.length||document.hidden)return;
+    heard.counted=true;
+    const seconds=heard.spans.reduce((total,[a,b])=>total+b-a,0);
+    picks.note(track.reel,'listen',seconds/duration(track),heard.slot);
+  }
   $('qSources').textContent=tr('Recordings, sources & credits','录音、出处与署名','التسجيلات والمصادر والحقوق');
   const credit=x=>x.commons?'Aaqib Azeez · Tanzil':'Muhammad Jumah · OpenDua';
   $('qNotes').innerHTML=`<p>${tr('Short study cues may refer to a group of verses. OD-001 and OD-124 include a repeated phrase in the audio.','简短提示用于助记，有些提示概括连续几节。OD-001 和 OD-124 的诵读包含短语复读，原文只列一次。','العبارات الموجزة تعين على التعلّم وقد تتعلق بعدة آيات. يكرّر القارئ عبارة في التسجيلين OD-001 وOD-124.')}</p>
@@ -146,6 +191,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qClipWarning').textContent='';
     current=null;
     fav();
+    nowPanel.paint();
     syncLine();
     renderTab();
   }
@@ -186,7 +232,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function pauseMain(){
     cancelAnimationFrame(frame);
-    if(playing) position=voice.position()??position;
+    if(playing){meter();position=voice.position()??position;}
     stopAux();
     voice.stop();
     playing=false;
@@ -196,6 +242,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function tick(){
     if(!playing) return;
     position=voice.position()??position;
+    if(heard.replayFrom!=null)checkReplay(position);
     if(trilogy) advanceTrilogy();
     syncLine();
     frame=requestAnimationFrame(tick);
@@ -214,7 +261,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   function run(single=false) {
     stopAux();
     cancelAnimationFrame(frame);
-    if(position>=end(track)-0.035) position=start(track);
+    if(playing)meter();
+    if(position>=end(track)-0.035){
+      position=start(track);
+    }
     syncLine();
     const segmentStart=current.start;
     const target=looping||single ? current.end : trilogy ? end(item('114')) : end(track);
@@ -223,6 +273,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     showStatus();
     voice.play(track.audio,position,target,1,{
       start(){
+        if(measuring()&&!single&&!trilogy){
+          heard.slot ||= picks.context().slot;
+          if(!looping)heard.anchor=position;
+          const repeated=heard.spans.some(([a,b])=>a<=position&&position+.4<b);
+          if(!heard.replayed&&(repeated||heard.returning))heard.replayFrom=position;
+        }
         tick();
         if(track.reel&&!single&&!looping&&!navigator.connection?.saveData){
           const next=feed.at(1);
@@ -233,8 +289,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       },
       end(){
         cancelAnimationFrame(frame);
+        meter(target);
         if(looping) {position=segmentStart; run();return;}
         if(auto&&track.reel&&!single&&!trilogy&&!document.hidden&&!sheet.open){step(1);return;}
+        if(!single){finishListening();nowPanel.paint();}
         position=target;
         if(trilogy) advanceTrilogy();
         trilogy=false;
@@ -252,8 +310,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     });
   }
-  function choose(x,autoplay=false,all=false,from=start(x)) {
+  function choose(x,autoplay=false,all=false,from=start(x),returning=false) {
     pauseMain();
+    heard=impression();
+    heard.returning=returning&&heardKeys.has(x.reel?.key);
     track=x;
     context=0;
     position=from;
@@ -268,8 +328,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(autoplay) run();
   }
   function step(n,swipe=false) {
+    // Honor the visible next preview. Apply this listen to the suggestion after it.
     const reel=track.reel?feed.move(n):feed.at();
-    choose(F.cut(reel),swipe||navigator.userActivation?.hasBeenActive!==false||playing);
+    if(n===1&&track.reel){meter();finishListening();}
+    choose(F.cut(reel),swipe||navigator.userActivation?.hasBeenActive!==false||playing,false,undefined,n<0);
     if(!motion.matches) for(const el of [video,$('qVerse')]){
       el.animate?.([{transform:'translateY('+(n*26)+'%)',opacity:.35},{transform:'translateY(0)',opacity:1}],{duration:235,easing:'ease-out'});
     }
@@ -282,7 +344,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       `<button class="q-track" data-mode="${key}" aria-current="${key===feed.mode}"><span>${label}</span><bdi>${reels.filter(r=>key==='all'||item(r.id).kind===key).length}</bdi>${icon('play')}</button>`).join(''));
     for(const b of sheet.querySelectorAll('[data-mode]')) b.onclick=()=>{
       dismiss();
-      if(feed.mode!==b.dataset.mode) feed=F.create(b.dataset.mode);
+      if(feed.mode!==b.dataset.mode) feed=newFeed(b.dataset.mode);
       choose(F.cut(feed.at()),true);
     };
   };
@@ -299,12 +361,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     pauseMain();
     trilogy=false;
     looping=!looping;
-    if(looping) position=current.start;
+    if(looping)position=current.start;
     if(live||looping) run(); else showStatus();
   };
   $('qFav').onclick=()=>{
     state.saved=state.saved.includes(bookmark())?state.saved.filter(id=>id!==bookmark()):[...state.saved,bookmark()];
-    fav();save();
+    if(track.reel)picks.note(track.reel,state.saved.includes(bookmark())?'save':'unsave');
+    fav();save();nowPanel.paint();
   };
   $('qHide').onclick=()=>{
     $('qVerse').hidden=!$('qVerse').hidden;
@@ -399,7 +462,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         const saved=f==='saved'&&F.byKey.get(b.dataset.id);
         if(saved) {
           const mode=feed.mode===item(saved.id).kind?feed.mode:'all';
-          feed=F.create(mode,saved.key);
+          feed=newFeed(mode,saved.key);
           choose(F.cut(saved),true);
         }else choose(item(b.dataset.id),true);
         bringPlayer();
@@ -498,11 +561,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       if($('qBegin')) $('qBegin').onclick=()=>practice(related[0]||Q.motifs[0],'listen');
       $('qReset').onclick=()=>{
         dialog(tr('Clear this channel?','清除本频道的记录？','هل تمسح بيانات هذا القسم؟'),
-          '<p class="q-note">'+tr('This removes saved clips and Quran Arabic reviews from this browser.','将移除此浏览器里的古兰经收藏和复习进度。','ستُحذف المقاطع المحفوظة والمراجعات في هذا القسم من المتصفح.')+'</p><button class="q-primary" id="qConfirm">'+tr('Clear data','确认清除','مسح البيانات')+'</button>');
+          '<p class="q-note">'+tr('This clears this channel’s saved clips, reviews, location and listening preferences.','将清除本频道的收藏、复习进度、位置信息和收听偏好。','ستُحذف المقاطع المحفوظة والمراجعات والموقع وتفضيلات الاستماع لهذا القسم.')+'</p><button class="q-primary" id="qConfirm">'+tr('Clear data','确认清除','مسح البيانات')+'</button>');
         $('qConfirm').onclick=()=>{
           Object.assign(state,{saved:[],cards:{},last:'113'});
           try{store.removeItem(Q.key);store.removeItem(feedKey);}catch{}
-          fav();dismiss();
+          picks.clear(true);resetMeter();
+          fav();dismiss();nowPanel.paint();
         };
       };
       return;
@@ -593,13 +657,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     sheet.close();
     renderTab();
   }
+  window.addEventListener('storage',event=>{
+    if(event.key!==null&&![window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(event.key))return;
+    picks.sync();measuring();nowPanel.paint();
+    if(sheet.open&&$('qpLearn'))dismiss();
+  });
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) pauseMain();
-    else if(!sheet.open && tab==='Review') renderTab();
+    else if(!sheet.open){picks.sync();measuring();nowPanel.paint();if(tab==='Review')renderTab();}
   });
   window.addEventListener('pagehide',pauseMain);
+  let updatedMinute=Math.floor(Date.now()/60000);
   setInterval(()=>{
     if(!document.hidden&&!sheet.open){
+      const minute=Math.floor(Date.now()/60000);
+      if(minute!==updatedMinute){updatedMinute=minute;nowPanel.paint();}
       const due=Q.queue(state.cards);
       const label=review+(due.length?' · '+due.length:'');
       if($('qReview').textContent!==label){
@@ -612,6 +684,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   showStatus();
   if(!query.has('verse'))syncUrl();
   if(query.get('mode')==='saved')library('saved');
+  if(query.get('mode')==='times')nowPanel.settings();
+  if(query.get('mode')==='tune')nowPanel.tune();
   if(requested||query.has('clip'))remember();
   if(tab==='Review')$('qReview').scrollIntoView({block:'center'});
 });

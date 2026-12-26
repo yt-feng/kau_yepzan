@@ -95,15 +95,32 @@ window.startToday=function(root,signal){
     const last=deck?.whole?null:reels.find(r=>r.key===deck?.last && r.id===s.last);
     const start=list.findIndex(x=>x.id===s.last);
     const due=Q.queue(s.cards).length;
-    const rows=list.slice(start).concat(list.slice(0,start)).slice(0,4).map((track,i)=>{
-      const reel=(!i&&last)||reels.find(r=>r.id===track.id);
-      const cue=track.cues.find(x=>x.n===reel?.first)||track.cues[0];
+    const picks=window.QuranPicks.open(storage);
+    const entries=new Map(list.map(x=>[x.id,x]));
+    const now=picks.context();
+    const resume=due||(!deck&&get('quran.v1')!=null)||(deck&&(!deck.at||Date.now()-deck.at<1800000));
+    const pool=reels.filter(r=>!['surah','dua'].includes(deck?.mode)||entries.get(r.id).kind===deck.mode);
+    const seen=[],rows=[];
+    // Stable suggestions for the cover. The player has a fresh randomized queue.
+    for(let i=0;i<4;i++){
+      const pinned=!i&&resume;
+      const reel=pinned?(last||reels.find(r=>r.id===list[start].id)):picks.pick(pool,seen,()=>.5);
+      const track=entries.get(reel.id);
+      seen.push(reel);
+      const index=pool.indexOf(reel);
+      if(index>=0)pool.splice(index,1);
+      const cue=track.cues.find(x=>x.n===reel.first)||track.cues[0];
       const hint=tr(...cue.hint);
-      const target=!i&&last?'reel='+last.key:'clip='+track.id;
-      return {url:'quran.html?'+target+(due&&!i?'&mode=review':''),pic:'quran/'+(reel?.scene||Q.themes[track.id])+'.jpg',
-        title:tr(...track.title),target:lang,subtitle:hint,reason:hint,meta:due&&!i?c.due:titles.quran,
-        action:due&&!i?review:tr('Listen & learn','听诵练习','استمع وتعلّم')};
-    });
+      const target=pinned&&!last?'clip='+track.id:'reel='+reel.key;
+      const info=picks.evaluate(reel,now);
+      const tag=tr(...window.QuranTopics.labels[info.tag]);
+      const why=info.reason==='time'?tr(...window.QuranPicks.periods[now.slot]):info.reason==='taste'?
+        tr('For you','按偏好','لك'):tr('Discover','发现','اكتشف');
+      const note=why+' · '+tag;
+      rows.push({url:'quran.html?'+target+(due&&!i?'&mode=review':''),pic:'quran/'+reel.scene+'.jpg',
+        title:tr(...track.title),target:lang,subtitle:hint,reason:note,meta:due&&!i?c.due:pinned?titles.quran:note,
+        action:due&&!i?review:tr('Listen & learn','听诵练习','استمع وتعلّم')});
+    }
     return {rows,due};
   }
   function load(){
@@ -280,12 +297,13 @@ window.startToday=function(root,signal){
   window.addEventListener('hashchange',stop,{signal});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)stop();
+    else if(course==='quran'&&!q('dialog[open]'))render();
     else if(catalog[course]&&!q('dialog[open]')&&plan.some(row=>row.kind==='review')!==catalog[course].some(item=>C.due(item,state)))render();
   },{signal});
   document.addEventListener('studyopen',stop,{signal});
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
-    if(!q('dialog[open]') && ['tiktalk.chinese.v1',C.KEY,'tiktalk.music.v1',Q.key].includes(e.key))render();
+    if(!q('dialog[open]') && ['tiktalk.chinese.v1',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();
 };

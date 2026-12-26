@@ -1,0 +1,196 @@
+// Load the same scripts in the same order as the static site. No network, GPS or real audio.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const fs=require('node:fs'),path=require('node:path');
+const file=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+async function player(t,query='lang=zh&reel=94-5-6',opts={}){
+  const errors=[],requests=[],geo=[],audio=[],ticks=[];
+  const vc=new VirtualConsole();
+  vc.on('jsdomError',e=>errors.push(e));
+  const dom=new JSDOM(file('quran.html'),{url:'https://tiktalk.ac/quran.html?'+query,runScripts:'outside-only',
+    pretendToBeVisual:true,virtualConsole:vc});
+  const w=dom.window,d=w.document,$=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
+  t.after(()=>{w.close();assert.deepEqual(errors,[]);});
+  let now=Date.parse('2026-01-01T04:00:00Z'),seconds=0,seed=431;
+  w.Date.now=()=>now;
+  w.Math.random=()=>((seed=seed*16807%2147483647)/2147483647);
+  w.setInterval=fn=>ticks.push(fn);
+  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  w.HTMLMediaElement.prototype.play=async()=>{};
+  w.HTMLMediaElement.prototype.pause=()=>{};
+  w.requestAnimationFrame=()=>1;
+  w.cancelAnimationFrame=()=>{};
+  w.fetch=async url=>{requests.push(url);return {ok:true,arrayBuffer:async()=>url};};
+  Object.defineProperty(w.navigator,'geolocation',{value:{getCurrentPosition(...args){geo.push(args);}}});
+  w.AudioContext=class {
+    constructor(){this.destination={};}
+    get currentTime(){return seconds;}
+    async resume(){}
+    async decodeAudioData(url){return {url,duration:Math.max(...w.QuranCatalog.filter(x=>x.audio===url).map(x=>x.cues.at(-1).end))};}
+    createBufferSource(){return {playbackRate:{},connect(){},disconnect(){},
+      start(when,from,length){this.length=length;this.from=from;audio.push(this);},
+      stop(){this.stopped=true;}};}
+  };
+  for(const [k,v] of Object.entries(opts))w.localStorage.setItem(k,JSON.stringify(v));
+  for(const node of all('script[src]'))w.eval(file(node.getAttribute('src').split('?')[0]));
+  await flush();
+  assert.deepEqual(errors,[]);
+  const click=async s=>{assert.ok($(s),s);$(s).click();await flush();assert.deepEqual(errors,[]);};
+  const select=(s,v)=>{const e=$(s);e.value=v;assert.equal(e.value,v);e.dispatchEvent(new w.Event('change',{bubbles:true}));};
+  const read=k=>JSON.parse(w.localStorage.getItem(k));
+  return {w,d,$,all,geo,click,select,read,requests,audio,
+    key:()=>new URL(w.location.href).searchParams.get('reel'),
+    profile:()=>read(w.QuranPicks.profileKey),place:()=>read(w.QuranPicks.locationKey),
+    listen:n=>{seconds+=n;},finish:async()=>{const a=audio.at(-1);seconds+=a.length;a.onended();await flush();},
+    to:iso=>{now=Date.parse(iso);ticks.forEach(fn=>fn());}};
+}
+
+for(const lang of ['zh','ar','en'])test(lang+' • local clock, five starts, Asr school, next recommendation and removal',async t=>{
+  const {w,$,all,select,geo,click,key,place,to}=await player(t,'lang='+lang+'&mode=times');
+  assert.equal(geo.length,0);
+  assert.ok($('#qSheet').open);
+  assert.equal(all('#qpPreview bdi').length,0);
+  select('#qpCity','singapore');
+  assert.equal(all('#qpPreview bdi').length,5);
+  const original=all('#qpPreview bdi')[2].textContent;
+  select('#qpSchool','hanafi');
+  assert.ok(all('#qpPreview bdi')[2].textContent>original);
+  assert.equal(place(),null);
+  await click('#qpApply');
+  assert.equal(place().madhab,'hanafi');
+  assert.equal(place().cityId,'singapore');
+  assert.equal(all('#qpSchedule bdi').length,5);
+  assert.match($('#qpClock').textContent,/12:00/);
+  assert.equal(geo.length,0);
+  const current=key();
+  to('2026-01-01T21:55:00Z');
+  assert.equal(key(),current);
+  assert.ok($('#qpNext').textContent.includes(w.QuranCatalog.find(x=>x.id==='OD-073').title[{en:0,zh:1,ar:2}[lang]]));
+  await click('#qpNext');assert.equal(key(),'OD-073');
+  await click('#qpClock');await click('#qpForget');
+  assert.equal(place(),null);assert.equal(all('#qpSchedule bdi').length,0);
+});
+
+test('GPS is explicit, approximate, opt-in and never appended to a URL. Late results are ignored.',async t=>{
+  const {w,$,geo,click,place,requests}=await player(t);
+  assert.equal(geo.length,0);
+  await click('#qpClock');await click('#qpLocate');geo[0][1]({code:1});
+  assert.ok($('#qpNotice').textContent);assert.equal(place(),null);
+  await click('#qpLocate');await click('#qClose');
+  const fix={coords:{latitude:1.29123,longitude:103.851234}};
+  geo[1][0](fix);assert.equal(place(),null);
+  await click('#qpClock');await click('#qpLocate');geo[2][0](fix);
+  assert.equal(place(),null);
+  await click('#qpApply');
+  assert.equal(place().lat,1.3);assert.equal(place().lon,103.9);
+  assert.equal(place().until-w.Date.now(),86400000);
+  assert.doesNotMatch(w.location.href,/103|lat=|lon=/);
+  assert.deepEqual(requests,[]);
+});
+
+test('theme picks change the next clip in place, manual feedback persists, off clears learning only',async t=>{
+  const {w,$,click,profile,key}=await player(t);
+  await click('#qFav');
+  assert.ok(profile().weights['topic:calm']>0);
+  await click('#qpTune');await click('[data-vote=more]');await click('[data-topic=travel]');
+  assert.equal(profile().votes['94-5-6'],1);
+  await click('#qpGo');
+  assert.ok(w.QuranTopics.tags[key()].includes('travel'));
+  const second=key();
+  await click('#qPrev');assert.equal(key(),'94-5-6');
+  await click('#qNext');assert.equal(key(),second);
+  await click('#qpTune');await click('#qpLearn');
+  assert.deepEqual(profile(),{enabled:false});await click('#qpDone');
+  await click('#qPrev');assert.equal($('#qFav').getAttribute('aria-pressed'),'true');
+  await click('#qNext');assert.deepEqual(profile(),{enabled:false});
+});
+
+test('skips, completion, seeking, automatic verse replay and feedback are separate signals',async t=>{
+  const {w,$,click,profile,listen,finish,audio}=await player(t);
+  await click('#qPlay');assert.equal(profile(),null);
+  listen(.6);await click('#qNext');
+  assert.ok(profile().weights['topic:calm']<0);
+  await click('#qPrev');await click('#qLoop');
+  const before=profile();
+  await finish();
+  const first=profile();
+  assert.ok(first.weights['topic:calm']>before.weights['topic:calm'],'returning to a heard clip counts only after playback');
+  await finish();assert.deepEqual(profile(),first,'automatic repeats cannot add a second signal');
+  await click('#qLoop');await click('#qpTune');await click('#qpReset');await click('#qpDone');
+  assert.equal(profile(),null);
+  await click('#qPlay');listen(.1);
+  const input=$('#qSeek');input.value=String(+input.max-1);input.dispatchEvent(new w.Event('input'));
+  input.dispatchEvent(new w.Event('change'));await flush();
+  assert.ok(audio.at(-1).length<1.1);
+  await finish();
+  assert.ok(profile().weights['topic:calm']<0,'seeking to the end did not earn full listening');
+  const key=new URL(w.location.href).searchParams.get('reel');
+  await finish();assert.equal(profile().recent[0],key);
+  assert.ok(w.QuranTopics.tags[key].some(tag=>profile().weights['topic:'+tag]>0));
+});
+
+test('private context and listening weights never enter transferable course progress',async t=>{
+  const {w,click,select,profile,place}=await player(t);
+  await click('#qpClock');select('#qpCity','makkah');await click('#qpApply');
+  await click('#qFav');
+  assert.ok(profile());assert.ok(place());
+  const file=JSON.stringify(w.JourneyTransfer.snapshot(w.localStorage));
+  assert.doesNotMatch(file,/makkah|cityId|madhab|weights|quran.place|quran.taste/);
+  await click('#qReview');await click('#qReset');await click('#qConfirm');
+  assert.equal(profile(),null);assert.equal(place(),null);
+});
+
+test('turning off learning discards pending progress, even across tabs',async t=>{
+  const {w,click,listen,profile}=await player(t);
+  await click('#qPlay');listen(5);await click('#qpTune');await click('#qpLearn');await click('#qpDone');
+  await click('#qPlay');listen(4);await click('#qpTune');await click('#qpLearn');await click('#qpDone');
+  await click('#qNext');assert.deepEqual(profile().weights,{});
+  listen(2);await click('#qFav');
+  const key=w.QuranPicks.profileKey;
+  w.localStorage.setItem(key,JSON.stringify({enabled:false}));
+  w.dispatchEvent(new w.StorageEvent('storage',{key}));
+  await click('#qNext');assert.deepEqual(profile(),{enabled:false});
+});
+
+test('repeated rewinds count the union of audio ranges, not wall time',async t=>{
+  const {w,$,click,listen,profile}=await player(t);
+  await click('#qPlay');
+  const input=$('#qSeek');
+  for(let n=0;n<3;n++){
+    listen(3);
+    input.value='0';
+    input.dispatchEvent(new w.Event('input'));input.dispatchEvent(new w.Event('change'));await flush();
+  }
+  await click('#qNext');
+  assert.ok(Math.abs(profile().bands.short.mean-3/11.97)<.001);
+  assert.equal(profile().bands.short.n,1);
+});
+
+test('the ranking stays unique, reversible and filter-aware when feedback changes in mid-round',async t=>{
+  const {w}=await player(t);
+  const model=w.QuranPicks.open(w.localStorage);
+  const deck=w.QuranFeed.create('all','94-5-6',w.Math.random,model);
+  const seen=new Set();
+  for(let i=0;i<deck.size;i++){
+    const last=deck.at();
+    if(i===1)model.setFocus('travel');
+    if(i===3)model.setFocus('');
+    if(i%9===0)model.note(last,'more');
+    const preview=deck.at(1);
+    if(i===1)assert.ok(w.QuranTopics.tags[preview.key].includes('travel'));
+    assert.equal(deck.move(1),preview);
+    assert.equal(deck.move(-1),last);assert.equal(deck.move(1),preview);
+    assert.ok(!seen.has(last.key));seen.add(last.key);
+  }
+  assert.equal(seen.size,213);
+  for(const mode of ['dua','surah']){
+    const filtered=w.QuranFeed.create(mode,null,w.Math.random,model);
+    assert.equal(w.QuranFeed.cut(filtered.at()).kind,mode);
+    assert.equal(w.QuranFeed.cut(filtered.move(1)).kind,mode);
+  }
+});
