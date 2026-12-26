@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const guides = require('./mandarin-guides.cjs');
+const {videosFor} = require('./watch-catalog.cjs');
 const root = path.join(__dirname, '..');
 const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
 const catalog = {};
@@ -37,7 +38,7 @@ const entries = [
   if (!line || !variant || !fs.existsSync(path.join(root,'assets/audio',line.id + '.mp3'))) {
     throw Error('Missing example or audio for ' + entry.word);
   }
-  return {...entry, pinyin, meaning:{en,ar}, line, variant};
+  return {...entry, pinyin, meaning:{en,ar}, line, variant, videos:videosFor(entry.word)};
 });
 const langs = ['ar','en'];
 const route = (lang, tool, entry) => `/${lang}/${tool}/${entry ? entry.slug + '/' : ''}`;
@@ -79,6 +80,21 @@ function render(lang, tool, entry) {
   const lesson = e => `/${lang}/mandarin/${guides[e.scene].slug}/`;
   const word = e => `<bdi lang="zh" dir="ltr">${e.word}</bdi> <bdi lang="zh-Latn" dir="ltr">${e.pinyin}</bdi>`;
   const meaning = e => `<span>${esc(e.meaning[lang])}</span>`;
+  function videoLinks(e, compact = false) {
+    if (!e.videos.length) return '';
+    const ordered = [...e.videos].sort((a,b) => Number(b.teach === lang) - Number(a.teach === lang));
+    const labels = {en:t('English explanation','شرح بالإنجليزية'), ar:t('Arabic explanation','شرح بالعربية')};
+    const links = (compact ? ordered.slice(0,1) : ordered).map(v => {
+      const href = `/${lang}/watch/${v.id.toLowerCase()}/?t=${v.start}`;
+      const time = new Date(Math.floor(v.start)*1000).toISOString().slice(14,19);
+      return `<a class="tool-link" href="${href}">${compact ? t('Video · ','فيديو · ') : ''}${esc(v[lang])} · ${labels[v.teach]} <bdi dir="ltr">${time}</bdi></a>`;
+    });
+    if (compact) return links[0];
+    return `<section class="tool-samples">
+      <h2>${t('Hear the question on video','استمع إلى السؤال في الفيديو')}</h2>
+      ${links.join('\n      ')}
+    </section>`;
+  }
   const phrase = line => `<div class="guide-line">
         <strong dir="ltr" lang="zh">${esc(line.zh)}</strong>
         <span dir="ltr" lang="zh-Latn">${esc(line.pinyin)}</span>
@@ -112,6 +128,7 @@ function render(lang, tool, entry) {
         <a class="tool-link" href="${lesson(entry)}">${esc(guides[entry.scene][lang][0])}</a>
       </div>
     </section>
+    ${videoLinks(entry)}
     ${directory()}`;
   }
   function form() {
@@ -147,9 +164,10 @@ function render(lang, tool, entry) {
     return `<section class="tool-samples">
       <h2>${t('Listen and translate','استمع وترجم')}</h2><p class="guide-caption">${audioNote}</p>
       <div class="tool-grid">${entries.map(e => `
-        <article>${phrase(e.line)}
+        <article${e.videos.length ? ` id="example-${e.slug}"` : ''}>${phrase(e.line)}
           <a class="tool-link" href="${route(lang,'dictionary',e)}">${word(e)}</a>
           <a class="tool-link" data-practice href="${practice(e)}">${t('Practice listening','تدرّب على الاستماع')}</a>
+          ${videoLinks(e,true)}
         </article>`).join('')}
       </div>
     </section>`;
@@ -177,7 +195,7 @@ function render(lang, tool, entry) {
   <link rel="stylesheet" href="/guides.css?v=1">
   <link rel="stylesheet" href="/tool-pages.css?v=1">
   <script type="application/ld+json">${json(schema)}</script>
-  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '1' : 'tt-2'}"></script>`).join('\n  ')}
+  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '2' : 'tt-2'}"></script>`).join('\n  ')}
 </head>
 <body data-public-tool="${entry ? 'word' : tool}">
   <header class="site-header">

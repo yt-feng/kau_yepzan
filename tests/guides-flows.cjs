@@ -30,12 +30,16 @@ test('all published guides and sitemap match their current lesson sources', () =
   video.window.close();
   const locations = Array.from(xml.window.document.querySelectorAll('loc'), el=>el.textContent);
   assert.equal(new Set(locations).size,locations.length);
+  assert.ok(locations.includes(base+'/arabic.html'));
+  assert.ok(read('index.html').includes('href="/arabic.html"'));
   for (const url of locations) {
     const u = new URL(url);
     assert.equal(u.origin,base);
     assert.equal(u.search+u.hash,'');
     assert.doesNotMatch(u.pathname,/^\/(?:order(?:-success)?|checkout)\.html$/);
-    assert.doesNotMatch(read(fileFor(u)),/name="robots" content="noindex/);
+    const html = read(fileFor(u));
+    assert.doesNotMatch(html,/name="robots" content="noindex/);
+    assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url],url);
   }
   assert.ok(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'));
   assert.ok(read('robots.txt').includes('Sitemap: '+base+'/video-sitemap.xml'));

@@ -1,16 +1,12 @@
 // Generate localized, stand-alone lessons, subtitle tracks and a video sitemap.
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const notes = require('./watch-notes.cjs');
 const guides = require('./mandarin-guides.cjs');
+const {courses, clips} = require('./watch-catalog.cjs');
+const {entries} = require('./build-tool-pages.cjs');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
-const data = {};
-vm.runInNewContext(fs.readFileSync(path.join(root, 'chinese-data.js'), 'utf8'), {window:data});
-vm.runInNewContext(fs.readFileSync(path.join(root, 'english-mandarin.js'), 'utf8'), {window:data});
-const courses = {ar:data.CHINESE_CLIPS, en:data.ENGLISH_MANDARIN};
-const clips = Object.entries(courses).flatMap(([teach,items]) => items.map(item => ({...item,teach})));
 const languages = ['ar', 'en'];
 const tracks = {zh: [2,'中文'], en: [3,'English'], ar: [4,'العربية']};
 const route = (lang, id) => `/${lang}/watch/${id ? id.toLowerCase()+'/' : ''}`;
@@ -133,6 +129,7 @@ function render(lang, clip, video) {
   }
   function lesson() {
     const {scene,next} = notes[id];
+    const term = entries.find(e => e.videos.some(v => v.id === id));
     const guide = guides[scene];
     const date = video.uploadDate.slice(0,10);
     const link = sec => here+'?t='+sec;
@@ -158,7 +155,8 @@ function render(lang, clip, video) {
         <div class="watch-actions">
           <a class="button button-primary" data-seek="${clip.start}" href="${link(clip.start)}">${t('Hear the phrase','استمع إلى العبارة')} <bdi dir="ltr">${label(clip.start)}</bdi></a>
           <a data-practice href="${practice}#${id}">${t('Practice this clip','تدرّب على هذا المقطع')}</a>
-          ${clip.zh === '多少钱？' ? `<a href="/${lang}/dictionary/duoshao-qian/">${t('Look up','معنى')} <bdi lang="zh" dir="ltr">多少钱</bdi></a>` : ''}
+          ${term ? `<a href="/${lang}/dictionary/${term.slug}/">${t('Look up','معنى')} <bdi lang="zh" dir="ltr">${escape(term.word)}</bdi></a>
+          <a href="/${lang}/translate/#example-${term.slug}">${t('See a translated sentence','مثال مع الترجمة')}</a>` : ''}
         </div>
         <section>
           <h2>${t('Follow the subtitles','تابع الترجمة')}</h2>

@@ -2,21 +2,21 @@
 // boundaries in chinese-data.js. Each moment ends with that same subtitle.
 module.exports = {
   C01: {
-    next: 'C16', scene: 'metro',
+    next: 'C15', scene: 'metro',
     en: ['How to say “I don’t know” in Mandarin',
       'Listen for the change from 我不知道 to 我明白了. You can use the second phrase when someone explains something and it finally makes sense.'],
     ar: ['كيف تقول «لا أعرف» بالصينية؟',
       'استمع إلى الانتقال من 我不知道 إلى 我明白了. يمكنك استخدام العبارة الثانية عندما يشرح لك شخص أمرًا وتفهمه أخيرًا.']
   },
   C02: {
-    next: 'C10', scene: 'market', moments: [17.06, 20.81, 24.95, 29.01],
+    next: 'C11', scene: 'market', moments: [17.06, 20.81, 24.95, 29.01],
     en: ['How to ask “How much?” in Mandarin',
       'Listen for three shopping phrases in this travel lesson. Ask 多少钱 for the price, try 便宜一点儿 to bargain, then say 我要这个 to pick an item.'],
     ar: ['كيف تسأل عن السعر بالصينية؟',
       'ركّز على ثلاث عبارات للتسوّق في درس السفر. اسأل عن السعر بقولك 多少钱، ثم اطلب تخفيضًا بعبارة 便宜一点儿 واختر ما تريد بقولك 我要这个.']
   },
   C03: {
-    next: 'C11', scene: 'tea',
+    next: 'C08', scene: 'tea',
     en: ['How to say “That’s enough” in Mandarin',
       'Listen to how the speaker repeats 够 for emphasis. When someone is pouring you tea, a gentle 够了，谢谢 tells them you have enough and thanks them.'],
     ar: ['كيف تقول «يكفي» بالصينية؟',
@@ -37,14 +37,14 @@ module.exports = {
       'قارن بين 肉 و鸡 و鱼 عند تكرار الكلمات. لنطق 鱼، أبقِ لسانك في مقدّمة فمك ودوّر شفتيك.']
   },
   C06: {
-    next: 'C19', moments: [14.35, 23.56, 28.63],
+    next: 'C10', moments: [14.35, 23.56, 28.63],
     en: ['Three ways to thank someone in Mandarin',
       'Try 麻烦你了 when someone goes out of their way to help. Use 辛苦了 to acknowledge hard work. With a friend, a short 谢了 feels casual.'],
     ar: ['ثلاث طرق لشكر شخص بالصينية',
       'قل 麻烦你了 لمن تكبّد عناء مساعدتك. استخدم 辛苦了 لتقدير الجهد المبذول، واكتفِ بعبارة 谢了 في حديث ودّي مع صديق.']
   },
   C07: {
-    next: 'C10',
+    next: 'C12',
     en: ['How to pronounce “pen” in Mandarin',
       'Listen for the low tone on 笔. To ask for a pen to sign a form, add it to the phrase 能借我一支笔吗？ The character 支 counts pens.'],
     ar: ['كيف تنطق كلمة «قلم» بالصينية؟',
@@ -58,7 +58,7 @@ module.exports = {
       'لاحظ التحية الودّية 拜拜. بعد انتهاء الدرس قل 下次见 إن كنت ستلتقي زملاءك مرة أخرى، واستخدم 走了 لتخبر أصدقاءك بأنك مغادر.']
   },
   C09: {
-    next: 'C08',
+    next: 'C20',
     en: ['Ask “How are you?” and reply in Mandarin',
       'Listen for the light syllable 吗 at the end of 你好吗？ It turns the greeting into a question. Try replying 我很好 before the speaker does.'],
     ar: ['كيف تسأل «كيف حالك؟» وتجيب بالصينية؟',
@@ -114,14 +114,14 @@ module.exports = {
       'استمع إلى 真 في بداية 真的吗؟ وانطق المقطعين الأخيرين بخفّة. يمكنك حذف 吗 وقول 真的 لتؤكّد أن الأمر صحيح.']
   },
   C17: {
-    next: 'C20',
+    next: 'C16',
     en: ['How to say “I love China” in Mandarin',
       'Listen to the falling tone on 爱 between 我 and 中国. Keep 我爱 and replace the country with a city. 我爱北京 means “I love Beijing”.'],
     ar: ['كيف تقول «أنا أحب الصين» بالصينية؟',
       'استمع إلى النغمة الهابطة في 爱 بين 我 و中国. احتفظ بعبارة 我爱 واستبدل اسم البلد بمدينة. تعني 我爱北京 «أنا أحب بكين».']
   },
   C18: {
-    next: 'C20',
+    next: 'C17',
     en: ['Ask about age in Mandarin',
       'Listen to the repeated question 你多大了？ Try answering with a number followed by 岁. For example, 我十岁 means “I’m ten years old”.'],
     ar: ['كيف تسأل عن العمر بالصينية؟',
@@ -156,7 +156,7 @@ module.exports = {
       'استمع إلى مقاطع 多少钱 الثلاثة منفصلة ثم انطقها معًا. أشر إلى سلعة وضع 这个 قبل السؤال لتسأل عن ثمنها تحديدًا.']
   },
   E03: {
-    next: 'E01',
+    next: 'E17',
     en: ['Introduce yourself with 我叫 in Mandarin',
       'Start with 你好 and listen for 我叫 after the greeting. Add your name right after 叫. For example, 我叫安娜 means “My name is Anna”.'],
     ar: ['عرّف بنفسك بالصينية باستخدام 我叫',
@@ -184,28 +184,28 @@ module.exports = {
       'ردّد مقطعي 谢谢 ولاحظ خفّة المقطع الثاني. تعني 你 في النهاية «أنت». جرّب نطق المقاطع الثلاثة معًا.']
   },
   E07: {
-    next: 'E06',
+    next: 'E11',
     en: ['Two ways to say “You’re welcome” in Mandarin',
       'Reply to 谢谢 with 不客气. Listen for the extra syllable 用 in the longer reply 不用客气. Both responses put the other person at ease.'],
     ar: ['طريقتان لقول «عفوًا» بعد الشكر بالصينية',
       'ردّ على 谢谢 بقولك 不客气. لاحظ المقطع الإضافي 用 في الردّ الأطول 不用客气. يمكنك استخدام أيّ منهما للردّ على الشكر.']
   },
   E08: {
-    next: 'E16', scene: 'metro',
+    next: 'E04', scene: 'metro',
     en: ['Taking a taxi in China and asking the driver to stop',
       'Listen for 这里, meaning “here”, in 请在这里停车. To ask the driver to use the meter at the start of the ride, say 请打表.'],
     ar: ['عبارات صينية لطلب التوقّف في سيارة الأجرة',
       'انتبه إلى 这里 بمعنى «هنا» في عبارة 请在这里停车. لطلب تشغيل العدّاد في بداية الرحلة، قل للسائق 请打表.']
   },
   E09: {
-    next: 'E17',
+    next: 'E14',
     en: ['Praise a friend with 太牛了 in Mandarin',
       'Say 太牛了 when a friend does something impressive. Listen for the rising tone on 牛 between the falling 太 and the light 了.'],
     ar: ['امدح إنجاز صديق بالصينية بعبارة 太牛了',
       'قل 太牛了 عندما يحقّق صديق إنجازًا يثير إعجابك. استمع إلى النغمة الصاعدة في 牛 بين 太 الهابطة و了 الخفيفة.']
   },
   E10: {
-    next: 'E04', scene: 'noodles',
+    next: 'E02', scene: 'noodles',
     en: ['Say “I don’t eat meat” at a Chinese restaurant',
       'In 我不吃肉, 不 comes before the verb 吃. Listen for two more ways to customize an order, 不要辣 for no spice and 少放盐 for less salt.'],
     ar: ['كيف تقول في مطعم صيني «لا آكل اللحم»؟',
@@ -219,28 +219,28 @@ module.exports = {
       'ردّد 对不起 لتقديم اعتذار مباشر. ويمكنك أيضًا استخدام العبارة الأطول 不好意思 للفت انتباه شخص بأدب قبل مقاطعته.']
   },
   E12: {
-    next: 'E05', scene: 'friends',
+    next: 'E18', scene: 'friends',
     en: ['Every day, week, month and year in Mandarin',
       'Keep 每 at the beginning and switch the time unit. Listen for 天 in 每天 and 周 in 每周, then try predicting how to say “every month”.'],
     ar: ['كيف تقول كل يوم وأسبوع وشهر وسنة بالصينية؟',
       'ثبّت 每 في البداية وغيّر وحدة الزمن. استمع إلى 天 في 每天 وإلى 周 في 每周 ثم حاول توقّع كيف تقول «كل شهر».']
   },
   E13: {
-    next: 'E02', scene: 'market',
+    next: 'E19', scene: 'market',
     en: ['Ask “Can I pay by card?” in Mandarin',
       'Put 刷卡 inside the question pattern 可以…吗 to ask if the shop accepts cards. Listen for 扫码 as well, which means to scan a code.'],
     ar: ['كيف تسأل عن الدفع بالبطاقة بالصينية؟',
       'ضع 刷卡 بين 可以 و吗 لتسأل إن كان المتجر يقبل الدفع بالبطاقة. استمع أيضًا إلى 扫码 أي مسح الرمز ضوئيًا.']
   },
   E14: {
-    next: 'E09',
+    next: 'E06',
     en: ['Say “I’m so happy” in Mandarin',
       'Start with 我开心, meaning “I’m happy”. Listen for 好 just before 开心 in the video. Adding it makes the feeling stronger.'],
     ar: ['كيف تعبّر عن شدّة فرحك بالصينية؟',
       'ابدأ بعبارة 我开心 أي «أنا سعيد». استمع إلى 好 قبل 开心 مباشرة في المقطع. تضيف هذه الكلمة قوّة إلى التعبير عن الفرح.']
   },
   E15: {
-    next: 'E11',
+    next: 'E05',
     en: ['How to respond to an apology in Mandarin',
       'When you hear 对不起, try replying 没关系. Compare it with 没事 and 不要紧, two more ways to reassure someone that everything is fine.'],
     ar: ['كيف تردّ على اعتذار بالصينية؟',
@@ -254,7 +254,7 @@ module.exports = {
       'استمع إلى 登机 في كلّ من 登机牌 و登机口. الأولى بطاقة الصعود التي تحملها، والثانية البوابة التي تبحث عنها في المطار.']
   },
   E17: {
-    next: 'E14', scene: 'photo',
+    next: 'E09', scene: 'photo',
     en: ['How to say “You look great” in Mandarin',
       'Listen to 好看 on its own, then hear it in the compliment 你真好看. The syllable 真 emphasizes how good the person looks.'],
     ar: ['كيف تقول «تبدو رائعًا» بالصينية؟',
@@ -268,14 +268,14 @@ module.exports = {
       'استخدم 晚上好 لتحيّة شخص في المساء. وقبل النوم قل 晚安 لتتمنّى له ليلة طيّبة. تبدأ العبارتان بكلمة 晚.']
   },
   E19: {
-    next: 'E13', scene: 'market',
+    next: 'E01', scene: 'market',
     en: ['Ask a supplier for a price quote in Mandarin',
       'Start with 请报价 to request a quote. Follow up with 单价多少 to ask for the unit price and 有折扣吗 to ask about a discount.'],
     ar: ['كيف تطلب عرض سعر من مورّد بالصينية؟',
       'ابدأ بعبارة 请报价 لطلب عرض سعر. ثم اسأل عن سعر الوحدة بقولك 单价多少 وعن إمكان الحصول على خصم بعبارة 有折扣吗.']
   },
   E20: {
-    next: 'E18', scene: 'friends',
+    next: 'E16', scene: 'friends',
     en: ['Say “See you tomorrow” in Mandarin',
       'Compare 明天见 with 下次见. Use 明天 when you plan to meet tomorrow. Choose 下次 when you mean next time without naming a day.'],
     ar: ['كيف تقول «أراك غدًا» بالصينية؟',

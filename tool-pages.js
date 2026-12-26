@@ -112,7 +112,36 @@
 
   // Arabic diacritics are optional. Match pinyin with or without tone marks.
   const clean = s => study.normalize(s).replace(/[\u0640\u064B-\u065F\u0670؟…]+/g,'').trim();
-  const phonetic = s => clean(s).normalize('NFD').replace(/[\u0300\u0301\u0304\u030C\s]/g,'');
+  const phonetic = s => clean(s).normalize('NFD').replace(/\s/g,'');
+  const unmarked = s => s.replace(/[\u0300\u0301\u0304\u030C]/g,'');
+  // Commas also separate usage notes ("you, politely"). Only offer real
+  // alternatives as search terms, keeping the full sense on the result.
+  const alternatives = {
+    我们:['us','we','نحن','لنا'], 要:['want','would like'], 放:['to add','to put in'],
+    好:['okay','sure'], 就好:['will be fine','is enough'], 请问:['عفوًا'], 走:['to go','to walk'],
+    一直:['all the way','keep going'], 往前:['forward','ahead'], 到:['to reach','arrive'],
+    对:['yes','that’s right'], 就:['then','right away'], 这:['this','these'], 我:['I','me'],
+    块钱:['yuan'], 挑:['pick out','choose'], 能:['could','can'],
+    横着:['horizontally','landscape'], 竖着:['vertically','portrait']
+  };
+  // The price and directions guides teach these shorter forms. Restrict
+  // translation aliases to complete terms for the selected source language.
+  const aliases = {
+    en: new Map([['how much','多少钱'],['how much is it','多少钱'],
+      ['excuse me','请问'],['may i ask','请问'],['thanks','谢谢']]),
+    ar: new Map([['بكم','多少钱'],['بكم هذا','多少钱'],['هل لي أن أسأل','请问']])
+  };
+  function lessonMatch(query,a,b) {
+    const key = clean(query);
+    if (!key) return;
+    // The phone cue "Hello?" and the greeting "Hello!" lose punctuation
+    // during normal matching. Resolve that distinction before ranking clips.
+    if (a === 'en' && key === 'hello') {
+      const greeting = /\?$/.test(query.normalize('NFKC').trim()) ? '喂' : '你好';
+      return captions.find(row => clean(row.zh) === greeting && clean(row.en) === key);
+    }
+    return study.match(lines,query,a,b) || lines.find(row => clean(row[a]) === key);
+  }
   function showWord(word, line) {
     const result = node('article');
     const actions = node('div');
@@ -139,11 +168,16 @@
   async function lookup(query,signal) {
     const key = clean(query);
     const py = phonetic(query);
-    const course = words.filter(word => key && (key === word.zh || py === phonetic(word.pinyin) ||
-      [word.ar,word.en].some(text => clean(text).split(/[,،] */).includes(key))));
+    const language = study.detect(query);
+    const alias = aliases[language]?.get(key);
+    const course = words.filter(word => {
+      const reading = phonetic(word.pinyin);
+      return key && (key === word.zh || alias === word.zh || py === reading || py === unmarked(reading) ||
+        [word.ar,word.en,...(alternatives[word.zh] || [])].some(text => clean(text) === key));
+    });
     for (const word of course) showWord(word,wordLine(word));
     const none = t('No match. Try a shorter word, pinyin or English.','لا توجد نتائج. جرّب كلمة أقصر أو البينين أو الإنجليزية.');
-    if (study.detect(query) === 'ar') {
+    if (language === 'ar') {
       if (!course.length) status.textContent = t('Arabic search covers lesson words only. Try Chinese or English.',
         'يقتصر البحث بالعربية على مفردات الدروس. جرّب الصينية أو الإنجليزية.');
       return;
@@ -187,8 +221,10 @@
     const a = from.value, b = to.value;
     const tooLong = t('Shorten the text to 500 UTF-8 bytes or less.','اختصر النص إلى ٥٠٠ بايت أو أقل بترميز UTF-8.');
     if (engine.bytes(query) > engine.maxBytes) { status.textContent = tooLong; return; }
-    const match = study.match(lines,query,a,b) || lines.find(row => clean(row[a]) === clean(query));
-    const word = words.find(row => clean(row[a]) === clean(query));
+    const match = lessonMatch(query,a,b);
+    const key = clean(query);
+    const alias = aliases[a]?.get(key);
+    const word = key && words.find(row => row.zh === alias || clean(row[a]) === key);
     const display = (text, label, line) => {
       translated = text;
       status.textContent = label;
@@ -196,7 +232,10 @@
       result.append(node('strong',text,b));
       if (line?.pinyin) result.append(node('p',line.pinyin,'zh-Latn'));
       if (line && a !== 'zh' && b !== 'zh') result.prepend(node('p',line.zh,'zh'));
-      context(result,line,false);
+      // A short alias can resolve to a glossary entry rather than a clip.
+      // Replay only an exact Chinese cue, never a longer sentence containing it.
+      const replay = line && line === word && captions.find(cue => clean(cue.zh) === word.zh);
+      context(result,replay || line,false);
       results.replaceChildren(result);
       success('phrase_translated');
     };

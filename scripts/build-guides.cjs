@@ -15,7 +15,7 @@ for (const name of ['mandarin-data', 'journal-data']) {
 }
 const scenes = catalog.MANDARIN;
 const langs = ['ar', 'en'];
-const routes = ['/', ...['chinese','learn','mandarin','journal','quran','music','tools','products','services',
+const routes = ['/', ...['chinese','learn','mandarin','journal','quran','arabic','music','tools','products','services',
   'privacy','terms','refund'].map(name => '/' + name + '.html')];
 const route = (lang, id) => `/${lang}/mandarin/${id ? notes[id].slug + '/' : ''}`;
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
