@@ -183,6 +183,42 @@ test('poster dimensions and movie durations match the published assets without d
   }
 });
 
+test('an Arabic dialogue deep link survives incomplete metadata and an ignored initial seek', t => {
+  const url = origin+'/ar/watch/c02/?t=7.23';
+  const {window:w} = new JSDOM(read('ar/watch/c02/index.html'),{url,runScripts:'outside-only'});
+  t.after(() => w.close());
+  const d = w.document;
+  const player = d.querySelector('video');
+  let duration = NaN, time = 0, attempts = 0;
+  Object.defineProperties(player,{
+    readyState:{value:1},
+    duration:{get:() => duration},
+    currentTime:{get:() => time, set(value) {
+      attempts++;
+      if (attempts === 1) throw new w.DOMException('not ready','InvalidStateError');
+      if (attempts >= 3) time = value;
+    }}
+  });
+  const emit = name => player.dispatchEvent(new w.Event(name));
+  w.eval(read('watch.js'));
+  assert.equal(d.querySelector('.watch-language').href,origin+'/en/watch/c02/?t=7.23');
+  emit('loadedmetadata');
+  assert.equal(attempts,0);
+  duration = 45.7;
+  emit('durationchange');
+  emit('loadeddata');
+  assert.equal(time,0);
+  emit('canplay');
+  assert.equal(time,7.23);
+  assert.equal(d.querySelector('.watch-cues [aria-current]').dataset.seek,'7.23');
+  assert.equal(player.paused,true);
+  time = 25;
+  emit('play');
+  emit('canplay');
+  assert.equal(time,25);
+  assert.equal(attempts,3);
+});
+
 test('seek handles direct visits, delayed metadata, cue clicks, language changes and malformed times', t => {
   for (const [query,expected] of [['17.06',17.06],['-1',0],['no',0],['999',0]]) {
     const url = origin+'/ar/watch/c02/?t='+query;
@@ -196,6 +232,7 @@ test('seek handles direct visits, delayed metadata, cue clicks, language changes
     player.play = async () => { plays++; player.dispatchEvent(new w.Event('playing')); };
     w.eval(read('watch.js'));
     assert.equal(player.currentTime,0);
+    assert.equal(d.querySelector('.watch-language').search,expected ? '?t=17.06' : '');
     Object.defineProperties(player,{duration:{value:45.7},readyState:{value:1}});
     player.dispatchEvent(new w.Event('loadedmetadata'));
     assert.equal(player.currentTime,expected);
