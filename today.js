@@ -7,10 +7,10 @@ window.startToday=function(root,signal){
   const titles={zh:tr('Chinese','学中文','الصينية'),en:tr('English','学英语','الإنجليزية'),
     music:tr('Piano','钢琴','البيانو'),quran:tr('Quran Arabic','古兰经阿语','لغة القرآن')};
   const topics=id=>c.topics[C.TOPICS.indexOf(id)];
-  const captions={ar:'العربية',en:'English',both:'العربية + English', off:tr('Off','关闭','إيقاف')};
+  const captions={ar:'العربية',en:'English',both:'العربية + English',zh:'中文',off:tr('Off','关闭','إيقاف')};
   const modes={melody:tr('Melody','弹旋律','اللحن'),ear:tr('By ear','听辨','بالسمع'),rhythm:tr('Rhythm','打节奏','الإيقاع')};
   const pieces={lake:tr('Star Lake','星湖','بحيرة النجوم'),path:tr('A Path of Light','浮光小径','درب من نور')};
-  const catalog={zh:Z.catalog(window.CHINESE_CLIPS),en:window.LEARN_VIDEO_DATA.items.map(i=>{
+  const catalog={zh:null,en:window.LEARN_VIDEO_DATA.items.map(i=>{
     const [level,topic,phrase,example]=window.LESSON_NOTES[i.id];
     return {...i,level,topic,phrase,example};
   })};
@@ -21,6 +21,10 @@ window.startToday=function(root,signal){
   try {storage=window.localStorage;} catch {}
   function get(key){try{return storage?.getItem('tiktalk.'+key);}catch{return null;}}
   function remember(key,value){try{storage.setItem('tiktalk.'+key,value);return true;}catch{return false;}}
+  let teach=Z.resolve(storage,lang,query);
+  if(!get('teach')||Z.languages.includes(query.get('teach')))Z.remember(storage,teach);
+  const track=()=>course==='zh'?Z.keyFor(teach):course;
+  const nameOfTrack=()=>teach==='en'?tr('Chinese in English','英语学中文','الصينية بالإنجليزية'):tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
   const valid=x=>Object.hasOwn(titles,x);
   let course=[query.get('course'),get('lastPath'),'zh'].find(valid);
   const settings=`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>`;
@@ -45,7 +49,7 @@ window.startToday=function(root,signal){
     const hint=goals.reason(item,state,topics);
     const cc=state.captions;
     const meaning=isZh?(cc==='both'?`<bdi lang="ar">${item.ar}</bdi> · <bdi lang="en">${item.en}</bdi>`:
-      cc==='off'?'':`<bdi lang="${cc}">${item[cc]}</bdi>`):item.example;
+      cc==='off'||cc==='zh'?'':`<bdi lang="${cc}">${item[cc]}</bdi>`):item.example;
     const translation=window.TikExamples.find(e=>e.id===item.id);
     const code=['ar','en','zh'].includes(state.exampleLanguage)?state.exampleLanguage:lang;
     const pic=item.id==='C02'||item.topic==='culture'?'souk.webp':
@@ -53,8 +57,9 @@ window.startToday=function(root,signal){
     const params=new URLSearchParams();
     if(due)params.set('mode','review');
     else if(!isZh)params.set('play','round');
+    if(isZh)params.set('teach',teach);
     if(isZh&&preview)params.set('cc',preview);
-    if(isZh && temporary.zh){
+    if(isZh && temporary[track()]){
       params.set('cc',cc);
       params.set('focus',state.focus);
       if(state.topics.length===1)params.set('topic',state.topics[0]);
@@ -124,25 +129,27 @@ window.startToday=function(root,signal){
     return {rows,due};
   }
   function load(){
-    zh=temporary.zh||Z.read(storage,lang);
+    catalog.zh=Z.items(teach);
+    zh=temporary[Z.keyFor(teach)]||Z.read(storage,lang,teach);
     if(preview)zh={...zh,captions:preview};
     english=temporary.en||C.read(storage);
     const pianoPlan=piano(), scripturePlan=scripture();
     state=course==='zh'?zh:english;
-    plan=catalog[course]?C.plan(catalog[course],state,course==='zh'?'C02':'A010').map(languageLesson):
+    plan=catalog[course]?C.plan(catalog[course],state,course==='zh'?Z.starter(teach):'A010').map(languageLesson):
       course==='music'?pianoPlan.rows:scripturePlan.rows;
-    current=plan[0];
+    current=plan[0]||{url:'chinese.html?teach='+teach+(preview?'&cc='+preview:''),
+      title:titles.zh,meta:'',target:lang,pic:'city.webp',action:playLesson};
     // Opening a course from the header should lead to the same lesson as the cover.
     for(const [id,url] of Object.entries({navHome:'chinese.html',navLearn:'learn.html',
       navMusic:pianoPlan.rows[0].url,navQuran:scripturePlan.rows[0].url})){
-      document.getElementById(id).href=id==='navHome'&&preview?url+'?cc='+preview:url;
+      document.getElementById(id).href=id==='navHome'?url+'?teach='+teach+(preview?'&cc='+preview:''):url;
     }
     if(catalog[course])document.getElementById(course==='zh'?'navHome':'navLearn').href=current.url.replace('?play=round','');
     const counts={zh:C.metrics(catalog.zh,zh),en:C.metrics(catalog.en,english)};
     const total=(n,d)=>`<bdi dir="ltr">${n} / ${d}</bdi>`;
     const status=(x,empty)=>counts[x].due?c.due+' · '+counts[x].due:
       counts[x].recognized?total(counts[x].recognized,catalog[x].length)+' '+tr('learned','已学习','تمّ تعلّمها'):empty;
-    return {zh:status('zh',tr('Taught in Arabic','阿语讲解','بشرح عربي')),
+    return {zh:status('zh',teach==='en'?tr('Taught in English','英语讲解','بشرح إنجليزي'):tr('Taught in Arabic','阿语讲解','بشرح عربي')),
       en:status('en',tr('Listening games','听力游戏','ألعاب الاستماع')),
       music:pianoPlan.count?total(pianoPlan.count,pianoPlan.total)+' '+tr('exercises','练习','تمرينًا'):tr('Two pieces','两首曲子','مقطوعتان'),
       quran:scripturePlan.due?c.due+' · '+scripturePlan.due:tr('Recitations & duas','诵读与祈求','تلاوات وأدعية')};
@@ -156,19 +163,24 @@ window.startToday=function(root,signal){
     const label=tr('Subtitles','字幕','الترجمة');
     const translation=course==='zh'?captions:{ar:'العربية',zh:'中文',en:c.original};
     const selected=course==='zh'?zh.captions:['ar','zh','en'].includes(english.exampleLanguage)?english.exampleLanguage:lang;
-    const pre=course==='zh'&&lesson.kind!=='review'?tr('Chinese in Arabic','阿语学中文','الصينية بالعربية'):titles[course];
-    const isLanguage=!!catalog[course];
+    const pre=course==='zh'?nameOfTrack():titles[course];
+    const isLanguage=!!catalog[course]?.length;
     const heroLink=`<a class="button button-primary tt-start" href="${lesson.url}">${icon('play')} ${lesson.action}</a>`;
     root.innerHTML=`<div class="container tt-landing">
       <section class="tt-hero" aria-labelledby="tt-title">
         <div class="tt-copy">
+          ${course==='zh'?`<div class="tt-teaching" role="group" aria-label="${tr('Teaching language','教学语言','لغة الشرح')}">
+            <span>${tr('Taught in','讲解语言','لغة الشرح')}</span>
+            <div><button data-teach="en" lang="en" aria-pressed="${teach==='en'}">English</button>
+            <button data-teach="ar" lang="ar" dir="rtl" aria-pressed="${teach==='ar'}">العربية</button></div>
+          </div>`:''}
           <div class="tt-say">
             <h1 id="tt-title" lang="${lesson.target}" dir="auto" class="${lesson.target==='zh'&&course==='zh'?'tt-han':''}">${lesson.title}</h1>
             ${lesson.sample?`<button class="tt-listen" aria-label="${listen}" title="${listen}">${icon('sound')}</button>`:''}
           </div>
           ${lesson.subtitle?`<p class="tt-reading"><bdi>${lesson.subtitle}</bdi></p>`:''}
           ${lesson.meaning?`<p class="tt-meaning">${lesson.meaning}</p>`:''}
-          <div class="tt-context"><span>${pre}</span>${pre===lesson.meta?'':' · <bdi>'+lesson.meta+'</bdi>'}</div>
+          <div class="tt-context"><span>${pre}</span>${!lesson.meta||pre===lesson.meta?'':' · <bdi>'+lesson.meta+'</bdi>'}</div>
           <div class="tt-actions">${heroLink}
             ${isLanguage?`<label class="tt-cc"><span>${course==='zh'?label:c.translation}</span>
               <bdi>${translation[selected]||translation[lang]}</bdi>${icon('down')}
@@ -180,7 +192,7 @@ window.startToday=function(root,signal){
           ${lesson.seconds?`<span dir="ltr">${icon('play')} 0:${String(lesson.seconds).padStart(2,'0')}</span>`:''}
         </a>
       </section>
-      <div role="status" id="tt-status">${temporary[course]?c.storageError:''}</div>
+      <div role="status" id="tt-status">${temporary[track()]?c.storageError:''}</div>
       <div class="tt-subhead">
         <h2>${tr('Your courses','我的课程','دوراتك')}</h2>
         ${isLanguage?`<button class="tt-preferences">${settings} ${tune}</button>`:''}
@@ -220,6 +232,24 @@ window.startToday=function(root,signal){
         update({[key]:value},'.tt-cc select');
       };
     }
+    for(const button of root.querySelectorAll('[data-teach]'))button.onclick=()=>{
+      if(teach===button.dataset.teach)return;
+      const keep=zh.captions;
+      teach=button.dataset.teach;
+      const url=new URL(location.href);
+      url.searchParams.set('course','zh');
+      url.searchParams.set('teach',teach);
+      Z.remember(storage,teach);
+      remember('lastPath','zh');
+      if(keep!==Z.read(storage,lang,teach).captions){
+        preview=keep;
+        url.searchParams.set('cc',keep);
+      }
+      try{history.replaceState(null,'',url);}catch{}
+      render();
+      q('[data-teach][aria-pressed=true]').focus({preventScroll:true});
+      document.dispatchEvent(new CustomEvent('chinesetrackchange',{detail:{teach}}));
+    };
     for(const button of root.querySelectorAll('[data-course]'))button.onclick=()=>{
       course=button.dataset.course;
       remember('lastPath',course);
@@ -233,9 +263,9 @@ window.startToday=function(root,signal){
   }
   function update(change,focus){
     // Merge into a fresh copy so a tab that was already open keeps its answers.
-    const next={...(temporary[course] || (course==='zh'?Z.read(storage,lang):C.read(storage))),...change};
-    const ok=course==='zh'?Z.save(storage,next):C.write(storage,next);
-    temporary[course]=ok?null:next;
+    const next={...(temporary[track()] || (course==='zh'?Z.read(storage,lang,teach):C.read(storage))),...change};
+    const ok=course==='zh'?Z.save(storage,next,teach):C.write(storage,next);
+    temporary[track()]=ok?null:next;
     render();
     if(!ok)q('#tt-status').textContent=c.storageError;
     q(focus)?.focus({preventScroll:true});
@@ -246,7 +276,7 @@ window.startToday=function(root,signal){
     dialog.className='beta-dialog tt-form';
     dialog.setAttribute('aria-labelledby','tt-form-title');
     const single=course==='zh';
-    dialog.innerHTML=`<form><div><h2 id="tt-form-title">${titles[course]}</h2>
+    dialog.innerHTML=`<form><div><h2 id="tt-form-title">${single?nameOfTrack():titles[course]}</h2>
       <button type="button" aria-label="${c.close}">×</button></div>
       <p>${c.prefLead}</p>
       <label>${goals.label}<select name="focus">${options(C.FOCUS,goals.goal,state.focus)}</select></label>
@@ -304,7 +334,7 @@ window.startToday=function(root,signal){
   document.addEventListener('studyopen',stop,{signal});
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
-    if(!q('dialog[open]') && ['tiktalk.chinese.v1',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
+    if(!q('dialog[open]') && [Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();
 };

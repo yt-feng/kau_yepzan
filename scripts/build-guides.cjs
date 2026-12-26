@@ -69,7 +69,7 @@ function render(lang, scene) {
       <div>
         <section class="guide-note"><h2>${t('In conversation','في سياق الحوار')}</h2>
           <p>${mixed(scene.note[lang])}</p><p>${mixed(tip)}</p>
-          ${id === 'market' ? `<a class="text-link" href="/chinese.html?lang=${lang}#C02">${t('Watch the clip on asking prices','شاهد مقطع السؤال عن السعر')}</a>` : ''}
+          ${id === 'market' ? `<a class="text-link" href="/chinese.html?lang=${lang}&amp;teach=${lang}#${lang==="en"?"E02":"C02"}">${t('Watch the clip on asking prices','شاهد مقطع السؤال عن السعر')}</a>` : ''}
         </section>
         <section class="guide-quiz" data-answer="${q.correct}" data-retry="${t('Try again','حاول مرة أخرى')}" data-solved="${t('That’s right!','إجابة صحيحة!')}">
           <h2>${t('Your turn','دورك الآن')}</h2><p>${mixed(q.prompt[lang])}</p>
@@ -123,7 +123,7 @@ function render(lang, scene) {
     ${id ? lesson() : directory()}
   </main>
   <footer class="footer"><div class="guide-wrap guide-footer">
-    <a href="${hub}">${library}</a><a href="/chinese.html?lang=${lang}">${t('Chinese videos','فيديوهات الصينية')}</a>
+    <a href="${hub}">${library}</a><a href="/chinese.html?lang=${lang}&amp;teach=${lang}">${t('Chinese videos','فيديوهات الصينية')}</a>
     <a href="/tools.html?mode=dictionary&amp;lang=${lang}">${t('Dictionary','القاموس')}</a>
     <a href="/privacy.html">${t('Privacy','الخصوصية')}</a>
   </div></footer>

@@ -63,7 +63,7 @@ async function home(t, query, {records={}, blocked=false, failSound=false}={}) {
 
 for(const [lang,heading] of [['ar','دوراتك'],['en','Your courses'],['zh','我的课程']]){
   test(lang+' • localized home opens on Arabic-led Mandarin, plays C02 and honors subtitle choices',async t=>{
-    const {w,d,$,all,entry,click,select,played,paused}=await home(t,'lang='+lang);
+    const {w,d,$,all,entry,click,select,played,paused}=await home(t,'lang='+lang+'&teach=ar');
     const clip=w.CHINESE_CLIPS.find(x=>x.id==='C02');
     const initial=lang==='ar'?'ar':'en';
     assert.equal(d.documentElement.lang,lang);
@@ -269,7 +269,7 @@ test('with storage unavailable, audio failure is recoverable and credit remains 
   assert.ok($('.jt-dialog details').hidden);
   assert.equal(w.Journey.summary().xp,10);
 });
-test('shared Dubai entry previews English CC on Arabic UI until the learner makes a choice',async t=>{
+test('shared Arabic track previews English CC on Arabic UI until the learner makes a choice',async t=>{
   const records={[Z.KEY]:{captions:'ar',favorites:{C02:true}}};
   const {w,$,entry,select,click,course}=await home(t,'lang=ar&cc=en',{records});
   assert.equal($('.tt-cc select').value,'en');
@@ -298,8 +298,8 @@ test('shared navigation opens the matching collection and original dialogue link
   });
   click('#phrasebook');
   const links=all('.beta-saved a');
-  assert.deepEqual(links.map(x=>x.getAttribute('href')),['chinese.html?mode=saved','learn.html?mode=saved','mandarin.html?saved','quran.html?mode=saved']);
-  assert.deepEqual(links.map(x=>x.querySelector('b').textContent),['1','1','0','1']);
+  assert.deepEqual(links.map(x=>x.getAttribute('href')),['chinese.html?mode=saved&teach=ar','chinese.html?mode=saved&teach=en','learn.html?mode=saved','mandarin.html?saved','quran.html?mode=saved']);
+  assert.deepEqual(links.map(x=>x.querySelector('b').textContent),['1','0','1','0','1']);
   $('.beta-saved').close();
   for(const id of ['conversations','dailyRoute','lessons','journalShelf']){
     w.history.replaceState(null,'','#'+id);
@@ -323,4 +323,45 @@ test('the continuous Quran feed resumes an exact saved reel, keeping the whole c
   records['tiktalk.quran.deck.1'].whole=true;
   const whole=await home(t,'lang=en',{records});
   assert.equal(whole.entry().searchParams.get('clip'),'94');
+});
+
+test('English-speaking newcomers learn Mandarin in English with a separate choice of subtitles',async t=>{
+  const {w,$,all,entry,click,select,course}=await home(t,'lang=en');
+  assert.equal(entry().hash,'#E01');
+  assert.equal(entry().searchParams.get('teach'),'en');
+  assert.equal($('.tt-teaching [aria-pressed=true]').dataset.teach,'en');
+  assert.ok(all('.tt-next-row').every(a=>/^#E/.test(a.hash)));
+  assert.equal($('#tt-title').textContent,w.ENGLISH_MANDARIN[0].zh);
+  select('.tt-cc select','ar');
+  assert.equal($('.tt-meaning').textContent,w.ENGLISH_MANDARIN[0].ar);
+  assert.equal(entry().hash,'#E01');
+  click('[data-teach=ar]');
+  assert.equal(entry().hash,'#C02');
+  assert.equal(entry().searchParams.get('teach'),'ar');
+  assert.equal($('.tt-cc select').value,'ar');
+  select('.tt-cc select','both');
+  click('[data-teach=en]');
+  assert.equal(entry().hash,'#E01');
+  assert.equal($('.tt-cc select').value,'both');
+  assert.equal(w.localStorage.getItem('tiktalk.teach'),'en');
+  assert.equal(w.document.documentElement.lang,'en');
+  select('.tt-cc select','zh');
+  assert.equal($('.tt-meaning'),null);
+  course('en');
+  assert.equal(entry().hash,'#A010');
+  assert.equal($('.tt-teaching'),null);
+  course('zh');
+  assert.equal(entry().hash,'#E01');
+  assert.equal($('.tt-cc select').value,'zh');
+});
+test('each Mandarin course resumes its own lesson and respects a shared subtitle link',async t=>{
+  const {entry,click,$}=await home(t,'lang=ar&teach=en&cc=both',{records:{
+    [Z.KEY]:{activeId:'C04',captions:'ar'},[Z.keyFor('en')]:{activeId:'E02',captions:'en'}
+  }});
+  for(const [teach,id] of [['en','E02'],['ar','C04'],['en','E02']]){
+    click('[data-teach='+teach+']');
+    assert.equal(entry().hash,'#'+id);
+    assert.equal(entry().searchParams.get('cc'),'both');
+    assert.equal(new URL($('#navHome').href).searchParams.get('teach'),teach);
+  }
 });

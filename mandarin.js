@@ -6,6 +6,8 @@ window.startMandarin = function () {
   catalog.forEach(scene => scene.lines.forEach((line, n) => lines.set(scene.id + '-' + n, { scene, line })));
   const key = 'tiktalk.mandarin.v1';
   const params = new URLSearchParams(location.search);
+  const clipLanguage=window.tiktalk.mandarinPath().teach;
+  const videoLessons=clipLanguage==='en'?['E04','E13','E08','E02','E20','E06']:['C11','C05','C02','C02','C08','C10'];
   const home = document.body.dataset.page === 'home';
   const savedView = !home && params.has('saved');
   const lesson = catalog.find(s => s.id === params.get('lesson')) || catalog[0];
@@ -251,7 +253,7 @@ window.startMandarin = function () {
             ${related ? `<a class="text-link" href="journal.html?story=${related.id}">${icon('book')} ${related[lang].title} ${icon('arrow')}</a>` : ''}
           </aside>
           <a class="routine-link text-link" ${guided() ? 'hidden' : ''} href="${url(lesson)}&practice=listen">${icon('audio')} ${tr('Try the 15-minute routine','练习 15 分钟','جرّب تدريب الـ١٥ دقيقة')} ${icon('arrow')}</a>
-          <a class="lesson-english" href="chinese.html#${['C11','C05','C02','C02','C08','C10'][i]}">${icon('play')} ${tr('Watch a Chinese clip','看中文短片','شاهد مقطعًا لتعلّم الصينية')} ${icon('arrow')}</a>
+          <a class="lesson-english" href="chinese.html?teach=${clipLanguage}#${videoLessons[i]}">${icon('play')} ${tr('Watch a Chinese clip','看中文短片','شاهد مقطعًا لتعلّم الصينية')} ${icon('arrow')}</a>
           ${clip && params.get('from')===clip ? `<a class="text-link" href="learn.html#${clip}">${tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي')}</a>`:''}
         </div>
         <div class="dialogue">

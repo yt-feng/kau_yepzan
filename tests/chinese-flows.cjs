@@ -34,15 +34,16 @@ function launch(t,query,options={}) {
     this.dispatchEvent(new w.Event('pause'));
   };
   if(options.seed)w.localStorage.setItem(P.KEY,JSON.stringify(options.seed));
+  if(options.english)w.localStorage.setItem(P.keyFor('en'),JSON.stringify(options.english));
   if(options.history)w.history.replaceState(options.history,'');
   t.after(()=>{w.close();assert.deepEqual(errors,[]);});
   for(const script of d.querySelectorAll('script[src]'))w.eval(file(script.getAttribute('src').split('?')[0]));
-  const state=()=>JSON.parse(w.localStorage.getItem(P.KEY));
+  const state=(track=$('#chineseApp').dataset.teaching)=>JSON.parse(w.localStorage.getItem(P.keyFor(track)));
   return {w,d,$,click,sel,played,paused,state};
 }
 
 for(const lang of ['ar','zh','en'])test(lang+' • all lessons, focus modes, subtitle boundaries, review and daily XP',async t=>{
-  const {w,d,$,click,sel,state}=launch(t,'lang='+lang);
+  const {w,d,$,click,sel,state}=launch(t,'lang='+lang+'&teach=ar');
   await tick();
   assert.equal(d.documentElement.dir,lang==='ar'?'rtl':'ltr');
   assert.equal($('#zhCaptions').value,lang==='ar'?'ar':'en');
@@ -53,7 +54,7 @@ for(const lang of ['ar','zh','en'])test(lang+' • all lessons, focus modes, sub
       assert.equal($('.zh-word h2').textContent,clip.zh);
       assert.ok($('#zhFilm').src.endsWith(clip.id+'.mp4'));
       if(focus==='conversation'){
-        for(const cc of ['en','ar','both','off']){
+        for(const cc of ['en','ar','both','zh','off']){
           sel('#zhCaptions',cc);
           for(const cue of clip.cues){
             $('#zhFilm').currentTime=cue[0];$('#zhFilm').dispatchEvent(new w.Event('timeupdate'));
@@ -69,7 +70,7 @@ for(const lang of ['ar','zh','en'])test(lang+' • all lessons, focus modes, sub
       if(focus==='listening')assert.ok($('#zhPractice [data-do=hear]'));
       if(focus==='conversation'){
         click('[data-answer="1"]');
-        const meaning=P.catalog([clip])[0].meanings[1][lang==='ar'?1:0];
+        const meaning=P.catalog([clip])[0].meanings[1][lang==='en'?0:1];
         assert.ok($('#zhResult').textContent.includes(meaning));
         assert.equal($('#zhPractice [data-do=next]').hidden,true);
       }
@@ -196,4 +197,193 @@ test('video error • retry, listen independently, practice this phrase or skip 
     assert.equal($('#zhPosition').textContent,'3 / 20');
     await tick();
   }
+});
+
+test('track switch • choose teaching, interface and captions independently and resume each playlist',async t=>{
+  const {w,d,$,click,sel,state,played}=launch(t,'lang=ar&teach=en&cc=ar#E01');
+  const events=[];
+  d.addEventListener('chinesetrackchange',e=>events.push(e.detail.teach));
+  const english=w.ChinesePractice.items('en')[0];
+  assert.equal(d.documentElement.dir,'rtl');
+  assert.equal($('#langSelect').value,'ar');
+  assert.equal($('[data-teach=en]').getAttribute('aria-pressed'),'true');
+  assert.ok($('#zhFilm').src.endsWith('E01.mp4'));
+  assert.equal($('.zh-word h2').textContent,english.zh);
+  assert.equal($('#zhCaptions').value,'ar');
+  assert.equal(d.querySelectorAll('[data-video^=E]').length,20);
+  assert.equal(d.querySelectorAll('[data-video^=C]').length,0);
+  for(const cc of ['zh','en','ar','off','both']){
+    sel('#zhCaptions',cc);
+    assert.equal($('#zhCaptionsLive').hidden,cc==='off');
+    for(const cue of english.cues){
+      $('#zhFilm').currentTime=cue[0];
+      $('#zhFilm').dispatchEvent(new w.Event('timeupdate'));
+      assert.equal($('#zhCaptionsLive').textContent,P.lines(cue,cc).map(pair=>pair[1]).join(''));
+    }
+    if(cc==='zh')assert.equal($('.zh-translation').textContent,'');
+  }
+  click('[data-do=loop]');
+  assert.ok(played.at(-1).src.endsWith('E01.mp3'));
+  const loop=played.at(-1);
+  click('[data-do=save]');
+  click('#zhPractice [data-do=test]');click('[data-answer="0"]');
+  assert.equal(w.Journey.summary().xp,10);
+  assert.equal(state().answers.E01.correct,true);
+  click('#zhPractice [data-do=next]');
+  const second=w.location.hash;
+  assert.match(second,/^#E/);
+  click('#zhSound');
+  assert.equal($('#zhFilm').muted,false);
+  $('#zhFilm').currentTime=2;
+  click('[data-teach=ar]');
+  assert.ok(loop.paused);
+  assert.equal(w.location.hash,'#C02');
+  assert.equal($('#zhFilm').muted,false);
+  assert.equal(new URL(w.location.href).searchParams.get('teach'),'ar');
+  assert.equal($('#zhCaptions').value,'both');
+  assert.equal($('#zhDue').textContent,'');
+  assert.equal(Object.keys(state().favorites).length,0);
+  assert.equal(Object.keys(state().answers).length,0);
+  click('[data-do=save]');
+  click('#zhReview');
+  assert.equal(w.location.hash,'#C02');
+  click('[data-answer="0"]');click('#zhPractice [data-do=next]');
+  assert.equal(w.Journey.summary().xp,20);
+  click('[data-teach=en]');
+  assert.equal(w.location.hash,second);
+  assert.equal($('#zhPosition').textContent,'2 / 20');
+  Object.defineProperty($('#zhFilm'),'duration',{value:10});
+  $('#zhFilm').dispatchEvent(new w.Event('loadedmetadata'));
+  assert.equal($('#zhFilm').currentTime,2);
+  assert.deepEqual(Object.keys(state('ar').favorites),['C02']);
+  assert.deepEqual(Object.keys(state('en').favorites),['E01']);
+  assert.equal($('#zhDue').textContent,'1');
+  assert.equal($('#langSelect').value,'ar');
+  click('#zhReview');
+  assert.equal(w.location.hash,'#E01');
+  click('[data-teach=ar]');
+  assert.equal(w.location.hash,'#C02');
+  click('[data-teach=en]');
+  click('#zhFeed');
+  assert.equal(w.location.hash,second);
+  assert.equal($('#zhPosition').textContent,'2 / 20');
+  assert.deepEqual(events,['ar','en','ar','en']);
+  await tick();
+});
+
+test('track settings • the selected course owns the goal and topic, both courses share subtitle preferences',async t=>{
+  const {w,$,click,sel,state}=launch(t,'lang=zh&teach=ar#C02');
+  click('[data-do=prefs]');
+  sel('#zhPrefTeach','en');
+  sel('#zhPrefCaptions','zh');
+  sel('#zhFocus','listening');
+  sel('#zhInterest','food');
+  sel('#zhLevel','2');
+  click('[data-do=apply]');
+  assert.equal(state('en').focus,'listening');
+  assert.equal(state('en').level,2);
+  assert.deepEqual(state('en').topics,['food']);
+  assert.equal(state('ar').focus,'balanced');
+  assert.equal(state('ar').level,1);
+  assert.equal(w.localStorage.getItem('tiktalk.chineseCC'),'zh');
+  assert.equal($('#zhCaptions').value,'zh');
+  click('[data-teach=ar]');
+  assert.equal(w.location.hash,'#C02');
+  assert.equal($('#zhCaptions').value,'zh');
+  sel('#zhCaptions','off');
+  click('[data-do=prefs]');
+  sel('#zhPrefTeach','en');
+  assert.equal($('#zhFocus').value,'listening');
+  assert.equal($('#zhInterest').value,'food');
+  assert.equal($('#zhLevel').value,'2');
+  sel('#zhFocus','vocabulary');
+  click('#zhPrefs [data-do=close]');
+  assert.equal(state('en').focus,'listening');
+  assert.equal($('#chineseApp').dataset.teaching,'ar');
+  click('[data-teach=en]');
+  assert.equal($('#zhCaptions').value,'off');
+  assert.equal($('#zhCaptionsLive').hidden,true);
+  assert.equal(w.localStorage.getItem('tiktalk.teach'),'en');
+  let locale;
+  // Observe the handoff to the site-wide language picker without navigating in jsdom.
+  w.document.addEventListener('change',event=>{
+    if(event.target.id==='langSelect'){
+      event.stopImmediatePropagation();
+      locale=event.target.value;
+    }
+  },true);
+  click('[data-do=prefs]');
+  sel('#zhPrefLocale','ar');
+  click('[data-do=apply]');
+  assert.equal(locale,'ar');
+  assert.equal($('#zhCaptions').value,'off');
+  assert.equal(new URL(w.location.href).searchParams.get('teach'),'en');
+  await tick();
+});
+
+test('track missing • a missing catalog stays separate, with a working switch back',async t=>{
+  const {w,$,click}=launch(t,'lang=ar&teach=ar#C02');
+  w.ENGLISH_MANDARIN=undefined;
+  click('[data-teach=en]');
+  assert.ok($('#zhStage').hidden);
+  assert.ok($('#zhPractice [data-do=reload]'));
+  assert.equal($('#zhFilm').hasAttribute('src'),false);
+  click('[data-teach=ar]');
+  assert.equal($('#zhStage').hidden,false);
+  assert.equal(w.location.hash,'#C02');
+  await tick();
+});
+
+test('track links • an existing C or E link opens the matching lesson even with a conflicting preference',async t=>{
+  const existing=launch(t,'lang=en&teach=en&cc=zh#C02',{seed:{captions:'ar'}});
+  assert.equal(existing.$('#chineseApp').dataset.teaching,'ar');
+  assert.equal(existing.state().captions,'ar');
+  assert.equal(existing.$('#zhCaptions').value,'zh');
+  const shared=launch(t,'lang=en&teach=ar&cc=ar#E01',{seed:{captions:'both'}});
+  assert.equal(shared.$('#chineseApp').dataset.teaching,'en');
+  assert.equal(shared.$('#langSelect').value,'en');
+  assert.equal(shared.$('#zhCaptions').value,'ar');
+  // A shared CC preview leaves the returning learner’s original selection intact.
+  assert.equal(shared.state().captions,'both');
+  assert.equal(shared.w.localStorage.getItem('tiktalk.chineseCC'),'both');
+  const saved=launch(t,'lang=ar&teach=en&mode=saved',{seed:{favorites:{C02:true}},english:{favorites:{E04:true}}});
+  assert.equal(saved.$('#zhShelf').open,true);
+  assert.equal(saved.d.querySelectorAll('[data-video]').length,1);
+  assert.ok(saved.$('[data-video=E04]'));
+  const review=launch(t,'lang=ar&mode=review#E09',{english:{favorites:{E01:true,E09:true}}});
+  assert.equal(review.w.location.hash,'#E09');
+  assert.ok(review.$('[data-answer]'));
+  await tick();
+});
+
+test('English-led catalog • every video, poster, phrase recording, subtitle cue, quiz and source stays in its course',async t=>{
+  const {w,click,$,played,state}=launch(t,'lang=en&teach=en&cc=both');
+  const lessons=w.ChinesePractice.items('en');
+  assert.equal(lessons.length,20);
+  for(const item of lessons){
+    click('[data-do=library]');
+    click('[data-video='+item.id+']');
+    assert.equal(w.location.hash,'#'+item.id);
+    assert.ok($('#zhFilm').src.endsWith(item.id+'.mp4'));
+    assert.ok($('#zhFilm').poster.endsWith(item.id+'.jpg'));
+    assert.equal($('.zh-by a').href,item.sourceUrl);
+    assert.equal($('.zh-word h2').textContent,item.zh);
+    for(const cue of item.cues){
+      $('#zhFilm').currentTime=cue[0];
+      $('#zhFilm').dispatchEvent(new w.Event('timeupdate'));
+      assert.equal($('#zhCaptionsLive').textContent,cue.slice(2).join(''));
+    }
+    click('#zhPractice [data-do=hear]');
+    assert.ok(played.at(-1).src.endsWith(item.id+'.mp3'));
+    click('#zhPractice [data-do=test]');
+    click('[data-answer="2"]');
+    assert.ok($('#zhResult').textContent.includes(item.meanings[2][0]));
+    click('[data-answer="0"]');
+    assert.ok($('#zhResult').textContent.includes(item.pinyin));
+    click('#zhPractice [data-do=next]');
+  }
+  assert.equal(Object.keys(state().answers).length,20);
+  assert.equal(state('ar'),null);
+  assert.equal(w.Journey.summary().xp,200);
+  await tick();
 });

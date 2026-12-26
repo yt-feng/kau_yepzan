@@ -79,13 +79,38 @@ const { lang: currentLang, tr, icon, labels: t } = window.tiktalk;
 const $ = id => document.getElementById(id);
 const pageKey = document.body.dataset.page;
 const path = location.pathname.split('/').pop();
+// Resolve the active teaching track without loading the video catalogues on other pages.
+function mandarinPath(){
+  const params=new URLSearchParams(pageKey==='home'||pageKey==='chinese'?location.search:'');
+  const cc=params.get('cc');
+  let storage;
+  try{storage=localStorage;}catch{ /* The page still works without storage. */ }
+  if(window.ChinesePractice?.resolve){
+    const teach=window.ChinesePractice.resolve(storage,currentLang,params,location.hash.slice(1));
+    return {teach,cc:window.ChinesePractice.captions.includes(cc)?cc:null};
+  }
+  let teach=currentLang==='en'?'en':'ar';
+  try{
+    const choice=storage?.getItem('tiktalk.teach');
+    if(choice==='en'||choice==='ar')teach=choice;
+    else if(storage?.getItem('tiktalk.chinese.v1'))teach='ar';
+    else if(storage?.getItem('tiktalk.chineseEn.v1'))teach='en';
+  }catch{ /* Keep the interface default. */ }
+  return {teach,cc:null};
+}
+const chineseLabel=teach=>teach==='en'?tr('Chinese in English','英语学中文','الصينية بالإنجليزية'):
+  tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
+Object.assign(window.tiktalk,{mandarinPath,chineseLabel});
 const pageTitles = {
   home: tr('Chinese, English, music & Quran Arabic','中文、英语、音乐与古兰经阿语','الصينية والإنجليزية والموسيقى ولغة القرآن'),
-  chinese: tr('Chinese in Arabic','阿语学中文','تعلّم الصينية بالعربية'),
+  chinese: pageKey==='chinese'?chineseLabel(mandarinPath().teach):t.navHome,
   learn: t.navLearn, products: t.productsPageTitle, services: t.servicesPageTitle,
   enrollment: t.checkoutTitle, success: tr('Checkout','结账','الدفع')
 };
 if (pageTitles[pageKey]) document.title = pageTitles[pageKey] + ' | tiktalk';
+if(pageKey==='chinese')document.addEventListener('chinesetrackchange',event=>{
+  document.title=chineseLabel(event.detail.teach)+' | tiktalk';
+});
 
 const PAYMENT_COPY = {
   en: {
@@ -173,16 +198,21 @@ document.querySelectorAll('.policy-links a').forEach((link, i) => {
   link.textContent = policyLabels[i];
   if (link.getAttribute('href') === path) link.setAttribute('aria-current', 'page');
 });
-// Keep explicitly shared locales across internal navigation without changing a saved preference.
-if (new URLSearchParams(location.search).has('lang')) {
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || link.origin !== location.origin || link.hreflang || link.getAttribute('href').startsWith('#')) return;
-    const target = new URL(link.href);
-    target.searchParams.set('lang', currentLang);
-    link.href = target;
-  }, true);
-}
+// Preserve shared previews even without storage. A concrete lesson always wins over a teaching preference.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link || link.origin !== location.origin || link.hreflang || link.getAttribute('href').startsWith('#')) return;
+  const target = new URL(link.href);
+  if(new URLSearchParams(location.search).has('lang'))target.searchParams.set('lang',currentLang);
+  if((pageKey==='home'||pageKey==='chinese') &&
+    (target.pathname.endsWith('/chinese.html') || (pageKey==='chinese' && target.pathname.endsWith('/index.html') && !target.hash))){
+    const {teach,cc}=mandarinPath();
+    const lesson=window.ChinesePractice?.forId?.(target.hash.slice(1));
+    if(lesson||!target.searchParams.has('teach'))target.searchParams.set('teach',lesson||teach);
+    if(cc&&!target.searchParams.has('cc'))target.searchParams.set('cc',cc);
+  }
+  if(link.href!==target.href)link.href=target;
+}, true);
 const navToggle = document.querySelector('.nav-toggle');
 const siteNav = $('site-nav');
 function showMenu(open) {
@@ -222,7 +252,7 @@ for (const id of ['navDict','navTranslate','navProducts','navJournal','navServic
 const feedbackLink = document.createElement('a');
 feedbackLink.textContent = tr('Send feedback','提交反馈','أرسل ملاحظاتك');
 function feedback() {
-  const id = /^#(A\d{3}|C\d{2})$/.test(location.hash) ? location.hash.slice(1) : '';
+  const id = /^#(A\d{3}|[CE]\d{2})$/.test(location.hash) ? location.hash.slice(1) : '';
   const subject = ['tiktalk beta',pageKey,currentLang,id].filter(Boolean).join(' · ');
   feedbackLink.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(subject);
 }
@@ -283,7 +313,8 @@ $('phrasebook').addEventListener('click',event=>{
   };
   const count=key=>Object.values(get(key).favorites||{}).filter(Boolean).length;
   const courses=[
-    ['chinese.html?mode=saved',tr('Chinese videos','中文短片','مقاطع الصينية'),count('chinese')],
+    ['chinese.html?mode=saved&teach=ar',chineseLabel('ar'),count('chinese')],
+    ['chinese.html?mode=saved&teach=en',chineseLabel('en'),count('chineseEn')],
     ['learn.html?mode=saved',tr('English videos','英语短片','مقاطع الإنجليزية'),count('learning')],
     ['mandarin.html?saved',tr('Mandarin phrases','中文对话','العبارات الصينية'),get('mandarin').saved?.length],
     ['quran.html?mode=saved',tr('Quran Arabic','古兰经阿语','لغة القرآن'),get('quran').saved?.length]
