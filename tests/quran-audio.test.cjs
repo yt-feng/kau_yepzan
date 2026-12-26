@@ -198,3 +198,38 @@ test('empty or out-of-bounds clips fail before creating a source and leave valid
   assert.deepEqual(events,['empty error Invalid segment','past error Invalid segment','valid start']);
   assert.deepEqual(requests,[surahs]);
 });
+
+test('stream fallback, cancellation, and chapter position for separate ayah files',async()=>{
+  const calls=[],events=[],buffers=[];
+  const first='https://everyayah.com/data/Alafasy_128kbps/002001.mp3';
+  const w={QuranCatalog:[{id:'2',verseFiles:true,audio:first,cues:[{n:1,start:0,end:5},{n:2,start:5,end:11}]}],
+    navigator:{connection:{saveData:true}},fetch:async(url,opts)=>{
+      calls.push(url);
+      assert.equal(opts.referrerPolicy,'no-referrer');assert.equal(opts.credentials,'omit');
+      if(url.startsWith('https://everyayah.com/'))return {ok:false};
+      return response(url);
+    }};
+  w.AudioContext=class{
+    constructor(){this.currentTime=0;}
+    async resume(){}
+    async decodeAudioData({url}){return {duration:url.endsWith('002001.mp3')?5:6};}
+    createBufferSource(){const node={playbackRate:{},connect(){},start(...args){this.args=args;},stop(){},disconnect(){}};buffers.push(node);return node;}
+  };
+  w.window=w;
+  vm.runInNewContext(code,w);
+  const v=w.quranVoice(),cb={start:()=>events.push('start'),end:()=>events.push('end'),error:e=>assert.fail(e)};
+  await v.play(first,3,11,1,cb);
+  assert.equal(calls[1],'https://verses.quran.com/Alafasy/mp3/002001.mp3');
+  assert.deepEqual(buffers[0].args,[0,3,2]);
+  buffers[0].onended();
+  assert.equal(v.position(),5);
+  await new Promise(setImmediate);
+  assert.deepEqual(buffers[1].args,[0,0,6]);
+  assert.deepEqual(events,['start']);
+  buffers[1].onended();
+  assert.deepEqual(events,['start','end']);
+  await v.play(first,7,11,1,cb);
+  assert.deepEqual(buffers[2].args,[0,2,4]);
+  const late=buffers[2].onended;v.stop();late();
+  assert.equal(v.position(),null);assert.deepEqual(events,['start','end','start']);
+});

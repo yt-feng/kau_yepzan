@@ -136,7 +136,12 @@ test('skips, completion, seeking, automatic verse replay and feedback are separa
   await finish();
   assert.ok(profile().weights['topic:calm']<0,'seeking to the end did not earn full listening');
   const key=new URL(w.location.href).searchParams.get('reel');
-  await finish();assert.equal(profile().recent[0],key);
+  const cut=w.QuranFeed.cut(w.QuranFeed.byKey.get(key));
+  for(let i=0;i<(cut.verseFiles?cut.cues.length:1);i++){
+    await finish();
+    if(cut.verseFiles&&i+1<cut.cues.length)assert.notEqual(profile().recent[0],key);
+  }
+  assert.equal(profile().recent[0],key);
   assert.ok(w.QuranTopics.tags[key].some(tag=>profile().weights['topic:'+tag]>0));
 });
 
