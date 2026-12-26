@@ -34,6 +34,29 @@
     b.addEventListener('click',callback);
     return b;
   }
+  function bindCheck(box) {
+    if (!box) return;
+    const report = action => box.dispatchEvent(new CustomEvent('tiktalk:check',{bubbles:true,detail:{action}}));
+    const feedback = box.querySelector('[role=status]');
+    const choices = box.querySelectorAll('button');
+    let retry = false;
+    for (const choice of choices) choice.addEventListener('click', () => {
+      if (choice.hasAttribute('aria-disabled')) return;
+      const correct = choice.dataset.correct === 'true';
+      const action = correct ? (retry ? 'corrected' : 'first_right') : 'first_wrong';
+      const label = correct ? (retry ? t('That’s it!', 'أحسنت!') : t('Correct!', 'إجابة صحيحة!')) :
+        t('Try again.', 'حاول مرة أخرى.');
+      choice.dataset.picked = correct ? 'right' : 'wrong';
+      for (const option of choices) {
+        if (correct || option === choice) option.setAttribute('aria-disabled','true');
+      }
+      feedback.replaceChildren(label+' ',choice.querySelector('[lang=zh]').cloneNode(true),' · '+choice.dataset.feedback);
+      retry = true;
+      report(action);
+    });
+    box.hidden = false;
+    report('shown');
+  }
   function bindSave(control, word, line) {
     // Match the notebook identifiers used by the in-lesson reader.
     const code = word.ar ? lang : 'en';
@@ -62,6 +85,7 @@
   if (save) {
     const word = words.find(row => row.zh === save.dataset.save);
     bindSave(save,word,wordLine(word));
+    bindCheck($('.phrase-check'));
     return;
   }
 
@@ -79,6 +103,9 @@
   const lines = [...all,...(window.TikExamples || []),...clips,...captions,...phrases.flatMap(p => p.example)];
   // Count the first usable result per view without exposing the text or its URL.
   let task, translated, reported = false;
+  function attempt(action) {
+    document.dispatchEvent(new CustomEvent('tiktalk:attempt',{detail:{action}}));
+  }
   function success(action) {
     if (reported) return;
     reported = true;
@@ -160,6 +187,8 @@
       link.className = 'tool-link';
       parent.append(link);
     }
+    const template = document.getElementById('check-'+phrase.slug);
+    if (template) parent.append(template.content.cloneNode(true));
   }
   // Commas also separate usage notes ("you, politely"). Only offer real
   // alternatives as search terms, keeping the full sense on the result.
@@ -214,6 +243,7 @@
     context(result,line,true);
     result.append(actions);
     results.append(result);
+    bindCheck(result.querySelector('.phrase-check'));
     success('word_found');
   }
   async function lookup(query,signal) {
@@ -230,6 +260,7 @@
     for (const word of course) showWord(word,wordLine(word));
     const none = t('No match. Try a shorter word, pinyin or English.','لا توجد نتائج. جرّب كلمة أقصر أو البينين أو الإنجليزية.');
     if (language === 'ar') {
+      if (!course.length) attempt('miss');
       if (!course.length) status.textContent = t('Arabic search covers lesson words only. Try Chinese or English.',
         'يقتصر البحث بالعربية على مفردات الدروس. جرّب الصينية أو الإنجليزية.');
       return;
@@ -240,12 +271,14 @@
         await dictionary.load();
         if (signal.aborted) return;
         const rows = dictionary.search(query,8);
+        if (!course.length && !rows.length) attempt('miss');
         status.textContent = rows.length ? t('English definitions','التعريفات بالإنجليزية') : none;
         for (const row of rows) {
           showWord({zh:row.simplified, traditional:row.traditional, pinyin:row.pinyin,
             en:row.definitions.slice(0,3).join(' · ')});
         }
       } catch {
+        if (!signal.aborted) attempt('unavailable');
         if (!signal.aborted) status.textContent = t('Couldn’t load the dictionary. Try again.',
           'تعذّر تحميل القاموس. حاول مجددًا.');
       }
@@ -272,7 +305,7 @@
   async function translate(query,signal) {
     const a = from.value, b = to.value;
     const tooLong = t('Shorten the text to 500 UTF-8 bytes or less.','اختصر النص إلى ٥٠٠ بايت أو أقل بترميز UTF-8.');
-    if (engine.bytes(query) > engine.maxBytes) { status.textContent = tooLong; return; }
+    if (engine.bytes(query) > engine.maxBytes) { attempt('unavailable'); status.textContent = tooLong; return; }
     const match = lessonMatch(query,a,b);
     const key = clean(query);
     const alias = aliases[a]?.get(key);
@@ -296,6 +329,7 @@
         entry?.example.includes(line) && entry.word);
       if (entry) phraseLinks(result,entry);
       results.replaceChildren(result);
+      bindCheck(result.querySelector('.phrase-check'));
       success('phrase_translated');
     };
     if (phrase && (!match || (match.zh === '谢谢你' && phrase.word === '谢谢'))) {
@@ -308,6 +342,7 @@
     const state = await engine.availability(a,b);
     if (signal.aborted) return;
     if (state === 'unavailable') {
+      attempt('unavailable');
       status.textContent = t('This text is outside the lessons. This browser has no local translator for this pair. Try a phrase above.',
         'هذه العبارة خارج الدروس ولا يدعم المتصفح الترجمة المحلية بين هاتين اللغتين. جرّب عبارة أعلاه.');
       offerFullTranslator();
@@ -320,6 +355,7 @@
         if (!signal.aborted) display(output,t('On-device translation','ترجمة على الجهاز'));
       } catch (error) {
         if (signal.aborted) return;
+        attempt('unavailable');
         status.textContent = error.code === 'length' ? tooLong :
           t('Translation failed. Try again or choose a lesson phrase.','تعذّرت الترجمة. أعد المحاولة أو اختر عبارة من الدروس.');
         if (error.code !== 'length') offerFullTranslator();
@@ -339,6 +375,7 @@
     clear();
     const query = input.value.trim();
     if (!query) return input.focus();
+    attempt('start');
     task = new AbortController();
     if (from) translate(query,task.signal);
     else lookup(query,task.signal);

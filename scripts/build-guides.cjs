@@ -149,7 +149,7 @@ function render(lang, scene, target) {
   <link rel="stylesheet" href="/beta.css?v=beta-1">
   <link rel="stylesheet" href="/guides.css?v=1">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
-  ${id ? '<script defer src="/guides.js?v=1"></script>' : ''}
+  ${id ? '<script defer src="/guides.js?v=1"></script>\n  <script defer src="/learning-metrics.js?v=1"></script>' : ''}
 </head>
 <body data-guide="${id || 'library'}">
   <header class="site-header">

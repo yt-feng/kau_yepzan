@@ -27,6 +27,52 @@ function views(lang, {t,esc,mixed,word,phrase}) {
   const title = e => esc(e.situation[lang]);
   const teach = v => v.teach==='ar' ? t('Arabic explanation','شرح بالعربية') : t('English explanation','شرح بالإنجليزية');
   const time = v => new Date(Math.floor(v.start)*1000).toISOString().slice(14,19);
+  const checks = {
+    'ni-hao': {
+      ask:t('You meet a new neighbor in the lift. How do you greet them?', 'تلتقي بجار جديد في المصعد. كيف تحيّيه؟'),
+      choices:[['喂','wéi'],['你好','nǐ hǎo']], answer:1,
+      why:t('A friendly way to greet someone in person.', 'تحيّة ودّية عند لقاء شخص وجهًا لوجه.'),
+      hint:t('You often hear this when someone answers the phone.', 'تسمع هذه الكلمة عادةً عند الردّ على الهاتف.')
+    },
+    'ni-hao-ma': {
+      ask:t('A friend asks 你好吗？ How do you say you’re doing well?', 'يسألك صديق «你好吗؟» كيف تقول إنك بخير؟'),
+      choices:[['挺好的','tǐng hǎo de'],['你呢','nǐ ne']], answer:0,
+      why:t('This means “pretty good.” Now ask how your friend is.', 'تعني «بخير». يمكنك الآن أن تسأل صديقك عن حاله.'),
+      hint:t('This asks “And you?” Answer your friend’s question first.', 'تعني «وأنت؟». أجِب عن سؤال صديقك أولًا.')
+    },
+    'xie-xie': {
+      ask:t('Someone hands you the keys you dropped. What do you say?', 'أعاد إليك شخص مفاتيحك التي سقطت منك. ماذا تقول له؟'),
+      choices:[['谢谢','xièxie'],['不客气','bú kèqi']], answer:0,
+      why:t('You’re thanking the person who helped you.', 'هكذا تشكر من ساعدك.'),
+      hint:t('The person who helped you might say this in reply.', 'هذا ما قد يقوله من ساعدك ردًّا على شكرك.')
+    },
+    'bu-ke-qi': {
+      ask:t('You hold the door and hear 谢谢. How do you reply?', 'تفتح الباب لشخص فيقول لك «谢谢». كيف تردّ؟'),
+      choices:[['没关系','méi guānxi'],['不客气','bú kèqi']], answer:1,
+      why:t('“You’re welcome” is a natural reply to thanks.', '«عفوًا» ردّ طبيعي على الشكر.'),
+      hint:t('This means “It’s okay” when someone apologizes.', 'تعني «لا بأس» عندما يعتذر لك شخص.')
+    },
+    'dui-bu-qi': {
+      ask:t('You step on someone’s foot on the bus. What do you say?', 'دُست على قدم شخص في الحافلة. ماذا تقول له؟'),
+      choices:[['没关系','méi guānxi'],['对不起','duìbuqǐ']], answer:1,
+      why:t('A direct apology for stepping on someone’s foot.', 'هكذا تعتذر مباشرةً لمن دُست على قدمه.'),
+      hint:t('The other passenger might say this to accept your apology.', 'قد يقول الراكب الآخر هذا ليُطمئنك بعد اعتذارك.')
+    },
+    'zao-shang-hao': {
+      ask:t('At 8 am a colleague says 早上好. Which short greeting fits?', 'في الثامنة صباحًا يقول زميلك «早上好». كيف تردّ باختصار؟'),
+      choices:[['早','zǎo'],['晚安','wǎn’ān']], answer:0,
+      why:t('A quick “Morning!” works well with colleagues.', 'تحيّة صباحية مختصرة وشائعة بين الزملاء.'),
+      hint:t('This means “Good night.” Save it for bedtime.', 'تعني «تصبح على خير». تُقال قبل النوم.')
+    }
+  };
+  function check(e) {
+    const {ask,choices,answer,why,hint} = checks[e.slug];
+    return `<fieldset class="phrase-check" data-phrase="${e.slug}" hidden>
+      <legend>${mixed(ask)}</legend>
+      <div>${choices.map(([zh,py],i)=>`<button type="button" data-correct="${i===answer}" data-feedback="${esc(i===answer ? why : hint)}">${word({word:zh,pinyin:py})}</button>`).join('')}</div>
+      <div role="status" aria-atomic="true"></div>
+    </fieldset>`;
+  }
   function listen(e) {
     const v = primary(e,lang);
     return `<button hidden type="button" class="phrase-sound" data-pronounce="${v.id}" data-start="${v.start}" data-end="${v.end}" aria-pressed="false" aria-label="${t('Listen to','استمع إلى')} ${e.word}">
@@ -55,6 +101,7 @@ function views(lang, {t,esc,mixed,word,phrase}) {
           ${clipLink(e)}
         </article>`).join('')}
       </div>
+      ${entries.map(e=>`<template id="check-${e.slug}">${check(e)}</template>`).join('\n      ')}
     </section>`;
   }
   function detail(e) {
@@ -69,6 +116,7 @@ function views(lang, {t,esc,mixed,word,phrase}) {
         <a class="button button-secondary" data-practice href="${practice}">${t('Practice the clip','تدرّب على المقطع')}</a>
       </div>
       <p role="status"></p>
+      ${check(e)}
     </section>
     <section class="tool-pair phrase-example">
       <div><h2>${title(e)}</h2>

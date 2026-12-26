@@ -1,0 +1,13 @@
+.phrase-check { min-inline-size:0; margin:18px 0 0; padding:0; border:0; max-width:65ch; }
+.phrase-check legend { padding:0; font-size:17px; line-height:1.5; font-weight:600; }
+.phrase-check>div:first-of-type { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.phrase-check button { min-width:7em; min-height:48px; padding:6px 14px; background:white; border:1px solid #85877f; border-radius:12px; }
+.phrase-check button [lang=zh] { display:block; font-size:21px; font-weight:600; }
+.phrase-check button [lang=zh-Latn],#results .phrase-check button [lang=zh-Latn] { font-size:15px; color:var(--muted); }
+.phrase-check button:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+.phrase-check button:not([aria-disabled]):hover { background:var(--soft); }
+.phrase-check button[aria-disabled] { cursor:default; }
+.phrase-check [data-picked=right] { border-color:var(--green); background:#edf7ed; }
+.phrase-check [data-picked=wrong] { border-color:var(--red); background:#fff2ec; }
+.tool-entry .phrase-check [role=status]:not(:empty) { margin:12px 0 0; font-size:16px; }
+.phrase-check:has([data-picked=wrong]):not(:has([data-picked=right])) [role=status]:not(:empty) { color:var(--red); }

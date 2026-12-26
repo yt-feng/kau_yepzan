@@ -200,10 +200,12 @@ function render(lang, tool, entry) {
   <link rel="stylesheet" href="/beta.css?v=beta-1">
   <link rel="stylesheet" href="/guides.css?v=1">
   <link rel="stylesheet" href="/tool-pages.css?v=2">
+  ${!entry || entry.phrase ? '<link rel="stylesheet" href="/phrase-check.css?v=1">' : ''}
   <script type="application/json" id="phrase-data">${json(paths.data(lang))}</script>
-  <script defer src="/phrase-audio.js?v=1"></script>
+  <script defer src="/learning-metrics.js?v=1"></script>
+  <script defer src="/phrase-audio.js?v=2"></script>
   <script type="application/ld+json">${json(schema)}</script>
-  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '3' : 'tt-2'}"></script>`).join('\n  ')}
+  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '4' : 'tt-2'}"></script>`).join('\n  ')}
 </head>
 <body data-public-tool="${entry ? 'word' : tool}">
   <header class="site-header">

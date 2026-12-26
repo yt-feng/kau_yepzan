@@ -30,8 +30,11 @@
     const audio = new Audio();
     active = {audio,button};
     const current = () => active?.audio === audio;
+    const signal = action => button.dispatchEvent(new CustomEvent('tiktalk:sound',{bubbles:true,detail:{action}}));
+    audio.addEventListener('playing',()=>{if (current()) signal('playing');},{once:true});
     const error = () => {
       if (!current()) return;
+      signal('failed');
       stop();
       const warning = document.createElement('small');
       warning.dataset.soundError='';

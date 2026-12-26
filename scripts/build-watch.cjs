@@ -208,7 +208,7 @@ function render(lang, clip, video) {
   <link rel="stylesheet" href="/styles.css?v=beta-1">
   <link rel="stylesheet" href="/beta.css?v=beta-1">
   <link rel="stylesheet" href="/watch.css?v=1">
-  ${video ? json(video)+'\n  <script defer fetchpriority="high" src="/watch.js?v=2"></script>' : ''}
+  ${video ? json(video)+'\n  <script defer fetchpriority="high" src="/watch.js?v=2"></script>\n  <script defer src="/learning-metrics.js?v=1"></script>' : ''}
   ${json(trail)}
 </head>
 <body>
