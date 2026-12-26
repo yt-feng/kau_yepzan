@@ -75,7 +75,9 @@ html:not(.q-immersive) #qPlayer #qQuick{display:none}
 .q-piece,.q-can,.q-next-level button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:14px;font-weight:570;color:var(--pine);border-radius:12px}
 .q-piece{background:#e6eee8;padding:6px 12px;text-align:left}
 .q-piece svg,.q-can svg{flex:none;width:16px;height:16px}
-.q-piece:is(:hover,[aria-pressed=true]),.q-next-level button{background:var(--pine);color:#fff}
+#qBody .q-piece:hover{background:#cde3d7;color:var(--pine)}
+#qBody .q-piece[aria-pressed=true],#qBody .q-next-level button{background:var(--pine);color:#fff;transition:none}
+#qBody .q-next-level button:hover{background:#103b34}
 .q-can{color:#63665e}
 .q-can .icon{border:1px solid #a4b5ae;border-radius:50%;stroke:transparent}
 .q-can[aria-pressed=true]{color:var(--pine)}
