@@ -4,7 +4,29 @@
 })(globalThis, C=>{
   'use strict';
   const KEY='tiktalk.chinese.v1';
-  const captions=['ar','en','both','off'];
+  const languages=['en','ar'];
+  const captions=['en','ar','both','zh','off'];
+  const keyFor=teach=>teach==='en'?'tiktalk.chineseEn.v1':KEY;
+  const starter=teach=>teach==='en'?'E01':'C02';
+  const forId=id=>/^[CE](0[1-9]|1[0-9]|20)$/.test(id)?(id[0]==='E'?'en':'ar'):null;
+  function get(storage,key){
+    try{return storage.getItem(key);}catch{return null;}
+  }
+  function resolve(storage,lang,params,hashId){
+    // A shared lesson stays in its own course, including pre-split C links.
+    const explicit=[forId(hashId),params?.get('teach'),get(storage,'tiktalk.teach')].find(t=>languages.includes(t));
+    if(explicit)return explicit;
+    if(get(storage,KEY))return 'ar';
+    if(get(storage,keyFor('en')))return 'en';
+    return lang==='en'?'en':'ar';
+  }
+  function remember(storage,teach){
+    if(!languages.includes(teach))return false;
+    try{storage.setItem('tiktalk.teach',teach);return true;}catch{return false;}
+  }
+  function items(teach){
+    return catalog((teach==='en'?window.ENGLISH_MANDARIN:window.CHINESE_CLIPS)||[]);
+  }
   const topics=['daily','food','work','culture','sounds'];
   // Level, subject, skills, plausible alternatives and a new situation.
   // Teaching tags describe the selected excerpt, not the creator's whole channel.
@@ -66,23 +88,41 @@
     C20:[['Younger sister','الأخت الصغرى'],['Older brother','الأخ الأكبر']]
   };
   function catalog(raw) {
-    return raw.filter(x=>Object.hasOwn(lessons,x.id)).map(clip=>{
+    return raw.filter(x=>forId(x.id)).map(clip=>{
+      const teach=forId(clip.id);
+      if(teach==='en'){
+        const {alternatives,skills}=clip;
+        return {...clip,course:'zh',teach,skills:skills.split(' '),correctIndex:0,
+          answers:[clip.zh,...alternatives.map(a=>a[0])],
+          readings:[clip.pinyin,...alternatives.map(a=>a[1])],
+          meanings:[[clip.en,clip.ar],...alternatives.map(a=>a.slice(2))]};
+      }
       const [level,topic,skills,alternatives,situation]=lessons[clip.id];
-      return {...clip,level,topic,skills:skills.split(' '),course:'zh',meanings:[[clip.en,clip.ar],...meanings[clip.id]],answers:[clip.zh,...alternatives],readings:[clip.pinyin,...optionReadings[clip.id]],correctIndex:0,situation};
+      return {...clip,teach,level,topic,skills:skills.split(' '),course:'zh',meanings:[[clip.en,clip.ar],...meanings[clip.id]],answers:[clip.zh,...alternatives],readings:[clip.pinyin,...optionReadings[clip.id]],correctIndex:0,situation};
     });
   }
-  function read(storage,lang) {
+  function read(storage,lang,teach='ar') {
     let raw;
-    try {raw=JSON.parse(storage.getItem(KEY));} catch { /* Use defaults. */ }
+    try {raw=JSON.parse(get(storage,keyFor(teach)));} catch { /* Use defaults. */ }
     const state=C.normalize(raw);
     if(!Array.isArray(raw?.topics) || !raw.topics.some(t=>topics.includes(t))) state.topics=topics.slice();
-    state.captions=captions.includes(raw?.captions)?raw.captions:(lang==='ar'?'ar':'en');
+    // Subtitles are a viewing preference, independent of the teaching track.
+    let cc=get(storage,'tiktalk.chineseCC');
+    if(!captions.includes(cc))cc=raw?.captions;
+    if(!captions.includes(cc)&&teach==='en'){
+      try{cc=JSON.parse(get(storage,KEY))?.captions;}catch{ /* No legacy preference. */ }
+    }
+    state.captions=captions.includes(cc)?cc:(lang==='ar'?'ar':'en');
     state.pinyin=raw?.pinyin!==false;
     state.muted=raw?.muted!==false;
     return state;
   }
-  function save(storage,state) {
-    try {storage.setItem(KEY,JSON.stringify(state));return true;} catch {return false;}
+  function save(storage,state,teach='ar') {
+    try {
+      storage.setItem(keyFor(teach),JSON.stringify(state));
+      if(captions.includes(state.captions))storage.setItem('tiktalk.chineseCC',state.captions);
+      return true;
+    } catch {return false;}
   }
   function cueAt(item,seconds) {
     return item.cues.find(c=>c[0]<=seconds && seconds<c[1]);
@@ -114,5 +154,5 @@
     if(Math.abs(dy)<Math.max(36,Math.min(70,height*.12)) || Math.abs(dy)<Math.abs(dx)*1.4)return 0;
     return dy<0?1:-1;
   }
-  return {KEY,captions,topics,catalog,read,save,cueAt,lines,order,matches,swipe};
+  return {KEY,languages,keyFor,starter,forId,resolve,remember,items,captions,topics,catalog,read,save,cueAt,lines,order,matches,swipe};
 });

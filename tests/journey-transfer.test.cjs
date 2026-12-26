@@ -158,3 +158,80 @@ test('current feed bookmarks, full tracks, all word reviews and their XP survive
   assert.deepEqual(imported.read('journey'),journey);
   assert.throws(()=>T.parse(packet({quran:{last:'94',saved:['94-0-999']}})));
 });
+test('Mandarin taught in English and Arabic keeps independent records and one daily XP total',()=>{
+  const source=memory(),journey=J.read(source);
+  for(const teach of ['en','ar']){
+    const state=P.read(source,'ar',teach);
+    state.captions='zh';
+    state.focus=teach==='en'?'conversation':'listening';
+    for(let n=1;n<=20;n++){
+      const id=(teach==='en'?'E':'C')+String(n).padStart(2,'0');
+      C.answer(state,{id,correctIndex:0},0,now);
+      state.favorites[id]={at:now};
+      state.activeId=id;
+      assert.equal(J.credit(journey,'zh',id,now),10);
+      assert.equal(J.credit(journey,'zh',id,now),0);
+    }
+    assert.equal(P.save(source,state,teach),true);
+  }
+  P.remember(source,'en');
+  source.setItem(J.KEY,JSON.stringify(journey));
+  const raw=T.snapshot(source),target=memory();
+  const preview=T.parse(raw);
+  assert.equal(preview.records.teach,'en');
+  assert.equal(preview.records.chineseCC,'zh');
+  T.restore(target,raw);
+  T.restore(target,raw);
+  assert.deepEqual(target.store,source.store);
+  assert.equal(target.getItem('tiktalk.teach'),'en');
+  assert.equal(target.getItem('tiktalk.chineseCC'),'zh');
+  assert.equal(P.read(target,'en').activeId,'C20');
+  assert.equal(P.read(target,'ar','en').activeId,'E20');
+  assert.equal(P.read(target,'ar','en').focus,'conversation');
+  assert.deepEqual(J.stats(J.read(target),now).counts,[40,0,0,0]);
+  assert.equal(J.stats(J.read(target),now).xp,400);
+  assert.equal(target.getItem(C.KEY),null);
+});
+
+test('old Arabic-only backups remain usable and local teaching and caption choices survive a merge',()=>{
+  const target=memory();
+  T.restore(target,packet({chinese:{captions:'ar',activeId:'C02',favorites:{C02:true}}}));
+  assert.equal(P.resolve(target,'en'),'ar');
+  assert.equal(P.read(target,'en').captions,'ar');
+  assert.equal(target.getItem('tiktalk.chineseEn.v1'),null);
+  T.restore(target,packet({teach:'en',chineseCC:'zh',chineseEn:{favorites:{E03:true}}}));
+  assert.equal(P.resolve(target,'en'),'ar');
+  assert.equal(P.read(target,'en','en').captions,'ar');
+  target.setItem('tiktalk.teach','ar');
+  target.setItem('tiktalk.chineseCC','both');
+  const incoming=packet({teach:'en',chineseCC:'off',
+    chineseEn:{activeId:'E03',favorites:{E03:true},answers:{E03:{at:now,correct:true}}},
+    chinese:{activeId:'C19',favorites:{C19:true}}});
+  T.restore(target,incoming);
+  assert.equal(target.getItem('tiktalk.teach'),'ar');
+  assert.equal(target.getItem('tiktalk.chineseCC'),'both');
+  assert.equal(P.read(target,'en','en').captions,'both');
+  assert.deepEqual(P.read(target,'ar','en').favorites,{E03:true});
+  assert.deepEqual(P.read(target,'ar','ar').favorites,{C02:true,C19:true});
+  assert.equal(P.read(target,'ar','ar').activeId,'C02');
+  assert.equal(J.stats(J.read(target),now).xp,0);
+});
+
+test('transfer rejects cross-course clip IDs and invalid subtitle or teaching choices before writing',()=>{
+  const target=memory();
+  const original=new Map(target.store);
+  for(const records of [
+    {chineseEn:{answers:{C01:{correct:true,at:now}}}},
+    {chinese:{favorites:{E20:true}}},{learning:{activeId:'E01'}},
+    {chineseEn:{activeId:'E00'}},{chineseEn:{activeId:'E21'}},
+    {journey:{goal:3,days:{[J.dateKey(now)]:['en:E01']}}},
+    {teach:'zh'},{teach:{en:true}},{chineseCC:'<img>'},{chineseCC:['ar']},
+  ]){
+    assert.throws(()=>T.restore(target,packet(records)),/invalid/);
+    assert.deepEqual(target.store,original);
+  }
+  const write=target.setItem;
+  target.setItem=(k,v)=>{if(k===P.keyFor('en'))throw Error('quota');write(k,v);};
+  assert.throws(()=>T.restore(target,packet({teach:'en',chineseCC:'ar',chineseEn:{activeId:'E04'}})),/quota/);
+  assert.deepEqual(target.store,original);
+});

@@ -159,3 +159,14 @@ body>main:focus{outline:none}
   html .tt-say h1.tt-han{font-size:clamp(36px,11vw,47px)}
   .tt-courses [data-course] small{overflow-wrap:anywhere}
 }
+
+.tt-teaching,.tt-teaching>div{display:flex;align-items:center;gap:12px}
+.tt-teaching{margin-bottom:18px;flex-wrap:wrap}
+.tt-teaching>span{color:var(--muted);font-size:14px;font-weight:600}
+.tt-teaching>div{padding:3px;gap:3px;background:var(--soft);border-radius:30px}
+.tt-teaching button{min-height:38px;padding-inline:15px;font-size:15px;line-height:1.3;font-weight:650;border-radius:30px;cursor:pointer}
+.tt-teaching [aria-pressed=true]{background:var(--red);color:white;box-shadow:0 1px 3px #60220820}
+.tt-teaching [aria-pressed=false]:hover{background:white}
+.tt-teaching button:focus-visible{outline-offset:1px}
+@media(max-width:740px){.tt-teaching{margin-bottom:12px}}
+@media(max-width:365px){.tt-teaching{gap:8px}.tt-teaching button{padding-inline:10px}}

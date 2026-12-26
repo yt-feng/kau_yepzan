@@ -2,9 +2,13 @@
 (function(root){
   'use strict';
   const limit=4*1024*1024;
-  const key=name=>'tiktalk.'+name+'.v1';
   const object=v=>v!==null && typeof v==='object' && !Array.isArray(v);
   const one=(...values)=>v=>values.includes(v);
+  // Preferences are plain strings, unlike the versioned course JSON records.
+  const preferences={teach:one('ar','en'),chineseCC:one('ar','en','both','zh','off')};
+  const plain=name=>Object.hasOwn(preferences,name);
+  const key=name=>'tiktalk.'+name+(plain(name)?'':'.v1');
+  const decode=(name,raw)=>plain(name)?raw:JSON.parse(raw);
   const matches=re=>v=>typeof v==='string'&&re.test(v);
   const list=check=>v=>Array.isArray(v)&&v.every(check);
   const map=(id,check)=>v=>object(v)&&Object.entries(v).every(([k,x])=>id(k)&&check(x));
@@ -32,7 +36,7 @@
       onboarded:flag,focus:one('balanced','vocabulary','conversation','listening'),level:one(1,2,3),
       topics:list(one('daily','food','work','sounds','culture')),goal:one(3,5,10),support:one('any','english','arabic'),
       muted:flag,rate:one(.5,.75,1,1.25,1.5),activeId:x=>x===''||id(x),levelSetAt:stamp,
-      lastDay:x=>x===''||day(x),streak:count,captions:one('ar','en','both','off'),pinyin:flag,exampleLanguage:one('en','ar','zh'),
+      lastDay:x=>x===''||day(x),streak:count,captions:preferences.chineseCC,pinyin:flag,exampleLanguage:one('en','ar','zh'),
       loops:map(id,x=>loop(x)&&x.start>=0&&x.end>x.start),postcards:map(id,shape({earned:stamp,last:stamp,assisted:flag},'earned')),
       favorites:marks,likes:marks,completed:marks,feedback:map(id,one('less','easy','hard')),answers:map(id,answer)
     });
@@ -70,19 +74,20 @@
     'read angels proof thatDay weight know soon words ask forgive glory ourLord pardon bless mercy').split(' '));
   const reviewKey=key=>key==='endings-listen'||(/-(listen|recall)$/.test(key)&&motif(key.replace(/-(listen|recall)$/,'')));
   const zh=matches(/^C(?:0[1-9]|1\d|20)$/);
+  const zhEn=matches(/^E(?:0[1-9]|1\d|20)$/);
   const en=matches(/^A(?!008|015)0[0-2]\d$/);
   const credit=matches(/^(zh|en|music|quran):[\w-]+$/);
   function exercise(x){
     if(!credit(x))return false;
     const [course,id]=x.split(':');
-    if(course==='zh')return zh(id)||scene(id)||line(id);
+    if(course==='zh')return zh(id)||zhEn(id)||scene(id)||line(id);
     if(course==='en')return en(id);
     if(course==='music')return piano(id);
     return id==='endings'||motif(id);
   }
   const fields={
     journey:shape({goal:one(1,3,5,10),days:map(day,list(exercise))},'goal','days'),
-    chinese:videos(zh),learning:videos(en),music:list(piano),
+    chinese:videos(zh),chineseEn:videos(zhEn),...preferences,learning:videos(en),music:list(piano),
     mandarin:shape({saved:list(line),done:list(scene),last:x=>x===''||scene(x),pinyin:flag,meaning:flag,slow:flag}),
     routine:shape({lesson:scene,practice:one('listen','words','speak'),word:count,line:count},'lesson','practice','word','line'),
     quran:shape({saved:list(x=>sura(x)||reel(x)),last:sura,cards:map(reviewKey,card)}),
@@ -100,7 +105,7 @@
     const records={};
     for(const name of Object.keys(fields)){
       const raw=storage.getItem(key(name));
-      if(raw!=null)records[name]=JSON.parse(raw);
+      if(raw!=null)records[name]=decode(name,raw);
     }
     if(!Object.keys(records).length)throw Error('empty');
     const raw=JSON.stringify({format,version:1,exportedAt:Date.now(),records});
@@ -136,6 +141,16 @@
   }
   // Local preferences and resume positions win. Review schedules travel with
   // the newest attempt. Only existing daily credits contribute XP.
+  function localPreference(storage,name){
+    // Before separate teaching tracks, Arabic learners kept captions only
+    // inside their course record. Respect those choices on the first merge.
+    const legacy=storage.getItem(key('chinese'));
+    if(!legacy)return;
+    if(name==='teach')return 'ar';
+    let captions;
+    try{captions=JSON.parse(legacy)?.captions;}catch{return;}
+    if(preferences.chineseCC(captions))return captions;
+  }
   function merge(name,a,b){
     if(name==='music')return union(a,b);
     if(name==='vocabulary'){
@@ -164,8 +179,9 @@
     const {records}=parse(raw);
     const updates=Object.entries(records).map(([name,data])=>{
       const k=key(name),previous=storage.getItem(k);
-      const current=previous==null?undefined:JSON.parse(previous);
+      const current=previous==null?undefined:decode(name,previous);
       if(current!==undefined&&!fields[name](current))throw Error('local');
+      if(plain(name))return {k,previous,value:current??localPreference(storage,name)??data};
       return {k,previous,value:JSON.stringify(merge(name,current,data))};
     });
     const done=[];

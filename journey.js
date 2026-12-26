@@ -81,20 +81,34 @@
         <span class="jt-total">${points}</span><span class="jt-open"><span>${tr('Progress','进度','التقدّم')}</span>${icon('down')}</span>`;
     }
   }
+  function dueCount(key){
+    try{
+      const data=JSON.parse(storage.getItem('tiktalk.'+key+'.v1'));
+      return Object.values(data?.answers||{}).filter(a=>a&&(!a.correct||!(a.dueAt>Date.now()))).length;
+    }catch{return 0;}
+  }
   function courseLinks(counts){
-    const {lang,tr,icon}=root.tiktalk;
+    const {lang,tr,icon,mandarinPath,chineseLabel}=root.tiktalk;
+    const {teach,cc}=mandarinPath();
+    const videoKey=language=>language==='en'?'chineseEn':'chinese';
+    const review=n=>tr('Review '+n,'复习 '+n+' 项','راجع '+n);
+    const chineseQuery=language=>{
+      const params=new URLSearchParams({lang,teach:language});
+      if(cc)params.set('cc',cc);
+      return params;
+    };
     const names=tr(['Chinese','English','Music','Quran Arabic'],['学中文','学英语','学音乐','古兰经阿语'],['الصينية','الإنجليزية','الموسيقى','لغة القرآن']);
-    return names.map((name,i)=>{
-      const query=new URLSearchParams({lang});
+    const links=names.map((name,i)=>{
+      const query=i===0?chineseQuery(teach):new URLSearchParams({lang});
       let action=tr('Practice','练习','تدرّب');
       try{
         if(i<2){
-          const data=JSON.parse(storage.getItem('tiktalk.'+['chinese','learning'][i]+'.v1'));
-          const due=Object.values(data?.answers||{}).filter(a=>a&&(!a.correct||!(a.dueAt>Date.now()))).length;
+          const due=dueCount(i===0?videoKey(teach):'learning');
           if(due){
             query.set('mode','review');
-            action=tr('Review '+due,'复习 '+due+' 项','راجع '+due);
+            action=review(due);
           }
+          if(i===0)action=tr(teach==='en'?'In English':'In Arabic',teach==='en'?'英语讲解':'阿语讲解',teach==='en'?'بالإنجليزية':'بالعربية')+' · '+action;
         }else if(i===2){
           const recent=JSON.parse(storage.getItem('tiktalk.music.v1'))?.at(-1);
           const match=/^(lake|path)-(melody|rhythm|ear)-\d$/.exec(recent);
@@ -104,6 +118,17 @@
       const href=['chinese','learn','music','quran'][i]+'.html?'+query.toString().replaceAll('&','&amp;');
       return `<a href="${href}"><strong>${name}</strong><bdi dir="ltr">${counts[i]*10} XP</bdi><span>${action} ${icon('arrow')}</span></a>`;
     }).join('');
+    // One Chinese XP total, two independent review queues. Do not change
+    // the selected teacher merely because a different class has cards due.
+    const other=teach==='en'?'ar':'en';
+    const pending=dueCount(videoKey(other));
+    let extra='';
+    if(pending){
+      const query=chineseQuery(other);
+      query.set('mode','review');
+      extra=`<p><a class="text-link jt-other-review" href="chinese.html?${query.toString().replaceAll('&','&amp;')}">${chineseLabel(other)} · ${review(pending)} ${icon('arrow')}</a></p>`;
+    }
+    return `<div class="jt-links">${links}</div>${extra}`;
   }
   function calendar(week){
     const {tr,lang}=root.tiktalk;
@@ -141,7 +166,7 @@
       <div class="jt-calendar">${calendar(week)}</div>
       <p>${tr('Pass one exercise each day to keep your streak.','每天完成一项练习即可延续打卡。','اجتز تمرينًا واحدًا كل يوم لمواصلة سلسلتك.')}</p>
       <h3>${tr('Today by course','今日各课程进度','تقدّم اليوم حسب الدورة')}</h3>
-      <div class="jt-links">${courseLinks(counts)}</div>`;
+      ${courseLinks(counts)}`;
     if(goalFocused)pane.querySelector('input:checked').focus({preventScroll:true});
     dialog.querySelector('.jt-local').textContent=storage?tr('Saved only in this browser','仅存于当前浏览器','محفوظ في هذا المتصفّح فقط'):
       tr('Temporary progress. This page can’t save changes.','当前页面无法保存进度，关闭后将丢失。','التقدّم مؤقت. يتعذّر حفظ التغييرات في هذه الصفحة.');

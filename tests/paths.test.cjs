@@ -6,10 +6,11 @@ const C=require('../learning-core.js');
 const P=require('../chinese-core.js');
 const J=require('../journey.js');
 const context={window:{}};
-for (const name of ['chinese-data','video-data','lesson-notes']) {
+for (const name of ['chinese-data','english-mandarin','video-data','lesson-notes']) {
   vm.runInNewContext(fs.readFileSync(name+'.js','utf8'),context);
 }
 const chinese=P.catalog(Array.from(context.window.CHINESE_CLIPS));
+const inEnglish=P.catalog(Array.from(context.window.ENGLISH_MANDARIN));
 const english=Array.from(context.window.LEARN_VIDEO_DATA.items,item=>{
   const [level,topic]=context.window.LESSON_NOTES[item.id];
   return {...item,level,topic};
@@ -34,15 +35,18 @@ test('four explicit course routes are available without a locale redirect',()=>{
   assert.ok(english.every(i=>C.skills(i).length));
 });
 
-test('all 20 Arabic-led lessons have unique original sources, local media and trilingual scenarios',()=>{
+for(const [teach,chinese] of [['ar',P.catalog(Array.from(context.window.CHINESE_CLIPS))],['en',inEnglish]])
+test(teach+' • all 20 Mandarin lessons have unique original sources, local media and trilingual scenarios',()=>{
+  assert.equal(chinese.length,20);
   assert.equal(new Set(chinese.map(i=>i.sourceUrl)).size,20);
   assert.equal(new Set(chinese.map(i=>i.zh)).size,20);
   for(const clip of chinese){
     const {id,creator,sourceUrl,region,seconds,zh,pinyin,en,ar,skills,situation}=clip;
-    assert.match(id,/^C\d\d$/);
+    assert.equal(P.forId(id),teach);
+    assert.equal(clip.teach,teach);
     assert.match(sourceUrl,/^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/\d+$/);
     assert.equal(sourceUrl.split('/')[3],creator);
-    assert.ok(['SA','AE','EG','LB'].includes(region));
+    if(teach==='ar')assert.ok(['SA','AE','EG','LB'].includes(region));
     assert.ok(seconds>0&&seconds<60);
     assert.match(zh,/\p{Script=Han}/u);
     assert.match(pinyin,/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/iu);
@@ -71,7 +75,8 @@ test('all 20 Arabic-led lessons have unique original sources, local media and tr
 
 test('every subtitle interval is contiguous, switches at the boundary and covers its excerpt',()=>{
   assert.equal(chinese.reduce((n,i)=>n+i.cues.length,0),135);
-  for(const clip of chinese){
+  assert.equal(inEnglish.reduce((n,i)=>n+i.cues.length,0),111);
+  for(const clip of [...chinese,...inEnglish]){
     let previous=0;
     for(const cue of clip.cues) {
       const [start,end,zh,en,ar]=cue;
@@ -84,6 +89,7 @@ test('every subtitle interval is contiguous, switches at the boundary and covers
       assert.deepEqual(P.lines(cue,'both'),[['zh',zh],['en',en],['ar',ar]]);
       assert.deepEqual(P.lines(cue,'en'),[['zh',zh],['en',en]]);
       assert.deepEqual(P.lines(cue,'ar'),[['zh',zh],['ar',ar]]);
+      assert.deepEqual(P.lines(cue,'zh'),[['zh',zh]]);
       assert.deepEqual(P.lines(cue,'off'),[]);
       previous=end;
     }
@@ -115,6 +121,7 @@ test('the subtitle language survives locale changes while video records remain s
   assert.deepEqual(C.read(store),other);
   assert.equal(P.read(null,'en').captions,'en');
   assert.equal(P.save(null,s),false);
+  store.setItem('tiktalk.chineseCC','unknown');
   store.setItem(P.KEY,'{"captions":"other","topics":123,"focus":"unknown"}');
   assert.equal(P.read(store,'ar').captions,'ar');
   assert.deepEqual(P.read(store,'ar').topics,P.topics);
@@ -193,4 +200,40 @@ test('XP spans paths and de-duplicates a daily exercise, independently of streak
   store.setItem(J.KEY,JSON.stringify({goal:99,days:{'2026-12-31':['zh:C01','zh:C01','untrusted'],malformed:true}}));
   assert.equal(J.read(store).goal,3);
   assert.equal(J.stats(J.read(store),noon).xp,10);
+});
+
+test('two independent Mandarin paths never mix course media, goals, favorites or due questions',()=>{
+  const store=memory();
+  const params=query=>new URLSearchParams(query);
+  assert.equal(P.resolve(store,'en',params('cc=ar')),'en');
+  assert.equal(P.resolve(store,'ar',params('cc=en')),'ar');
+  const original={activeId:'C02',favorites:{C02:true},captions:'ar',topics:['food']};
+  store.setItem(P.KEY,JSON.stringify(original));
+  assert.equal(P.resolve(store,'en',params('')),'ar');
+  assert.equal(P.resolve(store,'ar',params('teach=en')),'en');
+  assert.equal(P.read(store,'en','en').captions,'ar');
+  P.remember(store,'en');
+  assert.equal(P.resolve(store,'ar',params('')),'en');
+  assert.equal(P.resolve(store,'en',params('teach=en'),'C01'),'ar');
+  assert.equal(P.resolve(store,'ar',params('teach=ar'),'E02'),'en');
+  assert.equal(new Set([...chinese,...inEnglish].map(x=>x.sourceUrl)).size,40);
+  const second=P.read(store,'ar','en');
+  assert.equal(C.plan(inEnglish,second,P.starter('en'))[0].item.id,'E01');
+  second.topics=['work'];
+  second.focus='conversation';
+  second.captions='both';
+  C.answer(second,inEnglish[0],0,noon);
+  P.save(store,second,'en');
+  const old=P.read(store,'ar','ar');
+  assert.equal(old.captions,'both');
+  assert.deepEqual(old.topics,['food']);
+  assert.deepEqual(old.favorites,original.favorites);
+  assert.deepEqual(old.answers,{});
+  assert.equal(C.metrics(chinese,old,noon+day).due,0);
+  assert.equal(C.metrics(inEnglish,P.read(store,'en','en'),noon+day).due,1);
+  for(const topic of P.topics){
+    const ranked=C.rank(inEnglish,{...C.defaults(),topics:[topic]});
+    assert.equal(ranked[0].topic,topic);
+    assert.ok(ranked.every(r=>r.teach==='en'&&r.course==='zh'));
+  }
 });

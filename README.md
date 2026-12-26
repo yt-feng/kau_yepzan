@@ -4,7 +4,7 @@ Four learning paths for [Chinese](https://tiktalk.ac/chinese.html), [English](ht
 
 This repository contains the multilingual website for:
 
-- 20 short Mandarin lessons taught in Arabic with timed study subtitles, audio excerpts and practice
+- 20 short Mandarin lessons taught in English and 20 taught in Arabic with timed study subtitles, audio excerpts and practice
 - 213 short recitations and supplications from 38 surahs and 67 daily duas, with word recognition and review
 - two piano pieces with 36 melody, rhythm and ear-training exercises
 - six free illustrated Mandarin conversations, listening practice, quick checks and a phrasebook
@@ -15,7 +15,7 @@ This repository contains the multilingual website for:
 
 ## Beta
 
-[Arabic interface with English study subtitles](https://tiktalk.ac/?lang=ar&course=zh&cc=en) · [English interface](https://tiktalk.ac/?lang=en) · [Design decisions and acceptance checks](docs/beta-product.md)
+[Mandarin in English](https://tiktalk.ac/?lang=en&course=zh&teach=en) · [Mandarin in Arabic](https://tiktalk.ac/?lang=ar&course=zh&teach=ar) · [Arabic teaching with English subtitles](https://tiktalk.ac/?lang=ar&course=zh&teach=ar&cc=en) · [Design decisions and acceptance checks](docs/beta-product.md)
 
 The first visit opens a playable example. The next visit uses local learning records to suggest a due review, an unfinished lesson or a new exercise. Open Progress to change the daily goal or transfer records using a local JSON file.
 
@@ -23,6 +23,7 @@ The first visit opens a playable example. The next visit uses local learning rec
 
 Run `node scripts/preview.cjs` and open [the local home page](http://127.0.0.1:8628/). The preview only listens on loopback. An optional port can be supplied as the first argument. No access keys or build step are required. English streaming and the original creator links require internet access.
 
+- [English teaching and Arabic study subtitles](http://127.0.0.1:8628/chinese.html?lang=en&teach=en&cc=ar#E01)
 - [Arabic interface with English study subtitles](http://127.0.0.1:8628/chinese.html?lang=ar&cc=en#C02). Select a subtitle line to jump to the matching time in the original clip.
 - [English listening](http://127.0.0.1:8628/learn.html?lang=ar) and [piano practice](http://127.0.0.1:8628/music.html?lang=ar&mode=ear) use independent catalogs.
 - [Design and research notes](docs/research-learning-design.md) and [product history](docs/product-direction.md) explain the proposed evaluation.
@@ -35,7 +36,7 @@ Run `node scripts/preview.cjs` and open [the local home page](http://127.0.0.1:8
 - routine.js, routine.css — three suggested five-minute sessions within each Mandarin lesson. Use `?lesson=noodles&practice=listen`, `&practice=words` or `&practice=speak`. The local bookmark `tiktalk.routine.v1` is separate from lesson completion.
 - mandarin.html — free lessons and saved phrases. Link to a lesson with `?lesson=noodles` or open `?saved`
 - mandarin.js, mandarin-data.js — reader controls, local progress, lesson texts, pinyin and question keys
-- chinese.html, chinese-core.js, chinese-data.js, chinese.js — Mandarin clips, scenarios and subtitle tracks. Catalog IDs C01–C20 have a local MP4, JPEG poster and MP3 excerpt each. The cue array holds start, end, Chinese, English and Arabic. Times are in seconds. The original post link and creator stay on each lesson. Region labels describe posts.
+- chinese.html, chinese-core.js, chinese-data.js, english-mandarin.js, chinese.js — Mandarin clips, scenarios and subtitle tracks. Catalog IDs C01–C20 and E01–E20 have a local MP4, JPEG poster and MP3 excerpt each. The cue array holds start, end, Chinese, English and Arabic. Times are in seconds. The original post link and creator stay on each lesson. Region labels describe posts.
 - music.html, music-core.js, music.js — keyboard, note recognition and timed taps. The two performances come from the piano project. The upper voice of the first five bars of Star Lake and seven bars of A Path of Light drives the exercises.
 - quran.html, quran-*.js, quran.js — full recordings, timed playback, paired examples and a local review queue. See [recording credits, research and testing](docs/quran-arabic.md).
 - journey.js — daily credit, levels, streak, last seven days and daily counts per path. One successful exercise earns 10 XP once per local calendar day. One success maintains the streak, independently of the daily target.
@@ -91,9 +92,9 @@ This repository is a static GitHub Pages site, so it does not yet contain a serv
 
 The Mandarin reader uses two alternating synthesized voices, `zh-CN-XiaoxiaoNeural` and `zh-CN-YunxiNeural`, recorded in advance using the [edge-tts client](https://github.com/rany2/edge-tts). Learners play the static audio without contacting the speech service. The normal playback gap is 340 ms, with 950 ms for slow practice. Bump the track version in `mandarin.js` and the matching script versions on the home and reader pages when updating voice files. For every line keep `assets/audio/{lesson-id}-{zero-based-line-number}.mp3` in sync with the text. Lessons use the six cells in `assets/scenes.webp` in reading order. Display settings, saved lines and solved checks use the separate `tiktalk.mandarin.v1` browser storage key.
 
-The Mandarin course uses 20 TikHub-sourced Arabic-led videos from nine accounts with 135 timed learning cues. These are concise translations for study. The text in the source frames remains visible. A shared `cc=ar|en|both|off` parameter previews an option until the learner switches it. With no override, the app restores the saved preference or defaults to Arabic for the Arabic interface and English otherwise. `lang` only picks the interface. The English catalog has 28 teaching clips with its original captions and phrase notes. Editorial labels do not certify proficiency.
+Mandarin includes 20 English-led videos from eight accounts with 111 study cues and 20 Arabic-led videos from nine accounts with 135 cues. Both sets were sourced through TikHub. Select the teaching language with `teach=en|ar`. A specific video ID takes precedence. Returning learners keep their last choice and existing Arabic course progress. For newcomers, the English interface starts in English and the other interfaces start in Arabic. These are concise translations for study. The text in the source frames remains visible. A shared `cc=ar|en|both|zh|off` parameter previews an option until the learner switches it. With no override, the app restores the saved preference or defaults to Arabic for the Arabic interface and English otherwise. `lang` only picks the interface. The English catalog has 28 teaching clips with its original captions and phrase notes. Editorial labels do not certify proficiency.
 
-Browser records are separate for Mandarin videos (`tiktalk.chinese.v1`), English videos (`tiktalk.learning.v1`), piano (`tiktalk.music.v1`), Quran Arabic (`tiktalk.quran.v1`) and daily rewards (`tiktalk.journey.v1`). Chinese and English videos are selected from their own course before scoring. The ranking uses goal fit, topic, level, recent first attempts, feedback, exposure, overdue reviews and creator/subject variety. These are hand-set weights. A separate delayed recall count credits a distinct phrase when a learner answers a due review correctly on a later day without a hint or retry.
+Browser records are separate for Mandarin in Arabic (`tiktalk.chinese.v1`), Mandarin in English (`tiktalk.chineseEn.v1`), English videos (`tiktalk.learning.v1`), piano (`tiktalk.music.v1`), Quran Arabic (`tiktalk.quran.v1`) and daily rewards (`tiktalk.journey.v1`). Chinese and English videos are selected from their own course before scoring. The ranking uses goal fit, topic, level, recent first attempts, feedback, exposure, overdue reviews and creator/subject variety. These are hand-set weights. A separate delayed recall count credits a distinct phrase when a learner answers a due review correctly on a later day without a hint or retry.
 
 Review includes saved phrases, mistakes, and due expressions. In review mode, the question appears before the original wording or notes. Independent recognition schedules another look after 1, 2, 4, then 7 days. An assisted round shortens the wait to at most ten minutes. Same-day repeats count once. Existing saved phrases and answer records migrate from the earlier interface.
 

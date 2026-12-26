@@ -6,21 +6,23 @@ window.startChinese = function () {
   const root=document.getElementById('chineseApp');
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  const source=P.catalog(window.CHINESE_CLIPS);
   const params=new URLSearchParams(location.search);
   const topics=tr(['Daily life','Food','Work','Culture','Sounds & words'],['日常生活','美食','工作','文化','发音与词汇'],['الحياة اليومية','الطعام','العمل','الثقافة','الأصوات والكلمات']);
   const topic=id=>topics[P.topics.indexOf(id)];
   const captionName=tr('Subtitles','辅助字幕','الترجمة');
-  const captionCopy=['العربية','English','العربية + English',tr('Off','关闭','إيقاف')];
+  const captionCopy={ar:'中文 + العربية',en:'中文 + English',both:'中文 + العربية + English',zh:'中文',off:tr('Off','关闭','إيقاف')};
+  const teaching=tr('Explained in','讲解语言','لغة الشرح');
+  const language=tr('Interface','界面语言','لغة الواجهة');
+  const names={ar:'العربية',en:'English',zh:'中文'};
   const pinyin=tr('Pinyin','拼音','بينين');
-  const label=tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
+  const label=tr('Learn Chinese','学中文','تعلّم الصينية');
   const browse=tr('Library','选片','المكتبة');
   const hear=tr('Hear the phrase','听重点句','استمع للعبارة');
   const loopText=tr('Repeat phrase','循环听','كرّر العبارة');
   const replay=tr('Replay','重播','إعادة');
   const practice=tr('Practice','练一练','تدرّب');
   const follow=tr('Line by line','逐句听','جملة بجملة');
-  const showPrefs=tr('Tune my feed','调整推荐','ضبط الاقتراحات');
+  const showPrefs=tr('Lesson settings','课程设置','إعدادات الدروس');
   const full=tr('Full screen','全屏','ملء الشاشة');
   const glyph={
     mute:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/>',
@@ -40,7 +42,10 @@ window.startChinese = function () {
   const media=(item,ext)=>'assets/chinese/'+item.id+'.'+ext;
   let storage;
   try {storage=window.localStorage;} catch { /* Optional. */ }
-  let state=P.read(storage,lang);
+  let teach=P.resolve(storage,lang,params,location.hash.slice(1));
+  let source=P.items(teach), state=P.read(storage,lang,teach);
+  const sessions=new Map();
+  P.remember(storage,teach);
   // A shared caption preview does not overwrite the viewer's saved preference.
   let preferred=state.captions, preview=P.captions.includes(params.get('cc'));
   if(preview)state.captions=params.get('cc');
@@ -59,12 +64,19 @@ window.startChinese = function () {
     toastTimer=setTimeout(()=>$('zhToast').textContent='',2200);
   }
   function save() {
-    if(!P.save(storage,preview?{...state,captions:preferred}:state)) $('zhLocal').textContent=c.storageError;
+    if(!P.save(storage,preview?{...state,captions:preferred}:state,teach)) $('zhLocal').textContent=c.storageError;
   }
 
   root.innerHTML=`
     <header class="zh-heading">
       <h1>${label}</h1>
+      <div class="zh-teaching" role="group" aria-label="${teaching}">
+        <span>${teaching}</span>
+        <div dir="ltr">
+          <button data-teach="en" lang="en">English</button>
+          <button data-teach="ar" lang="ar" dir="rtl">العربية</button>
+        </div>
+      </div>
       <nav aria-label="${label}">
         <button id="zhFeed">${c.discover}</button>
         <button id="zhReview">${c.review}<span id="zhDue"></span></button>
@@ -82,7 +94,7 @@ window.startChinese = function () {
             <div class="zh-top">
               <button id="zhSound" data-do="mute"></button>
               <label class="zh-caption-switch"><bdi id="zhCC" dir="ltr"></bdi>${icon('down')}
-                <select id="zhCaptions" dir="auto" aria-label="${captionName}">${choice(P.captions,(_,i)=>captionCopy[i])}</select>
+                <select id="zhCaptions" dir="ltr" aria-label="${captionName}">${choice(P.captions,k=>captionCopy[k])}</select>
               </label>
             </div>
             <div class="zh-player" dir="ltr">
@@ -113,11 +125,19 @@ window.startChinese = function () {
       <span id="zhProgress"></span><small id="zhLocal">${c.storage}</small></div>
     <dialog id="zhPrefs" aria-labelledby="zhPrefTitle">
       <header><h2 id="zhPrefTitle">${showPrefs}</h2><button data-do="close" aria-label="${c.close}">${symbol('close')}</button></header>
-      <p>${c.prefLead}</p>
+      <p>${tr('Each teaching language has its own goals, saved clips and reviews. Your subtitle choice applies to both.',
+        '英语讲解和阿语讲解分别保存目标、收藏和复习记录。字幕偏好在两门课间通用。',
+        'لكل لغة شرح أهداف ومقاطع محفوظة ومراجعات مستقلة. ينطبق اختيار الترجمة على الدورتين.')}</p>
+      <div class="zh-pref-grid">
+      <label>${teaching}<select id="zhPrefTeach" dir="auto">${choice(['en','ar'],k=>names[k])}</select></label>
+      <label>${language}<select id="zhPrefLocale" dir="auto">${choice(['en','ar','zh'],k=>names[k])}</select></label>
+      <label class="zh-pref-wide">${captionName}<select id="zhPrefCaptions" dir="ltr">${choice(P.captions,k=>captionCopy[k])}</select></label>
+      <p class="zh-pref-wide" id="zhProfile"></p>
       <label>${goals.label}<select id="zhFocus">${choice(C.FOCUS,goals.goal)}</select></label>
       <label>${tr('Interest','感兴趣的主题','اهتمامك')}<select id="zhInterest"><option value="">${c.anyTopic}</option>${choice(P.topics,topic)}</select></label>
-      <label>${c.levelLabel}<select id="zhLevel">${choice([1,2,3],(v,i)=>c.levels[i])}</select></label>
-      <button data-do="apply" class="button button-primary">${c.savePrefs} ${icon('arrow')}</button>
+      <label class="zh-pref-wide">${c.levelLabel}<select id="zhLevel">${choice([1,2,3],(v,i)=>c.levels[i])}</select></label>
+      </div>
+      <button data-do="apply" class="button button-primary">${tr('Save settings','保存设置','حفظ الإعدادات')} ${icon('arrow')}</button>
     </dialog>
     <dialog id="zhShelf" aria-labelledby="zhLibraryTitle">
       <header><h2 id="zhLibraryTitle">${c.library}</h2><button data-do="close" aria-label="${c.close}">${symbol('close')}</button></header>
@@ -129,12 +149,30 @@ window.startChinese = function () {
   const film=$('zhFilm'), panel=$('zhPractice'), cap=$('zhCaptionsLive'), slider=$('zhTime');
   const prefs=$('zhPrefs'), shelf=$('zhShelf');
   $('zhFull').hidden=!film.requestFullscreen&&!film.webkitEnterFullscreen;
+  function courseName(track) {
+    return track==='en'?tr('Chinese in English','英语讲解中文','الصينية بالإنجليزية'):tr('Chinese in Arabic','阿语讲解中文','الصينية بالعربية');
+  }
+  function courseState(track){
+    return track===teach?state:sessions.get(track)?.state||P.read(storage,lang,track);
+  }
+  function syncGoals(track) {
+    const profile=courseState(track);
+    $('zhProfile').textContent=courseName(track);
+    $('zhFocus').value=profile.focus;
+    $('zhInterest').value=profile.topics.length===1 ? profile.topics[0] : '';
+    $('zhLevel').value=profile.level;
+  }
   function sync() {
-    $('zhFocus').value=state.focus;
-    $('zhInterest').value=state.topics.length===1 ? state.topics[0] : '';
-    $('zhLevel').value=state.level;
+    root.dataset.teaching=teach;
+    for(const choice of root.querySelectorAll('[data-teach]'))choice.setAttribute('aria-pressed',String(choice.dataset.teach===teach));
+    $('zhStage').setAttribute('aria-label',courseName(teach));
+    $('zhLibraryTitle').textContent=courseName(teach);
+    $('zhPrefTeach').value=teach;
+    $('zhPrefLocale').value=lang;
+    $('zhPrefCaptions').value=state.captions;
+    syncGoals(teach);
     $('zhCaptions').value=state.captions;
-    $('zhCC').textContent=({ar:'CC · AR',en:'CC · EN',both:'CC · AR/EN',off:'CC'})[state.captions];
+    $('zhCC').textContent=({ar:'CC · AR',en:'CC · EN',both:'CC · AR/EN',zh:'CC · 中文',off:'CC'})[state.captions];
     $('zhCC').classList.toggle('cc-off',state.captions==='off');
     $('zhCaptions').title=captionName;
     $('zhSpeed').textContent=state.rate+'×';
@@ -150,7 +188,7 @@ window.startChinese = function () {
     },Math.min(86400000,Math.min(...upcoming)-now+50));
     $('zhDue').textContent=C.review(source,state).length || '';
     const m=C.metrics(source,state);
-    $('zhProgress').innerHTML=`<bdi dir="ltr">${m.recognized} / ${source.length}</bdi> ${c.recognized} · ${m.saved} ${c.saved} · ${tr('Recalled on a later day','隔天复习答对','تذكّرتها في يوم لاحق')} ${m.recalled}`;
+    $('zhProgress').innerHTML=`<strong>${courseName(teach)}</strong> · <bdi dir="ltr">${m.recognized} / ${source.length}</bdi> ${c.recognized} · ${m.saved} ${c.saved} · ${tr('Recalled on a later day','隔天复习答对','تذكّرتها في يوم لاحق')} ${m.recalled}`;
   }
   function updateCaptions(force=false) {
     const item=active();
@@ -277,13 +315,13 @@ window.startChinese = function () {
     const items=(review?C.rank(source,state):queue).filter(item=>(!$('zhSaved').checked || state.favorites[item.id]) && P.matches(item,$('zhFind').value));
     $('zhCount').textContent=items.length+' / '+source.length;
     const list=$('zhList');
-    const translated=state.captions==='en'||state.captions==='ar'?state.captions:lang==='ar'?'ar':'en';
+    const translated=state.captions==='en'||state.captions==='ar'?state.captions:teach;
     const empty=$('zhSaved').checked && !Object.keys(state.favorites).length
       ?tr('Use the bookmark to save a phrase for review.','点句子旁的收藏按钮，方便以后复习。','احفظ العبارة باستخدام رمز الإشارة المرجعية لتراجعها لاحقًا.')
       :c.noMatch;
     list.innerHTML=items.map(item=>`
       <button data-video="${item.id}" aria-current="${item===active()}">
-        <img loading="lazy" src="assets/chinese/${item.id}.jpg" width="42" height="54" alt="">
+        <img loading="lazy" src="${media(item,'jpg')}" width="42" height="54" alt="">
         <span><strong lang="zh" dir="ltr">${esc(item.zh)}</strong>
           <small>${line(translated,item[translated])}</small>
           <small>${topic(item.topic)} · ${c.levels[item.level-1]}</small></span>
@@ -299,11 +337,11 @@ window.startChinese = function () {
     const item=active();
     const liked=!!state.likes[item.id], saved=!!state.favorites[item.id];
     const translation=state.captions==='both'?line('en',item.en)+line('ar',item.ar):
-      state.captions==='off'?'':line(state.captions,item[state.captions]);
+      state.captions==='off'||state.captions==='zh'?'':line(state.captions,item[state.captions]);
     const expanded=$('zhScript')?.open;
     panel.innerHTML=`<div class="zh-why">${topic(item.topic)} · ${c.levels[item.level-1]}</div>
       <div class="zh-summary"><div>
-      <div class="zh-word"><h2 lang="zh" dir="ltr">${esc(item.zh)}</h2>
+      <div class="zh-word"><h2 lang="zh" dir="ltr" class="${item.zh.length>=6?'zh-long':''}">${esc(item.zh)}</h2>
       <button data-do="hear" class="zh-say" aria-label="${hear}" title="${hear}">${icon('sound')}</button>
       <button data-do="save" title="${saved?c.savedButton:c.save}" aria-label="${saved?c.savedButton:c.save}" aria-pressed="${saved}">${icon('bookmark')}</button></div>
       <div class="zh-pinyin"><button data-do="pinyin" aria-pressed="${state.pinyin}">${tr('Pinyin','拼音','بينين')}</button>${state.pinyin?line('zh-Latn',item.pinyin):''}</div>
@@ -316,7 +354,7 @@ window.startChinese = function () {
       </details>
       <div class="zh-reason">${tr('Recommended for','推荐理由','نقترحه لك بناءً على')} ${goals.reason(item,state,topic)}</div>
       <div class="zh-by"><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${esc(item.creator)} ↗</bdi></a>
-        <span>${tr('Arabic + Mandarin','阿语 + 中文原声','العربية والصينية')}</span></div>
+        <span>${courseName(teach)}</span></div>
       <div class="zh-tune">
         <button data-do="like" aria-pressed="${liked}">${liked?'✓':'+'} ${c.like}</button>
         <button data-do="less">− ${c.less}</button>
@@ -334,7 +372,7 @@ window.startChinese = function () {
     const focus=state.focus==='balanced' ? item.skills[0] : state.focus;
     const listening=focus==='listening';
     const vocabulary=focus==='vocabulary' && !review;
-    const gloss=lang==='zh'?'en':lang;
+    const gloss=lang==='zh'?teach:lang;
     let prompt=tr(...item.situation);
     if(listening)prompt=tr('Which phrase do you hear?','你听到了哪一句？','أي عبارة تسمع؟');
     else if(vocabulary)prompt=tr('How do you say this in Chinese?','用中文怎么说？','كيف تقول هذا بالصينية؟');
@@ -363,7 +401,8 @@ window.startChinese = function () {
         record.dueAt=Math.min(record.dueAt,record.at+600000);
       }
       for(const btn of panel.querySelectorAll('[data-answer]')) btn.disabled=true;
-      $('zhResult').innerHTML=`<b>${c.correct}</b> ${line('zh-Latn',item.pinyin)} ${line(lang==='ar'?'ar':'en',lang==='ar'?item.ar:item.en)}`;
+      const gloss=lang==='zh'?teach:lang;
+      $('zhResult').innerHTML=`<b>${c.correct}</b> ${line('zh-Latn',item.pinyin)} ${line(gloss,item[gloss])}`;
       if(attempted||hintUsed)$('zhResult').append(' '+tr('Review again in 10 minutes.','10 分钟后可以再复习。','راجع العبارة بعد عشر دقائق.'));
       const next=panel.querySelector('[data-do=next]');
       next.hidden=false;
@@ -371,7 +410,7 @@ window.startChinese = function () {
       window.Journey?.award('zh',item.id);
     } else {
       attempted=true;
-      const i=Number(b.dataset.answer), ar=lang==='ar';
+      const i=Number(b.dataset.answer), ar=lang==='ar'||(lang==='zh'&&teach==='ar');
       $('zhResult').innerHTML=`<b>${c.retry}</b> ${line('zh',item.answers[i])} · ${line(ar?'ar':'en',item.meanings[i][ar?1:0])}`;
     }
     dirty=true;
@@ -384,15 +423,21 @@ window.startChinese = function () {
     const item=active();
     asking=false;
     root.classList.remove('zh-testing');
-    root.classList.toggle('zh-review',review);
+    root.classList.toggle('zh-review',review||!item);
     $('zhReview').setAttribute('aria-pressed',String(review));
     $('zhFeed').setAttribute('aria-pressed',String(!review));
-    $('zhStage').hidden=shelf.hidden=review;
+    $('zhStage').hidden=shelf.hidden=review||!item;
+    params.set('teach',teach);
     if(review)params.set('mode','review');else params.delete('mode');
     const suffix=(params.size?'?'+params:'')+(item?'#'+item.id:'');
-    const zhQueue=review?null:{active:item.id, ids:queue.map(i=>i.id)};
+    const zhQueue=review||!item?null:{teach,active:item.id, ids:queue.map(i=>i.id)};
     history.replaceState({...history.state,zhQueue},'',location.pathname+suffix);
     updateProgress();
+    if(!source.length){
+      film.removeAttribute('src');
+      panel.innerHTML=`<h2 class="zh-prompt">${courseName(teach)}</h2><p>${tr('Couldn’t load these lessons. Retry or choose the other teaching language.','课程暂时无法加载，请重试或切换讲解语言。','تعذّر تحميل الدروس. أعد المحاولة أو اختر لغة الشرح الأخرى.')}</p><button class="button button-primary" data-do="reload">${c.reload}</button>`;
+      return;
+    }
     if(!item){
       panel.innerHTML=`<h2 class="zh-prompt">${c.reviewEmpty}</h2><p>${c.reviewLead}</p><button class="button button-primary" data-do="watch">${c.back}</button>`;
       return;
@@ -419,18 +464,57 @@ window.startChinese = function () {
     if(auto)play();
   }
   function start(mode,id,snapshot) {
-    if(mode && !review)priorFeed={queue,index};
+    if(mode && !review)priorFeed={queue,index,snapshot:currentPosition()};
     review=mode;
     queue=P.order(review?C.review(source,state):C.rank(source,state),id,snapshot);
     dirty=false;
     show(Math.max(0,queue.findIndex(item=>item.id===id)), !navigator.connection?.saveData && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+  // Keep playback positions tab-local. Each course stores only its own answers,
+  // saved clips and preferences, even when browser storage is unavailable.
+  function currentPosition() {
+    const snapshot=history.state?.zhQueue;
+    if(snapshot?.active===videoId)return {...snapshot,at:film.ended?0:film.currentTime};
+    return priorFeed?.snapshot||sessions.get(teach)?.snapshot;
+  }
+  function changeCourse(next,id,profile=courseState(next),retune=false) {
+    if(next===teach)return;
+    stop();
+    sessions.set(teach,{state,snapshot:currentPosition(),reviewId:review?active()?.id:null});
+    const {captions,muted}=state;
+    teach=next;
+    source=P.items(teach);
+    state=profile;
+    state.captions=captions;
+    state.muted=muted;
+    P.remember(storage,teach);
+    priorFeed=null;
+    videoId='';
+    dirty=false;
+    $('zhFind').value='';
+    $('zhSaved').checked=false;
+    $('zhToast').textContent='';
+    sync();
+    if(retune)sessions.delete(teach);
+    const previous=sessions.get(teach);
+    const keepReview=review&&!retune;
+    const saved=!keepReview?previous?.snapshot:null;
+    const target=id||(retune?null:keepReview?previous?.reviewId:saved?.active||C.plan(source,state,P.starter(teach))[0]?.item.id);
+    resumePoint=saved?.active===target?saved:null;
+    start(keepReview,target,saved);
+    document.dispatchEvent(new CustomEvent('chinesetrackchange',{detail:{teach}}));
   }
   function backToFeed(id) {
     if(review && priorFeed) {
       ({queue,index}=priorFeed);priorFeed=null;
       review=false;dirty=true;
     }
-    if(review)return start(false,id||state.activeId);
+    if(review){
+      const saved=sessions.get(teach)?.snapshot;
+      const target=id||saved?.active||state.activeId||C.plan(source,state,P.starter(teach))[0]?.item.id;
+      resumePoint=saved?.active===target?saved:null;
+      return start(false,target,saved);
+    }
     show(id?Math.max(0,queue.findIndex(item=>item.id===id)):index);
   }
   function step(delta) {
@@ -458,30 +542,48 @@ window.startChinese = function () {
   $('zhFeed').onclick=()=>{if(review||asking)backToFeed();reveal();};
   $('zhReview').onclick=()=>{if(!review)start(true);reveal();};
   $('zhFind').oninput=$('zhSaved').onchange=renderList;
+  $('zhPrefTeach').onchange=()=>syncGoals($('zhPrefTeach').value);
   function apply() {
-    state.onboarded=true;
-    state.focus=$('zhFocus').value;
-    state.topics=$('zhInterest').value?[$('zhInterest').value]:P.topics.slice();
-    if(Number($('zhLevel').value)!==state.level)state.levelSetAt=Date.now();
-    state.level=Number($('zhLevel').value);
-    save();
-    if(prefs.open)prefs.close();
-    priorFeed=null;
-    start(false);
-    hint(c.tuned);
+    const next=$('zhPrefTeach').value,locale=$('zhPrefLocale').value,cc=$('zhPrefCaptions').value;
+    const profile=courseState(next), focus=$('zhFocus').value, level=Number($('zhLevel').value);
+    const interest=$('zhInterest').value;
+    const changed=focus!==profile.focus||level!==profile.level||interest!==(profile.topics.length===1?profile.topics[0]:'');
+    if(prefs.open)prefs.close(next!==teach||changed?'applied':'');
+    if(changed){
+      profile.onboarded=true;
+      profile.focus=focus;
+      profile.topics=interest?[interest]:P.topics.slice();
+      if(profile.level!==level)profile.levelSetAt=Date.now();
+      profile.level=level;
+    }
+    if(cc!==state.captions)setCaptions(cc);
+    if(next!==teach){
+      changeCourse(next,null,profile,changed);
+      if(changed)save();
+    } else if(changed) {
+      save();
+      priorFeed=null;
+      start(false);
+    }
+    if(changed)hint(c.tuned);
+    if(locale!==lang){
+      $('langSelect').value=locale;
+      $('langSelect').dispatchEvent(new Event('change',{bubbles:true}));
+    }
     reveal();
   }
   for(const key of ['zhFocus','zhInterest','zhLevel'])$(key).onchange=()=>{if(!prefs.open)apply();};
-  $('zhCaptions').onchange=()=>{
+  function setCaptions(cc) {
     preview=false;
     params.delete('cc');
     const url=new URL(location.href);
     url.searchParams.delete('cc');
     history.replaceState(history.state,'',url);
-    state.captions=$('zhCaptions').value;
+    state.captions=preferred=cc;
     save();sync();
     if(!review&&!asking) {notes();nativeCaptions();}
-  };
+  }
+  $('zhCaptions').onchange=()=>setCaptions($('zhCaptions').value);
   function openDialog(dialog) {
     const resume=!film.paused;
     stop();
@@ -502,7 +604,9 @@ window.startChinese = function () {
   root.addEventListener('click',event=>{
     const b=event.target.closest('button');
     if(!b||b.disabled)return;
+    if(b.dataset.teach){changeCourse(b.dataset.teach);return;}
     const item=active(), action=b.dataset.do;
+    if(action==='reload'){location.reload();return;}
     if(action==='library'||action==='prefs'){openDialog(action==='library'?shelf:prefs);return;}
     if(action==='apply'){apply();return;}
     if(action==='clear'){$('zhSaved').checked=false;$('zhFind').value='';renderList();$('zhFind').focus();return;}
@@ -600,15 +704,24 @@ window.startChinese = function () {
   });
   window.addEventListener('pageshow',e=>{
     if(e.persisted&&storage){
-      state=P.read(storage,lang);
+      sessions.clear();
+      P.remember(storage,teach);
+      state=P.read(storage,lang,teach);
       preferred=state.captions;
       if(preview)state.captions=params.get('cc');
       sync();start(review,location.hash.slice(1),history.state?.zhQueue);
     }
   });
+  window.addEventListener('hashchange',()=>{
+    const id=location.hash.slice(1), next=P.forId(id);
+    if(!next)return;
+    if(next!==teach)changeCourse(next,id);
+    else if(active()?.id!==id)start(review,id);
+  });
   const saved=params.get('mode')==='saved';
   sync();
-  const initial=!freshPrefs&&!review&&!saved?C.plan(source,state,'C02')[0]:null;
-  start(review,location.hash.slice(1)||initial?.item.id,history.state?.zhQueue);
-  if(saved){$('zhSaved').checked=true;openDialog(shelf);}
+  const initial=!freshPrefs&&!review&&!saved?C.plan(source,state,P.starter(teach))[0]:null;
+  const requested=location.hash.slice(1);
+  start(review,P.forId(requested)===teach?requested:initial?.item.id,history.state?.zhQueue);
+  if(saved&&source.length){$('zhSaved').checked=true;openDialog(shelf);}
 };
