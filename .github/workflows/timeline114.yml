@@ -1,0 +1,26 @@
+name: Check verse audio and times
+on:
+  push:
+    branches: [quran-complete-114]
+    paths: ['scripts/reels/index_audio.py', '.github/workflows/timeline114.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install --only-binary=:all: av
+          curl -fLsS --retry 3 --max-time 540 --speed-time 40 --speed-limit 10240 -o "$RUNNER_TEMP/collection.zip" https://everyayah.com/data/Alafasy_128kbps/000_versebyverse.zip
+          sha256sum "$RUNNER_TEMP/collection.zip"
+          python3 scripts/reels/index_audio.py "$RUNNER_TEMP/collection.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          path: verses.lock.json
+          name: audio-index
+          retention-days: 7
