@@ -139,3 +139,22 @@ test('failed writes restore earlier keys and existing unsupported local records 
   assert.equal(local.getItem(C.KEY),'{"other":1}');
   assert.deepEqual(local.read('music'),['lake-ear-1']);
 });
+test('current feed bookmarks, full tracks, all word reviews and their XP survive transfer',()=>{
+  const w={Date};
+  w.window=w;
+  const ctx=vm.createContext(w);
+  for(const script of ['assets/vendor/fsrs','quran-catalog','quran-reels','quran-core']){
+    vm.runInContext(fs.readFileSync(script+'.js','utf8'),ctx);
+  }
+  const quran={last:'94',saved:[...new Set([...w.QuranCatalog.map(t=>t.id),...w.QuranReels.map(r=>r.key)])],cards:{}};
+  const journey=J.read(null);
+  for(const {m,skill} of w.QuranStudy.exercises){
+    w.QuranStudy.grade(quran.cards,m.id,skill,true,new Date(now));
+    J.credit(journey,'quran',m.id,now);
+  }
+  const imported=memory();
+  T.restore(imported,T.snapshot(memory({quran,journey})));
+  assert.deepEqual(imported.read('quran'),JSON.parse(JSON.stringify(quran)));
+  assert.deepEqual(imported.read('journey'),journey);
+  assert.throws(()=>T.parse(packet({quran:{last:'94',saved:['94-0-999']}})));
+});

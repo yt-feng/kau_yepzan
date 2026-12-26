@@ -312,3 +312,15 @@ test('shared navigation opens the matching collection and original dialogue link
   w.dispatchEvent(new w.HashChangeEvent('hashchange'));
   assert.equal($('#today').hidden,false);
 });
+test('the continuous Quran feed resumes an exact saved reel, keeping the whole chapter separate',async t=>{
+  const records={'tiktalk.lastPath':'quran','tiktalk.quran.v1':{last:'94',saved:['94-5-6']},
+    'tiktalk.quran.deck.1':{last:'94-5-6',mode:'all'}};
+  const {entry,$,w}=await home(t,'lang=ar',{records});
+  assert.equal(entry().searchParams.get('reel'),'94-5-6');
+  assert.equal(entry().searchParams.get('clip'),null);
+  assert.equal($('.tt-reading').textContent,w.QuranCatalog.find(t=>t.id==='94').cues.find(c=>c.n===5).hint[2]);
+  assert.ok($('.tt-visual img').src.endsWith('quran/makkah.jpg'));
+  records['tiktalk.quran.deck.1'].whole=true;
+  const whole=await home(t,'lang=en',{records});
+  assert.equal(whole.entry().searchParams.get('clip'),'94');
+});

@@ -5,7 +5,7 @@ Four learning paths for [Chinese](https://tiktalk.ac/chinese.html), [English](ht
 This repository contains the multilingual website for:
 
 - 20 short Mandarin lessons taught in Arabic with timed study subtitles, audio excerpts and practice
-- three short surahs and seven daily duas, connected by five recurring Arabic phrases
+- 213 short recitations and supplications from 38 surahs and 67 daily duas, with word recognition and review
 - two piano pieces with 36 melody, rhythm and ear-training exercises
 - six free illustrated Mandarin conversations, listening practice, quick checks and a phrasebook
 - interest-led English video practice, expression notes, quick checks, and review
