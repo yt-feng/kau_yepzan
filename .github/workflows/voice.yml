@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   voice:
-    if: "!contains(github.event.head_commit.message, '[worker]') && !contains(github.event.head_commit.message, '[lessons only]') && !contains(github.event.head_commit.message, '[verify]')"
+    if: "!contains(github.event.head_commit.message, '[words]') && !contains(github.event.head_commit.message, '[worker]') && !contains(github.event.head_commit.message, '[lessons only]') && !contains(github.event.head_commit.message, '[verify]')"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,7 +47,7 @@ jobs:
           retention-days: 4
           compression-level: 0
   exercise:
-    if: "contains(github.event.head_commit.message, '[worker]')"
+    if: "contains(github.event.head_commit.message, '[worker]') || contains(github.event.head_commit.message, '[words]') || github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -60,7 +60,13 @@ jobs:
       - run: |
           sudo apt-get -qq update
           sudo apt-get -qq install -y ffmpeg
+          node scripts/voice/words.cjs
           node scripts/voice/check-worker.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: words
+          path: assets/voice/words
+          retention-days: 4
   lessons:
     if: "contains(github.event.head_commit.message, '[lessons only]') || github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-latest
