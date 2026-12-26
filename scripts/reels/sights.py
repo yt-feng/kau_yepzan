@@ -49,6 +49,8 @@ def assign(reels, catalog, media):
     keys = {r['key'] for r in reels}
     assert PINS.keys() <= keys and ART <= keys and set(PINS.values()) <= sights.keys()
     cues = {(x['id'],c['n']):c for x in catalog for c in x['cues']}
+    for reel, shot in PINS.items():
+        sights[shot]['reel'] = reel
     usage = collections.Counter()
     recent = []
     art = {r['scene'] for r in reels}

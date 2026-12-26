@@ -260,6 +260,9 @@ for(const lang of ['zh','ar','en'])test(lang+' • location gallery shows credit
   assert.ok($('#qSheet').open);
   assert.equal($('.q-places button[aria-pressed=true]').dataset.place,'hajj');
   assert.equal(all('#qFilmsList button').length,10);
+  const firstGroups=all('#qFilmsList button').slice(0,5).map(b=>w.QuranSights[b.dataset.shot].group);
+  assert.equal(new Set(firstGroups).size,5);
+  assert.ok($('[data-shot="px35282058"]').textContent.includes('2:196'));
   assert.ok($('#qFilmsList a[href*="Tawaf_Ifadha"]').textContent.includes('Amm Salim'));
   assert.ok($('#qFilmsList a[href*="creativecommons.org/licenses/by/3.0"]'));
   await click('[data-shot="px35155729"]');

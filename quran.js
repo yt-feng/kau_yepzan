@@ -375,7 +375,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('qSwipe').onclick=()=>$('qPlay').click();
   $('qPrev').onclick=()=>step(-1);
   $('qNext').onclick=()=>step(1);
-  $('qPlay').onclick=()=>playing?pauseMain():run();
+  $('qPlay').onclick=()=>{
+    if(playing)return pauseMain();
+    bringPlayer();
+    run();
+  };
   $('qBed').onclick=()=>{
     if(trilogy){ if(playing) pauseMain(); else run(); }
     else choose(item('112'),true,true);

@@ -18,9 +18,9 @@
       const prev=clips.get(r.scene);
       if(!prev || (r.featured&&!prev.featured))clips.set(r.scene,r);
     }
-    for(const k of ['1-1-4','1-5-7','2-158-158','22-26-27','22-29-30','2-125-125','3-97-97','112-1-4','113-1-5','114-1-6']){
-      const r=root.QuranFeed.byKey.get(k);
-      if(r&&shots[r.scene])clips.set(r.scene,r);
+    // Use the same editorial choices in the gallery and in the feed.
+    for(const [id,s] of entries){
+      if(s.reel)clips.set(id,root.QuranFeed.byKey.get(s.reel));
     }
     const label=document.getElementById('qLocation');
     const credits=document.getElementById('qFilms');
@@ -50,8 +50,16 @@
       function show(key){
         for(const btn of buttons)btn.setAttribute('aria-pressed',btn.dataset.place===key);
         list.replaceChildren();
+        // Show each angle once before displaying more examples of that angle.
+        const counts=new Map(), ranks=new Map();
         const rows=entries.filter(([,s])=>s.place===key);
         rows.sort(([a],[b])=>Number(b===current)-Number(a===current));
+        for(const [id,s] of rows){
+          const rank=counts.get(s.group)||0;
+          counts.set(s.group,rank+1);
+          ranks.set(id,id===current?-1:rank);
+        }
+        rows.sort(([a],[b])=>ranks.get(a)-ranks.get(b));
         for(const [id,s] of rows){
           const r=clips.get(id), x=byId.get(r.id);
           const card=document.createElement('div'), btn=document.createElement('button');
@@ -63,7 +71,7 @@
           btn.onclick=()=>select(r);
           const credit=document.createElement('small');
           credit.dir='ltr';
-          credit.append(link(s.page,s.title?s.title+' · '+s.author:s.author),' · ',link(s.licenseUrl,s.license));
+          credit.append(link(s.page,s.title&&!s.title.includes(s.author)?s.title+' · '+s.author:s.title||s.author),' · ',link(s.licenseUrl,s.license));
           card.append(btn,credit);list.append(card);
         }
       }
