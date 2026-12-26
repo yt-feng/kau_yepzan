@@ -7,10 +7,11 @@ if(process.env.GITHUB_ACTIONS!=='true')throw Error('Use a hosted runner');
 globalThis.window=globalThis;
 require('../../arabic-shorts-data.js');
 delete globalThis.window;
-globalThis.self=globalThis;
-globalThis.location=pathToFileURL(process.cwd()+'/voice-worker.js');
+// ORT uses a browser's location.origin for remote imports. On Node a
+// file: URL has a literal "null" origin, so keep the file URL on self only.
+globalThis.self={location:pathToFileURL(process.cwd()+'/voice-worker.js')};
 globalThis.fetch=async url=>{
-  const path=fileURLToPath(new URL(url,location));
+  const path=fileURLToPath(new URL(url,self.location));
   assert.ok(path.startsWith(process.cwd()+'/assets/voice/'));
   assert.match(path,/\.(onnx|wasm)$/);
   const type=path.endsWith('.wasm')?'application/wasm':'application/octet-stream';
