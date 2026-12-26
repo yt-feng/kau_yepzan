@@ -24,7 +24,13 @@
     {ar:'الْفَلَقِ', latin:'al-falaq', hint:['Daybreak','曙光','الصبح'], ref:['113',1]},
     {ar:'النَّاسِ', latin:'an-nās', hint:['Humankind','世人','البشر'], ref:['114',1]}
   ];
-  const choices=['listen','recall'];
+  // The last-word contrast measures a different skill from recognizing aʿūdhu.
+  const exercises=motifs.flatMap(m=>['listen','recall'].map(skill=>({m,skill})));
+  exercises.push({m:{id:'endings',ar:endings.map(x=>x.ar).join(' / '),refs:endings.map(x=>x.ref)},skill:'listen'});
+  function target(m,skill,refs){
+    if(skill==='listen' && m.id==='refuge' && refs.every(([id])=>id==='113'||id==='114')) return 'endings';
+    return m.id;
+  }
   // Ignore vowel marks only when finding a phrase. Render every original mark.
   const plain = s=>s.normalize('NFC').replace(/[\u064B-\u0652\u0670]/g,'');
   function locate(text, phrase) {
@@ -38,7 +44,7 @@
     const ids=items.map(i=>i.id);
     const saved=Array.isArray(data?.saved) ? ids.filter(id=>data.saved.includes(id)) : [];
     const cards={};
-    for (const m of motifs) for(const skill of choices) {
+    for(const {m,skill} of exercises) {
       const k=m.id+'-'+skill;
       const card=data?.cards?.[k];
       const validDate=s=>typeof s==='string' && Number.isFinite(Date.parse(s));
@@ -58,14 +64,14 @@
     return [first,rest[iteration%rest.length]];
   }
   function queue(cards,now=Date.now()) {
-    return motifs.flatMap(m=>choices.map(skill=>{
+    return exercises.map(({m,skill})=>{
       const card=cards[m.id+'-'+skill];
       const due=card?Date.parse(card.due):Infinity;
       return {m,skill,card,due};
-    })).filter(x=>x.due<=now).sort((a,b)=>a.due-b.due);
+    }).filter(x=>x.due<=now).sort((a,b)=>a.due-b.due);
   }
   function grade(cards, id, skill, remembered, now=new Date()) {
-    if(!motifs.some(m=>m.id===id)||!choices.includes(skill)||typeof remembered!=='boolean') throw new TypeError('Unknown exercise');
+    if(!exercises.some(e=>e.m.id===id&&e.skill===skill)||typeof remembered!=='boolean') throw new TypeError('Unknown exercise');
     const {fsrs,Rating,createEmptyCard}=root.FSRS;
     const k=id+'-'+skill, prev=cards[k];
     // Extra practice before the due time must not inflate memory estimates.
@@ -79,5 +85,5 @@
     return {card:cards[k],changed:true};
   }
   const cueAt=(item,time)=>item.cues.find(c=>time<c.end)||item.cues.at(-1);
-  root.QuranStudy={key, themes,motifs,endings,plain,locate,read,listFor,pair,queue,grade,cueAt};
+  root.QuranStudy={key, themes,motifs,endings,exercises,target,plain,locate,read,listFor,pair,queue,grade,cueAt};
 })(typeof window==='undefined'?globalThis:window);

@@ -186,3 +186,18 @@ test('invalid exercises cannot create a review record',()=>{
   }
   assert.deepEqual(cards,{});
 });
+
+test('distinguishing verse endings has its own due date, even from another clip',()=>{
+  const refuge=Q.motifs.find(m=>m.id==='refuge');
+  const ending=Q.exercises.find(({m})=>m.id==='endings').m;
+  assert.equal(Q.target(refuge,'listen',Q.pair(refuge,'113')),'endings');
+  assert.equal(Q.target(refuge,'listen',Q.pair(refuge,'114')),'endings');
+  assert.equal(Q.target(refuge,'recall',Q.pair(refuge,'113')),'refuge');
+  assert.equal(Q.target(refuge,'listen',Q.pair(refuge,'113',1)),'refuge');
+  assert.deepEqual(Array.from(Q.pair(ending,'OD-121',3),r=>r.join(':')),['113:1','114:1']);
+  const cards={};
+  Q.grade(cards,'endings','listen',false,now);
+  Q.grade(cards,'refuge','listen',true,now);
+  assert.throws(()=>Q.grade(cards,'endings','recall',true,now),/Unknown exercise/);
+  assert.deepEqual(dueKeys(Q.read(storage({cards}),items).cards,+now+60000),['endings-listen']);
+});

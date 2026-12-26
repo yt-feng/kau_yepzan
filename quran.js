@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const langTitle=tr('Quran Arabic','古兰经阿语','لغة القرآن');
   const again=tr('Listen again','再听一遍','أعد الاستماع');
   const listen=tr('Listen for a word','听辨单词','ميّز الكلمة');
+  const endingLabel=tr('Listen for the ending','听辨末词','ميّز آخر كلمة');
   const recall=tr('Recall a word','回忆单词','استرجع الكلمة');
   const err=tr('Audio unavailable. Try again or open the recording.','暂时无法播放，请重试或打开原录音。','تعذّر التشغيل. حاول مجددًا أو افتح التسجيل.');
   const close=tr('Close','关闭','إغلاق');
@@ -359,13 +360,13 @@ document.addEventListener('DOMContentLoaded',()=>{
       return;
     }
     if(tab==='Review'){
-      const graded=Q.motifs.flatMap(m=>['listen','recall'].map(skill=>({m,skill,card:state.cards[m.id+'-'+skill]})))
+      const graded=Q.exercises.map(({m,skill})=>({m,skill,card:state.cards[m.id+'-'+skill]}))
         .filter(x=>x.card).sort((a,b)=>Date.parse(a.card.due)-Date.parse(b.card.due));
       body.innerHTML=`<p class="q-note">${graded.length?
           tr('Listening and recall have separate review dates. Early practice keeps the same date.','听辨和回忆分别排期。提前练习会保留原复习时间。','لكل من الاستماع والاسترجاع موعده. التمرين المبكّر لا يغيّر الموعد.'):
           tr('Try a word by ear or recall it from memory. Your next review will appear here.','试一次听辨或回忆，这里就会出现下次复习的时间。','جرّب تمييز كلمة أو استرجاعها، وسيظهر موعد المراجعة هنا.')}</p>
         ${graded.length?graded.map(({m,skill,card},i)=>`<button class="q-review" data-index="${i}">
-          <span>${ar(m.ar)}<small>${skill==='recall'?recall:listen}</small></span>
+          <span>${ar(m.ar)}<small>${skill==='recall'?recall:m.id==='endings'?endingLabel:listen}</small></span>
           <span>${Date.parse(card.due)<=Date.now()?tr('Due now','现在复习','حان الموعد'):format(card.due)}</span>${icon('arrow')}</button>`).join(''):
           '<button class="q-primary" id="qBegin">'+listen+' '+icon('arrow')+'</button>'}
         <div class="q-meta">${tr('Saved in this browser only','仅保存在此浏览器','محفوظ في هذا المتصفح فقط')}
@@ -397,7 +398,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       </div>
       <div class="q-pairs">${pair.map((r,i)=>`<div><button class="q-sample" data-ref="${i}" aria-label="${play+' '+t(item(r[0]).title)}">${icon('play')}</button>
         <div><button class="q-link" data-jump="${i}">${name(r)} ↗</button>${ref(r,m)}</div></div>`).join('')}</div>
-      <div class="q-actions"><button id="qListen" class="q-primary">${icon('audio')}${listen}</button>
+      <div class="q-actions"><button id="qListen" class="q-primary">${icon('audio')}${Q.target(m,'listen',pair)==='endings'?endingLabel:listen}</button>
       <button id="qRecall">${recall} ${icon('arrow')}</button></div>
       <div class="q-meta"><span>Muhammad Jumah · OpenDua</span><a href="#qCredits" id="qMore">${tr('Sources','出处','المصادر')}</a></div>`;
     $('qMore').onclick=()=>{$('qCredits').open=true;};
@@ -414,9 +415,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function practice(m,skill) {
     const hearing=skill==='listen';
-    const prev=state.cards[m.id+'-'+skill], count=prev?.reps||0;
+    const count=state.cards[m.id+'-'+skill]?.reps||0;
     const [a,b]=Q.pair(m,track.id,tab==='Learn'?context:count);
-    const compare=hearing&&m.id==='refuge'&&['113','114'].includes(a[0])&&['113','114'].includes(b[0]);
+    const target=tab==='Review' ? m.id : Q.target(m,skill,[a,b]);
+    const compare=target==='endings';
     const r=compare && Math.random()<.5?a:b;
     const word=compare?Q.endings.find(x=>x.ref[0]===r[0]):m;
     const foils=compare?Q.endings.filter(x=>x!==word):Q.motifs.filter(x=>!Q.locate(cue(r).ar,x.ar));
@@ -426,7 +428,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       hearing?tr('Which phrase did you hear?','刚才听到了哪一项？','أيّ عبارة سمعت؟'):
       tr('What is the Arabic for this? Say it before you look.','先试着用阿语说出来，再看原文。','ما الكلمة المقصودة؟ قلها قبل عرض الجواب.');
     const answers=options.map((o,i)=>`<button data-answer="${i}" disabled>${ar(o.ar)}<small>${t(o.hint)}</small></button>`).join('');
-    dialog(hearing?listen:recall,`<div class="q-task"><p class="q-note" id="qPrompt">${question}</p><div id="qAudioWarning" role="alert"></div>
+    dialog(compare?endingLabel:hearing?listen:recall,`<div class="q-task"><p class="q-note" id="qPrompt">${question}</p><div id="qAudioWarning" role="alert"></div>
       ${hearing?'':'<strong>'+t(m.hint)+'</strong>'}
       <button id="qReplay" class="q-sample" aria-label="${again}" ${hearing?'':'hidden'}>${icon('play')}</button>
       <div id="qAnswers" class="q-answers">${hearing?answers:'<button class="q-primary" id="qReveal">'+tr('Reveal and listen','揭晓并聆听','أظهر الإجابة واستمع')+'</button>'}</div>
@@ -444,8 +446,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       $('qGoto').onclick=()=>{dismiss();choose(item(r[0]),false,false,cue(r).start);bringPlayer();};
     }
     function answer(yes) {
-      if(hearing && yes) window.Journey.award('quran',m.id,true);
-      const {card,changed}=Q.grade(state.cards,m.id,skill,yes);
+      if(hearing && yes) window.Journey.award('quran',target,true);
+      const {card,changed}=Q.grade(state.cards,target,skill,yes);
       save();
       $('qAnswers').innerHTML='';
       $('qFeedback').innerHTML='<strong>'+(yes?tr('Remembered','记住了','تذكّرت'):tr('Try it again soon','稍后再练一次','حاول مجددًا بعد قليل'))+
