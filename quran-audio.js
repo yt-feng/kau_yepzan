@@ -19,8 +19,14 @@
         const request=fetch(url).then(response=>{
           if(!response.ok) throw new Error('Missing audio');
           return response.arrayBuffer();
-        }).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{ cache.delete(url); throw error; });
+        }).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{ if(cache.get(url)===request) cache.delete(url); throw error; });
         cache.set(url,request);
+        // Each decoded chapter can occupy tens of MB. Keep a single lookahead.
+        while(cache.size>2) cache.delete(cache.keys().next().value);
+      } else {
+        const hit=cache.get(url);
+        cache.delete(url);
+        cache.set(url,hit);
       }
       return cache.get(url);
     }
@@ -54,6 +60,9 @@
         callbacks.error(e);
       }
     }
-    return {play,stop,position:()=>source?Math.min(limit,offset+(ctx.currentTime-start)*rate):null};
+    function warm(url) {
+      if(ctx && !cache.has(url)) load(url).catch(()=>{}); // Retry normally on playback.
+    }
+    return {play,stop,warm,position:()=>source?Math.min(limit,offset+(ctx.currentTime-start)*rate):null};
   };
 })(typeof window==='undefined'?globalThis:window);

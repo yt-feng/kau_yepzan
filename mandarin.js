@@ -83,9 +83,9 @@ window.startMandarin = function () {
             <p>${tr('Play two piano pieces, one bar at a time. Train your ear and rhythm.','从两首钢琴曲开始，逐小节练旋律、听辨和节拍。','اعزف مقطوعتين على البيانو خطوة بخطوة وتمرّن على السمع والإيقاع.')}</p></div>
           </a>
           <a class="path-card" href="quran.html">
-            <div class="path-photo path-quran"><img src="assets/quran/night.jpg" alt=""></div>
+            <div class="path-photo path-quran"><img src="assets/quran/makkah.jpg" alt=""></div>
             <div><h2>${tr('Quran Arabic','古兰经阿语','لغة القرآن')} ${icon('arrow')}</h2>
-            <p>${tr('Hear a word in one surah. Recognize it in another or in a daily dua.','听一节经文，在下一章或日常祈求词里认出同一个词。','استمع إلى كلمة في سورة ثم تعرّف عليها في سورة أخرى أو في دعاء يومي.')}</p></div>
+            <p>${tr('Swipe through recitations, follow each verse or find a daily dua.','上滑听下一段，逐节跟读，或按当下的情境找一句祈求词。','مرّر للاستماع إلى التلاوات وتابع الآيات أو اختر دعاءً يناسب يومك.')}</p></div>
           </a>
         </div>
       </section>

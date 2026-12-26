@@ -172,3 +172,33 @@ body:has(#qSheet[open]){overflow:hidden}
   #qPlayer #qToWords{display:flex;min-width:44px;padding:0 9px;font-size:13px;margin-inline-start:auto}
   #qToWords .icon{width:16px}
 }
+
+/* The text always stays accessible above the moving scene. */
+.quran [hidden]{display:none!important}
+#qBehind{position:absolute;inset:0;background:center/cover;z-index:-3;opacity:.75}
+#qSwipe{touch-action:pan-x pinch-zoom}
+#qPlayer:after{background:linear-gradient(#03142250,transparent 40%,transparent 55%,#04111acc 78%,#040f19f5)}
+.q-stream{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#qPlayer .q-stream button{min-height:36px;gap:6px;font-weight:550;color:#fff4d8;text-shadow:0 1px 6px #061e2d}
+#qMode .icon{width:15px}
+#qAuto:after{content:'';width:28px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px,#fff 5px,transparent 6px),#819295}
+#qAuto[aria-pressed=true]:after{background:radial-gradient(circle at 20px,#243930 5px,transparent 6px),#ffdda3}
+#qSearch{display:block;border:1px solid #c8cfc5;border-radius:14px;width:100%;background:white;font:inherit;font-size:16px;padding:9px 12px;margin:14px 0 4px}
+#qNumber{color:#fff1d1}
+#qWhole{background:var(--mint);border-color:transparent}
+#qTitle{text-wrap:balance}
+#qVerse.long{inset-block-start:15%;height:34%}
+@media(max-width:760px){
+  #qPlayer{width:min(100%,max(293px,49svh))}
+  .quran{width:min(96%,470px);padding-top:7px}
+  #qPlayer #qLibrary{font-size:13px;padding-inline:10px}
+  .q-top{gap:6px}
+  #qPlayer .q-stream button{min-height:40px}
+  .q-shortcuts button{padding:7px 11px}
+  .q-base{inset-block-end:3%}
+}
+
+#qTip{position:absolute;inset:48% auto auto 50%;transform:translateX(-50%);border-radius:24px;padding:7px 14px;background:#0c2433bb;font-size:13px;white-space:nowrap;pointer-events:none;animation:q-fade 4s forwards}
+#qTip:before{display:inline-block;content:'↑';padding-inline-end:7px}
+@keyframes q-fade{0%{opacity:0}15%,74%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#qTip{display:none}}

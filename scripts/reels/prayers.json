@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "OD-003",
+    "kind": "dua",
+    "title": [
+      "Gratitude on waking",
+      "醒来感恩",
+      "حمد الله عند الاستيقاظ"
+    ],
+    "slug": "when-you-wake-up-3",
+    "source": "Hisn al-Muslim 3",
+    "audio": "assets/quran/OD-003.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 12.94675,
+        "ar": "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لي بِذِكْرِهِ",
+        "hint": [
+          "Health, life and another chance to remember Allah",
+          "感恩健康、生命与再次记念真主的机会",
+          "الحمد على العافية والحياة وذكر الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-006",
+    "kind": "dua",
+    "title": [
+      "New clothes",
+      "穿上新衣",
+      "لبس الثوب الجديد"
+    ],
+    "slug": "when-putting-on-new-clothes",
+    "source": "Hisn al-Muslim 6",
+    "audio": "assets/quran/OD-006.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 18.500792,
+        "ar": "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ",
+        "hint": [
+          "Gratitude for the garment and a prayer for its good",
+          "感恩新衣，祈求从中获益",
+          "شكر الله على الثوب وسؤال خيره"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-014",
+    "kind": "dua",
+    "title": [
+      "After ablution",
+      "小净之后",
+      "بعد الوضوء"
+    ],
+    "slug": "completing-ablution-2",
+    "source": "Hisn al-Muslim 14",
+    "audio": "assets/quran/OD-014.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 12.806,
+        "ar": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+        "hint": [
+          "Asking to be among those who repent and purify themselves",
+          "祈求成为常忏悔、爱洁净的人",
+          "سؤال التوبة والطهارة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-015",
+    "kind": "dua",
+    "title": [
+      "Repentance after ablution",
+      "小净后求饶恕",
+      "الاستغفار بعد الوضوء"
+    ],
+    "slug": "completing-ablution-3",
+    "source": "Hisn al-Muslim 15",
+    "audio": "assets/quran/OD-015.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 16.821583,
+        "ar": "سُبْحانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتوبُ إِلَيْكَ",
+        "hint": [
+          "Praising Allah and turning to Him in repentance",
+          "赞颂真主，向他忏悔",
+          "تسبيح الله والتوبة إليه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-016",
+    "kind": "dua",
+    "title": [
+      "Trust when going out",
+      "出门时的托靠",
+      "التوكّل عند الخروج"
+    ],
+    "slug": "when-leaving-the-home-1",
+    "source": "Hisn al-Muslim 16",
+    "audio": "assets/quran/OD-016.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 13.604667,
+        "ar": "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَاَ حَوْلَ وَلَا قُوَّةَ إِلاَّ بِاللَّهِ",
+        "hint": [
+          "Leaving in Allah’s name and trusting Him",
+          "奉真主之名出门，托靠真主",
+          "الخروج باسم الله والتوكّل عليه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-021",
+    "kind": "dua",
+    "title": [
+      "Leaving the mosque",
+      "离开清真寺",
+      "الخروج من المسجد"
+    ],
+    "slug": "leaving-the-mosque",
+    "source": "Hisn al-Muslim 21",
+    "audio": "assets/quran/OD-021.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 22.618708,
+        "ar": "بِسْمِ اللَّهِ وَالصّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِك، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ",
+        "hint": [
+          "Asking Allah for His bounty and protection",
+          "祈求真主的恩惠与庇护",
+          "سؤال الله من فضله وطلب الحماية"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-022",
+    "kind": "dua",
+    "title": [
+      "Answering the call",
+      "回应宣礼",
+      "إجابة المؤذّن"
+    ],
+    "slug": "hearing-the-athan-call-to-prayer-1",
+    "source": "Hisn al-Muslim 22",
+    "audio": "assets/quran/OD-022.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.811125,
+        "ar": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+        "hint": [
+          "At the call to prayer and success, strength comes from Allah",
+          "听到召唤礼拜和成功时，记起力量来自真主",
+          "الحوقلة عند الحيعلتين"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-028",
+    "kind": "dua",
+    "title": [
+      "Opening the prayer",
+      "礼拜开始时",
+      "استفتاح الصلاة"
+    ],
+    "slug": "beginning-of-the-prayer-2",
+    "source": "Hisn al-Muslim 28",
+    "audio": "assets/quran/OD-028.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 16.019625,
+        "ar": "سُبْحانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلاَ إِلَهَ غَيْرُكَ",
+        "hint": [
+          "Glorifying Allah and praising His name",
+          "赞颂真主，称颂他的尊名",
+          "تسبيح الله والثناء عليه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-034",
+    "kind": "dua",
+    "title": [
+      "While bowing",
+      "鞠躬时",
+      "في الركوع"
+    ],
+    "slug": "during-ruki-bowing-in-prayer-2",
+    "source": "Hisn al-Muslim 34",
+    "audio": "assets/quran/OD-034.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 10.305333,
+        "ar": "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي",
+        "hint": [
+          "Praising our Lord and asking His forgiveness",
+          "赞颂我们的主，祈求饶恕",
+          "حمد الله وطلب المغفرة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-039",
+    "kind": "dua",
+    "title": [
+      "Rising from bowing",
+      "鞠躬后起身",
+      "الرفع من الركوع"
+    ],
+    "slug": "rising-from-the-ruki-2",
+    "source": "Hisn al-Muslim 39",
+    "audio": "assets/quran/OD-039.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 11.321625,
+        "ar": "رَبَّنَا وَلَكَ الْحَمْدُ، حَمْداً كَثيراً طَيِّباً مُبارَكاً فِيهِ",
+        "hint": [
+          "Abundant, pure and blessed praise",
+          "献上丰盛、纯洁、吉庆的赞颂",
+          "الحمد الكثير الطيّب المبارك"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-046",
+    "kind": "dua",
+    "title": [
+      "In prostration",
+      "叩头时",
+      "في السجود"
+    ],
+    "slug": "during-sujood-6",
+    "source": "Hisn al-Muslim 46",
+    "audio": "assets/quran/OD-046.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 13.782,
+        "ar": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ: دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلاَنِيَّتَهُ وَسِرَّهُ",
+        "hint": [
+          "Forgiveness for every sin, open and hidden",
+          "祈求饶恕一切公开与隐秘的过错",
+          "طلب مغفرة الذنوب علنًا وسرًّا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-049",
+    "kind": "dua",
+    "title": [
+      "Between prostrations",
+      "两次叩头之间",
+      "بين السجدتين"
+    ],
+    "slug": "sitting-between-two-prostrations-2",
+    "source": "Hisn al-Muslim 49",
+    "audio": "assets/quran/OD-049.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 13.915,
+        "ar": "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَعَافِنِي، وَارْزُقْنِي، وَارْفَعْنِي",
+        "hint": [
+          "Asking for mercy, guidance, health and provision",
+          "祈求慈悯、引导、安康与给养",
+          "طلب الرحمة والهداية والعافية والرزق"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-059",
+    "kind": "dua",
+    "title": [
+      "Before the closing salām",
+      "礼拜结束前",
+      "قبل التسليم"
+    ],
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-5",
+    "source": "Hisn al-Muslim 59",
+    "audio": "assets/quran/OD-059.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 9.615333,
+        "ar": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبادَتِكَ",
+        "hint": [
+          "Help me remember You, thank You and worship You well",
+          "求你帮助我记念你、感谢你、善尽崇拜",
+          "طلب العون على الذكر والشكر وحسن العبادة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-061",
+    "kind": "dua",
+    "title": [
+      "A prayer for Paradise",
+      "祈求乐园",
+      "سؤال الجنّة"
+    ],
+    "slug": "after-the-final-tash-ahhud-and-before-ending-the-prayer-7",
+    "source": "Hisn al-Muslim 61",
+    "audio": "assets/quran/OD-061.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 11.975708,
+        "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+        "hint": [
+          "Asking for Paradise and refuge from the Fire",
+          "祈求乐园，求庇护免受火刑",
+          "سؤال الجنّة والاستعاذة من النار"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-073",
+    "kind": "dua",
+    "title": [
+      "After the dawn prayer",
+      "晨礼之后",
+      "بعد صلاة الفجر"
+    ],
+    "slug": "after-completing-the-prayer-8",
+    "source": "Hisn al-Muslim 73",
+    "audio": "assets/quran/OD-073.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 18.297167,
+        "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+        "hint": [
+          "Beneficial knowledge, good provision and accepted deeds",
+          "有益的知识、美好的给养与蒙悦纳的善功",
+          "العلم النافع والرزق الطيّب والعمل المتقبّل"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-083",
+    "kind": "dua",
+    "title": [
+      "Trust in Allah",
+      "托靠真主",
+      "التوكّل على الله"
+    ],
+    "slug": "morning-and-evening-9",
+    "source": "Qur’an 9:129 (excerpt) · Hisn al-Muslim 83",
+    "audio": "assets/quran/OD-083.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 13.897958,
+        "ar": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "hint": [
+          "Allah is sufficient for me. In Him I trust.",
+          "真主是我充分的依靠，我托靠他",
+          "الاكتفاء بالله والتوكّل عليه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-086",
+    "kind": "dua",
+    "title": [
+      "Morning and evening protection",
+      "早晚求庇护",
+      "الحفظ صباحًا ومساءً"
+    ],
+    "slug": "morning-and-evening-12",
+    "source": "Hisn al-Muslim 86",
+    "audio": "assets/quran/OD-086.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 16.198417,
+        "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        "hint": [
+          "Seeking protection in Allah’s name",
+          "奉真主之名求庇护",
+          "طلب الحفظ باسم الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-087",
+    "kind": "dua",
+    "title": [
+      "Contentment in faith",
+      "信仰中的满足",
+      "الرضا بالإيمان"
+    ],
+    "slug": "morning-and-evening-13",
+    "source": "Hisn al-Muslim 87",
+    "audio": "assets/quran/OD-087.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 17.072042,
+        "ar": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً",
+        "hint": [
+          "Contentment with Allah as Lord, Islam and His Prophet",
+          "以真主为主，以伊斯兰为教，以穆罕默德为先知",
+          "الرضا بالله ربًّا وبالإسلام دينًا وبمحمد نبيًّا"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-088",
+    "kind": "dua",
+    "title": [
+      "Seeking help through mercy",
+      "求慈悯与援助",
+      "الاستغاثة برحمة الله"
+    ],
+    "slug": "morning-and-evening-14",
+    "source": "Hisn al-Muslim 88",
+    "audio": "assets/quran/OD-088.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 24.149417,
+        "ar": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+        "hint": [
+          "Asking Allah to put all my affairs right",
+          "求真主改善我的一切事务",
+          "سؤال الله صلاح الشأن كلّه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-092",
+    "kind": "dua",
+    "title": [
+      "Allah is One",
+      "记念真主独一",
+      "توحيد الله"
+    ],
+    "slug": "morning-and-evening-18",
+    "source": "Hisn al-Muslim 92",
+    "audio": "assets/quran/OD-092.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 18.10275,
+        "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "hint": [
+          "All dominion and praise belong to Allah",
+          "一切权柄与赞颂都归真主",
+          "لله الملك وله الحمد"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-094",
+    "kind": "dua",
+    "title": [
+      "Morning praise",
+      "清晨的赞颂",
+      "تسبيح الصباح"
+    ],
+    "slug": "morning-and-evening-20",
+    "source": "Hisn al-Muslim 94",
+    "audio": "assets/quran/OD-094.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 17.852333,
+        "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+        "hint": [
+          "Glorifying Allah as often as the number of His creations",
+          "以真主所造万物之数赞颂他",
+          "تسبيح الله بعدد خلقه"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-096",
+    "kind": "dua",
+    "title": [
+      "Turning back to Allah",
+      "向真主忏悔",
+      "التوبة إلى الله"
+    ],
+    "slug": "morning-and-evening-22",
+    "source": "Hisn al-Muslim 96",
+    "audio": "assets/quran/OD-096.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 6.414875,
+        "ar": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+        "hint": [
+          "Seeking forgiveness and returning to Allah",
+          "向真主求饶恕，向他忏悔",
+          "الاستغفار والرجوع إلى الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-098",
+    "kind": "dua",
+    "title": [
+      "Blessings on the Prophet",
+      "祝福先知",
+      "الصلاة على النبي"
+    ],
+    "slug": "morning-and-evening-24",
+    "source": "Hisn al-Muslim 98",
+    "audio": "assets/quran/OD-098.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 9.169958,
+        "ar": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+        "hint": [
+          "Asking Allah to bless our Prophet Muhammad and grant him peace",
+          "求真主赐福先知穆罕默德，赐他平安",
+          "طلب الصلاة والسلام على نبينا محمد"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-104",
+    "kind": "dua",
+    "title": [
+      "Protection before sleep",
+      "睡前求庇护",
+      "طلب الحفظ قبل النوم"
+    ],
+    "slug": "before-sleeping-6",
+    "source": "Hisn al-Muslim 104",
+    "audio": "assets/quran/OD-104.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 6.352625,
+        "ar": "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+        "hint": [
+          "Seeking protection on the day of resurrection",
+          "祈求在复活之日得到庇护",
+          "سؤال الوقاية من العذاب يوم البعث"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-105",
+    "kind": "dua",
+    "title": [
+      "Falling asleep",
+      "入睡时",
+      "عند النوم"
+    ],
+    "slug": "before-sleeping-7",
+    "source": "Hisn al-Muslim 105",
+    "audio": "assets/quran/OD-105.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.698792,
+        "ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+        "hint": [
+          "Life and death in Allah’s name",
+          "奉真主之名，生死皆托付于他",
+          "الحياة والموت باسم الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-108",
+    "kind": "dua",
+    "title": [
+      "Gratitude at bedtime",
+      "睡前感恩",
+      "الحمد قبل النوم"
+    ],
+    "slug": "before-sleeping-10",
+    "source": "Hisn al-Muslim 108",
+    "audio": "assets/quran/OD-108.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 17.786,
+        "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ",
+        "hint": [
+          "Gratitude for food, drink and shelter",
+          "感恩食物、饮水与居所",
+          "شكر الله على الطعام والشراب والمأوى"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-112",
+    "kind": "dua",
+    "title": [
+      "Waking in the night",
+      "夜间醒来",
+      "الاستيقاظ ليلًا"
+    ],
+    "slug": "if-you-stir-in-the-night",
+    "source": "Hisn al-Muslim 112",
+    "audio": "assets/quran/OD-112.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 20.382,
+        "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ الْوَاحِدُ الْقَهّارُ، رَبُّ السَّمَوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزيزُ الْغَفَّارُ",
+        "hint": [
+          "Remembering the One Lord of the heavens and earth",
+          "记念天地独一的主",
+          "ذكر الله الواحد ربّ السماوات والأرض"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-113",
+    "kind": "dua",
+    "title": [
+      "When afraid at night",
+      "夜间害怕时",
+      "عند الفزع ليلًا"
+    ],
+    "slug": "if-you-are-afraid-to-go-to-sleep-or-feel-lonely-and-depressed",
+    "source": "Hisn al-Muslim 113",
+    "audio": "assets/quran/OD-113.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 21.677333,
+        "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّياطِينِ وَأَنْ يَحْضُرُونِ",
+        "hint": [
+          "Seeking refuge in Allah’s perfect words from harm",
+          "借真主完美的言辞求庇护，远离伤害",
+          "الاستعاذة بكلمات الله التامّات من الشرّ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-123",
+    "kind": "dua",
+    "title": [
+      "Hoping for mercy",
+      "困境中盼望慈悯",
+      "رجاء الرحمة عند الكرب"
+    ],
+    "slug": "anguish-2",
+    "source": "Hisn al-Muslim 123",
+    "audio": "assets/quran/OD-123.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 19.838083,
+        "ar": "اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+        "hint": [
+          "Asking for care at every moment",
+          "祈求真主时刻照拂",
+          "طلب عناية الله في كل لحظة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-124",
+    "kind": "dua",
+    "title": [
+      "The prayer of Yūnus",
+      "优努斯的祈求",
+      "دعاء يونس"
+    ],
+    "slug": "anguish-3",
+    "source": "Qur’an 21:87 (excerpt) · Hisn al-Muslim 124",
+    "audio": "assets/quran/OD-124.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 13.897958,
+        "ar": "لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظّالِمِينَ",
+        "hint": [
+          "Glorifying Allah and admitting a wrong",
+          "赞颂真主，承认过失",
+          "تسبيح الله والاعتراف بالظلم"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-125",
+    "kind": "dua",
+    "title": [
+      "When in distress",
+      "忧闷时",
+      "عند الكرب"
+    ],
+    "slug": "anguish-4",
+    "source": "Hisn al-Muslim 125",
+    "audio": "assets/quran/OD-125.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 9.269583,
+        "ar": "اللَّهُ اللَّهُ رَبِّي لاَ أُشْرِكُ بِهِ شَيْئاً",
+        "hint": [
+          "Affirming that Allah alone is my Lord",
+          "确信唯有真主是我的主",
+          "الإقرار بوحدانية الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-128",
+    "kind": "dua",
+    "title": [
+      "When facing opposition",
+      "面对阻力时",
+      "عند مواجهة الخصم"
+    ],
+    "slug": "when-you-meet-an-adversary-or-a-powerful-ruler-3",
+    "source": "Qur’an 3:173 (excerpt) · Hisn al-Muslim 128",
+    "audio": "assets/quran/OD-128.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 4.076125,
+        "ar": "حَسْبُنا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        "hint": [
+          "Allah is enough for us. He is the best Trustee.",
+          "真主是我们充分的依靠，他是最好的受托者",
+          "حسبنا الله ونعم الوكيل"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-132",
+    "kind": "dua",
+    "title": [
+      "Fearing harm",
+      "担心受伤害时",
+      "عند الخوف من الأذى"
+    ],
+    "slug": "if-you-fear-people-may-harm-you",
+    "source": "Hisn al-Muslim 132",
+    "audio": "assets/quran/OD-132.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.89525,
+        "ar": "اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ",
+        "hint": [
+          "Asking Allah to protect me as He wills",
+          "求真主以他所意欲的方式保护我",
+          "سؤال الله الكفاية بما يشاء"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-135",
+    "kind": "dua",
+    "title": [
+      "When doubts arise",
+      "心生疑惑时",
+      "عند الشكّ"
+    ],
+    "slug": "if-you-are-stricken-by-doubt-in-your-faith-3",
+    "source": "Qur’an 57:3 · Hisn al-Muslim 135",
+    "audio": "assets/quran/OD-135.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 9.5665,
+        "ar": "﴿هُوَ الْأوَّلُ وَالْآخِرُ وَالظّاهِرُ وَالْباطِنُ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ﴾",
+        "hint": [
+          "He is the First and the Last, and knows all things",
+          "他是最先的、最后的，他全知万物",
+          "الأوّل والآخر والعليم بكل شيء"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-146",
+    "kind": "dua",
+    "title": [
+      "For two children",
+      "为两个孩子祈求",
+      "الدعاء لطفلين"
+    ],
+    "slug": "seek-allahs-protection-for-children",
+    "source": "Hisn al-Muslim 146",
+    "audio": "assets/quran/OD-146.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 19.741625,
+        "ar": "أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ",
+        "hint": [
+          "Seeking Allah’s protection for both children",
+          "为两个孩子祈求真主的庇护",
+          "استيداع الطفلين في حفظ الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-147",
+    "kind": "dua",
+    "title": [
+      "Visiting the sick",
+      "探望病人",
+      "عيادة المريض"
+    ],
+    "slug": "visiting-the-sick-1",
+    "source": "Hisn al-Muslim 147",
+    "audio": "assets/quran/OD-147.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 6.649958,
+        "ar": "لاَ بأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ",
+        "hint": [
+          "Offering comfort and hoping for purification",
+          "宽慰病人，盼望得到洁净",
+          "مواساة المريض ورجاء الطهور"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-148",
+    "kind": "dua",
+    "title": [
+      "A prayer for healing",
+      "为病人求康复",
+      "دعاء الشفاء"
+    ],
+    "slug": "visiting-the-sick-2",
+    "source": "Hisn al-Muslim 148",
+    "audio": "assets/quran/OD-148.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.413625,
+        "ar": "أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ",
+        "hint": [
+          "Asking Allah, Lord of the Mighty Throne, to heal you",
+          "祈求伟大宝座之主赐你康复",
+          "سؤال ربّ العرش العظيم الشفاء للمريض"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-154",
+    "kind": "dua",
+    "title": [
+      "In times of loss",
+      "遭遇不幸时",
+      "عند المصيبة"
+    ],
+    "slug": "when-tragedy-strikes",
+    "source": "Qur’an 2:156 (opening excerpt) · Hisn al-Muslim 154",
+    "audio": "assets/quran/OD-154.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 19.885833,
+        "ar": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرَاً مِنْهَا",
+        "hint": [
+          "We belong to Allah and to Him we return",
+          "我们属于真主，终将归向他",
+          "تذكّر الرجوع إلى الله عند المصيبة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-166",
+    "kind": "dua",
+    "title": [
+      "When the wind blows",
+      "起风时",
+      "عند هبوب الريح"
+    ],
+    "slug": "when-the-wind-blows-1",
+    "source": "Hisn al-Muslim 166",
+    "audio": "assets/quran/OD-166.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 12.823125,
+        "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا",
+        "hint": [
+          "Asking for the good of the wind and protection from its harm",
+          "祈求风带来益处，免受其害",
+          "سؤال خير الريح والاستعاذة من شرّها"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-168",
+    "kind": "dua",
+    "title": [
+      "Hearing thunder",
+      "听到雷声",
+      "عند سماع الرعد"
+    ],
+    "slug": "when-it-thunders",
+    "source": "Hisn al-Muslim 168",
+    "audio": "assets/quran/OD-168.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 10.525417,
+        "ar": "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلاَئِكةُ مِنْ خِيفَتِهِ",
+        "hint": [
+          "The thunder and angels glorify Allah",
+          "雷霆与天使都赞颂真主",
+          "تسبيح الرعد والملائكة بحمد الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-171",
+    "kind": "dua",
+    "title": [
+      "Praying for rain",
+      "祈雨时",
+      "دعاء الاستسقاء"
+    ],
+    "slug": "rain-3",
+    "source": "Hisn al-Muslim 171",
+    "audio": "assets/quran/OD-171.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 12.317667,
+        "ar": "اللَّهُمَّ اسْقِ عِبَادَكَ، وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِي بَلَدَكَ الْمَيِّتَ",
+        "hint": [
+          "Water for people and animals, life for dry land",
+          "为人畜祈求水源，盼大地复苏",
+          "سقيا العباد والبهائم وإحياء الأرض"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-172",
+    "kind": "dua",
+    "title": [
+      "As rain falls",
+      "下雨时",
+      "عند نزول المطر"
+    ],
+    "slug": "when-it-rains",
+    "source": "Hisn al-Muslim 172",
+    "audio": "assets/quran/OD-172.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.12075,
+        "ar": "اللَّهُمَّ صَيِّباً نَافِعاً",
+        "hint": [
+          "Asking for beneficial rain",
+          "祈求有益的雨水",
+          "سؤال الله المطر النافع"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-173",
+    "kind": "dua",
+    "title": [
+      "After the rain",
+      "雨后",
+      "بعد المطر"
+    ],
+    "slug": "after-it-rains",
+    "source": "Hisn al-Muslim 173",
+    "audio": "assets/quran/OD-173.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 4.813458,
+        "ar": "مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ",
+        "hint": [
+          "Rain comes by Allah’s grace and mercy",
+          "雨水来自真主的恩惠与慈悯",
+          "المطر من فضل الله ورحمته"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-177",
+    "kind": "dua",
+    "title": [
+      "Breaking the fast",
+      "开斋时",
+      "عند الإفطار"
+    ],
+    "slug": "breaking-the-fast-2",
+    "source": "Hisn al-Muslim 177",
+    "audio": "assets/quran/OD-177.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 11.545958,
+        "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي",
+        "hint": [
+          "Asking forgiveness through Allah’s all-embracing mercy",
+          "以真主普慈万物的慈悯求饶恕",
+          "طلب المغفرة برحمة الله الواسعة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-182",
+    "kind": "dua",
+    "title": [
+      "For a dinner host",
+      "为宴请者祈求",
+      "الدعاء للمضيف"
+    ],
+    "slug": "a-dinner-guests-invocation-for-his-host",
+    "source": "Hisn al-Muslim 182",
+    "audio": "assets/quran/OD-182.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 9.679333,
+        "ar": "اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُم، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ",
+        "hint": [
+          "Blessings on the host’s provision, forgiveness and mercy",
+          "为主人祈求给养中的吉庆、饶恕与慈悯",
+          "طلب البركة في الرزق والمغفرة والرحمة للمضيف"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-183",
+    "kind": "dua",
+    "title": [
+      "For someone who offered a drink",
+      "为递来饮水的人祈求",
+      "الدعاء لمن قدّم شرابًا"
+    ],
+    "slug": "someone-who-gives-you-drink-or-offers-it-to-you",
+    "source": "Hisn al-Muslim 183",
+    "audio": "assets/quran/OD-183.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 10.574,
+        "ar": "اللَّهُمَّ أَطْعِمْ مَنْ أَطْعَمَنِي، وَاسْقِ مَنْ سَقَانِي",
+        "hint": [
+          "Praying for those who gave me food or drink",
+          "为给我食物和饮水的人祈求",
+          "الدعاء لمن أطعم وسقى"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-184",
+    "kind": "dua",
+    "title": [
+      "For an iftar host",
+      "为开斋宴主人祈求",
+      "الدعاء لمن قدّم الإفطار"
+    ],
+    "slug": "a-family-who-invites-you-to-break-your-fast-with-them",
+    "source": "Hisn al-Muslim 184",
+    "audio": "assets/quran/OD-184.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 18.548875,
+        "ar": "أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلاَئِكَةُ",
+        "hint": [
+          "A blessing for the household that welcomed those fasting",
+          "为款待斋戒者的一家祈福",
+          "الدعاء لأهل البيت الذين أفطر عندهم الصائمون"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-187",
+    "kind": "dua",
+    "title": [
+      "The first dates of the season",
+      "初见当季鲜枣",
+      "عند رؤية أوّل الثمر"
+    ],
+    "slug": "when-you-see-the-first-dates-of-the-season",
+    "source": "Hisn al-Muslim 187",
+    "audio": "assets/quran/OD-187.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 20.793333,
+        "ar": "اللَّهُمَّ بَارِكْ لَنَا فِي ثَمَرِنَا، وَبَارِكْ لَنَا فِي مَدِينَتِنَا، وَبَارِكْ لَنَا فِي صَاعِنَا، وَبَارِكْ لَنَا فِي مُدِّنَا",
+        "hint": [
+          "Blessings for our fruit and our city",
+          "为果实与城市祈求吉庆",
+          "سؤال البركة في الثمر والمدينة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-190",
+    "kind": "dua",
+    "title": [
+      "For newlyweds",
+      "祝福新婚夫妇",
+      "الدعاء للعروسين"
+    ],
+    "slug": "groom",
+    "source": "Hisn al-Muslim 190",
+    "audio": "assets/quran/OD-190.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 10.581667,
+        "ar": "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+        "hint": [
+          "May Allah bless you and unite you in goodness",
+          "愿真主赐福你们，使你们在美善中相伴",
+          "الدعاء بالبركة والاجتماع على الخير"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-195",
+    "kind": "dua",
+    "title": [
+      "During a gathering",
+      "聚会时",
+      "في المجلس"
+    ],
+    "slug": "while-sitting-in-an-assembly",
+    "source": "Hisn al-Muslim 195",
+    "audio": "assets/quran/OD-195.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 11.571292,
+        "ar": "رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الغَفُورُ",
+        "hint": [
+          "Asking my Lord to forgive me and accept my repentance",
+          "求我的主饶恕我，接受我的忏悔",
+          "طلب المغفرة وقبول التوبة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-201",
+    "kind": "dua",
+    "title": [
+      "When offered a gift of money",
+      "有人愿意分享钱财时",
+      "لمن عرض عليك ماله"
+    ],
+    "slug": "someone-who-offers-you-a-share-of-his-wealth",
+    "source": "Hisn al-Muslim 201",
+    "audio": "assets/quran/OD-201.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 5.370542,
+        "ar": "بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ",
+        "hint": [
+          "May Allah bless your family and your wealth",
+          "愿真主赐福你的家人和财产",
+          "الدعاء بالبركة في الأهل والمال"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-211",
+    "kind": "dua",
+    "title": [
+      "Saying goodbye before a trip",
+      "启程前告别",
+      "وداع المسافر لأهله"
+    ],
+    "slug": "travelers-invocation-for-the-one-he-leaves-behind",
+    "source": "Hisn al-Muslim 211",
+    "audio": "assets/quran/OD-211.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 6.656,
+        "ar": "أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لاَ تَضِيعُ وَدَائِعُهُ",
+        "hint": [
+          "Entrusting those staying behind to Allah’s care",
+          "把留下的亲友托付给真主",
+          "استيداع الأهل عند الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-212",
+    "kind": "dua",
+    "title": [
+      "Seeing a traveller off",
+      "为旅人送行",
+      "توديع المسافر"
+    ],
+    "slug": "residents-invocations-for-the-traveler-1",
+    "source": "Hisn al-Muslim 212",
+    "audio": "assets/quran/OD-212.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 8.649125,
+        "ar": "أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ",
+        "hint": [
+          "Entrusting your faith, your trust and your final deeds to Allah",
+          "将你的信仰、托付与最后的善行交托给真主",
+          "استيداع الدين والأمانة وخواتيم العمل عند الله"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-213",
+    "kind": "dua",
+    "title": [
+      "A blessing for the road",
+      "为旅途祈福",
+      "دعاء للمسافر"
+    ],
+    "slug": "residents-invocations-for-the-traveler-2",
+    "source": "Hisn al-Muslim 213",
+    "audio": "assets/quran/OD-213.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 12.198458,
+        "ar": "زَوَّدَكَ اللَّهُ التَّقْوَى، وَغَفَرَ ذَنْبَكَ، وَيَسَّرَ لَكَ الخَيْرَ حَيْثُ ما كُنْتَ",
+        "hint": [
+          "May Allah make goodness easy for you wherever you go",
+          "愿真主使你所到之处皆易于行善",
+          "طلب تيسير الخير للمسافر أينما كان"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-215",
+    "kind": "dua",
+    "title": [
+      "Dawn on a journey",
+      "旅途中的黎明",
+      "السحر في السفر"
+    ],
+    "slug": "travelers-invocation-at-dawn",
+    "source": "Hisn al-Muslim 215",
+    "audio": "assets/quran/OD-215.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 23.405208,
+        "ar": "سَمَّعَ سَامِعٌ بِحَمْدِ اللَّهِ، وَحُسْنِ بَلاَئِهِ عَلَيْنَا، رَبَّنَا صاحِبْنَا، وَأَفْضِلْ عَلَيْنَا، عَائِذاً بِاللَّهِ مِنَ النَّارِ",
+        "hint": [
+          "Thanking Allah for His kindness and seeking His company",
+          "感谢真主的恩惠，祈求他一路相伴",
+          "حمد الله على إحسانه وسؤال صحبته في السفر"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-233",
+    "kind": "dua",
+    "title": [
+      "The pilgrim’s call",
+      "朝觐应召词",
+      "التلبية"
+    ],
+    "slug": "pilgrims-announcement-of-his-arrival-for-hajj-or-umrah",
+    "source": "Hisn al-Muslim 233",
+    "audio": "assets/quran/OD-233.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 20.522583,
+        "ar": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ",
+        "hint": [
+          "Answering Allah’s call and praising Him alone",
+          "回应真主的召唤，唯独赞颂他",
+          "تلبية نداء الله وإفراده بالحمد"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-235",
+    "kind": "dua",
+    "title": [
+      "During ṭawāf",
+      "环游天房时",
+      "أثناء الطواف"
+    ],
+    "slug": "between-the-yemenite-corner-and-the-black-stone",
+    "source": "Qur’an 2:201 (excerpt) · Hisn al-Muslim 235",
+    "audio": "assets/quran/OD-235.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 14.340208,
+        "ar": "﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾",
+        "hint": [
+          "Asking for good in this life and the next",
+          "祈求今世与后世的美好",
+          "سؤال الحسنة في الدنيا والآخرة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-250",
+    "kind": "dua",
+    "title": [
+      "Seeking forgiveness",
+      "求真主饶恕",
+      "طلب المغفرة"
+    ],
+    "slug": "repentance-and-seeking-forgiveness-3",
+    "source": "Hisn al-Muslim 250",
+    "audio": "assets/quran/OD-250.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 15.229042,
+        "ar": "أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ",
+        "hint": [
+          "Seeking forgiveness from the Ever-Living and turning to Him",
+          "向永生的主求饶恕，并向他忏悔",
+          "الاستغفار والتوبة إلى الحيّ القيّوم"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-256",
+    "kind": "dua",
+    "title": [
+      "Two phrases of praise",
+      "两句赞颂",
+      "كلمتان من التسبيح"
+    ],
+    "slug": "excellence-of-remembering-allah-3",
+    "source": "Hisn al-Muslim 256",
+    "audio": "assets/quran/OD-256.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 7.4555,
+        "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحانَ اللَّهِ الْعَظِيمِ",
+        "hint": [
+          "Glorifying and praising Allah, the Magnificent",
+          "赞颂伟大的真主",
+          "تسبيح الله العظيم وحمده"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OD-257",
+    "kind": "dua",
+    "title": [
+      "Four words of remembrance",
+      "四句记念词",
+      "أربع كلمات من الذكر"
+    ],
+    "slug": "excellence-of-remembering-allah-4",
+    "source": "Hisn al-Muslim 257",
+    "audio": "assets/quran/OD-257.mp3",
+    "cues": [
+      {
+        "n": 1,
+        "start": 0,
+        "end": 14.512667,
+        "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
+        "hint": [
+          "Glory, praise, oneness and greatness",
+          "赞颂清净、感赞、认主独一与尊大",
+          "التسبيح والتحميد والتهليل والتكبير"
+        ]
+      }
+    ]
+  }
+]

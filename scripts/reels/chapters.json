@@ -1,0 +1,4006 @@
+{
+ "1": {
+  "title": [
+   "Al-Fātiḥah",
+   "开端章",
+   "سورة الفاتحة"
+  ],
+  "ends": [
+   4,
+   7
+  ],
+  "times": [
+   0,
+   7.39,
+   14.04,
+   20.17,
+   24.92,
+   29.76,
+   37.22,
+   43.63,
+   58.7755
+  ],
+  "hints": [
+   [
+    "In Allah’s name",
+    "奉真主之名",
+    "البدء باسم الله"
+   ],
+   [
+    "Praise to the Lord of all",
+    "赞颂众世界的主",
+    "حمد رب العالمين"
+   ],
+   [
+    "Boundless mercy and compassion",
+    "普慈与特慈",
+    "الرحمة والرأفة"
+   ],
+   [
+    "Master of the Day of Judgment",
+    "报应日的主宰",
+    "مُلك يوم الدين"
+   ],
+   [
+    "Worship and help from You alone",
+    "唯独崇拜你，唯独求你相助",
+    "إفراد الله بالعبادة والاستعانة"
+   ],
+   [
+    "Guidance to the straight path",
+    "求引导走正路",
+    "الهداية إلى الصراط المستقيم"
+   ],
+   [
+    "The path of those You blessed",
+    "蒙你恩赐者的道路",
+    "طريق من أنعم الله عليهم"
+   ]
+  ]
+ },
+ "78": {
+  "title": [
+   "An-Nabaʾ",
+   "消息章",
+   "سورة النبأ"
+  ],
+  "ends": [
+   5,
+   11,
+   16,
+   20,
+   26,
+   30,
+   36,
+   38,
+   40
+  ],
+  "times": [
+   0,
+   7.12,
+   13.0,
+   17.68,
+   24.25,
+   29.18,
+   35.53,
+   40.34,
+   44.25,
+   48.73,
+   54.2,
+   59.34,
+   65.37,
+   72.51,
+   79.26,
+   90.03,
+   96.9,
+   102.72,
+   109.13,
+   117.4,
+   125.81,
+   132.61,
+   140.21,
+   144.49,
+   151.62,
+   159.98,
+   165.69,
+   172.65,
+   179.89,
+   186.92,
+   193.33,
+   201.81,
+   206.72,
+   212.13,
+   216.16,
+   220.8,
+   228.53,
+   238.73,
+   250.89,
+   267.56,
+   279.9,
+   303.490625
+  ],
+  "hints": [
+   [
+    "Questions about the great news",
+    "人们在询问的重大消息",
+    "التساؤل عن النبأ العظيم"
+   ],
+   [
+    "Questions about the great news",
+    "人们在询问的重大消息",
+    "التساؤل عن النبأ العظيم"
+   ],
+   [
+    "Questions about the great news",
+    "人们在询问的重大消息",
+    "التساؤل عن النبأ العظيم"
+   ],
+   [
+    "Questions about the great news",
+    "人们在询问的重大消息",
+    "التساؤل عن النبأ العظيم"
+   ],
+   [
+    "Questions about the great news",
+    "人们在询问的重大消息",
+    "التساؤل عن النبأ العظيم"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "Earth, mountains and the rhythm of day and night",
+    "大地、山岳与昼夜交替",
+    "الأرض والجبال وتعاقب الليل والنهار"
+   ],
+   [
+    "A blazing lamp, rain and gardens",
+    "明灯、雨水与茂密的园圃",
+    "السراج الوهاج والمطر والجنات"
+   ],
+   [
+    "A blazing lamp, rain and gardens",
+    "明灯、雨水与茂密的园圃",
+    "السراج الوهاج والمطر والجنات"
+   ],
+   [
+    "A blazing lamp, rain and gardens",
+    "明灯、雨水与茂密的园圃",
+    "السراج الوهاج والمطر والجنات"
+   ],
+   [
+    "A blazing lamp, rain and gardens",
+    "明灯、雨水与茂密的园圃",
+    "السراج الوهاج والمطر والجنات"
+   ],
+   [
+    "A blazing lamp, rain and gardens",
+    "明灯、雨水与茂密的园圃",
+    "السراج الوهاج والمطر والجنات"
+   ],
+   [
+    "The trumpet on the Day of Decision",
+    "判决日的号角",
+    "النفخ في الصور يوم الفصل"
+   ],
+   [
+    "The trumpet on the Day of Decision",
+    "判决日的号角",
+    "النفخ في الصور يوم الفصل"
+   ],
+   [
+    "The trumpet on the Day of Decision",
+    "判决日的号角",
+    "النفخ في الصور يوم الفصل"
+   ],
+   [
+    "The trumpet on the Day of Decision",
+    "判决日的号角",
+    "النفخ في الصور يوم الفصل"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "The fate of those who transgress",
+    "越界者的归宿",
+    "مآب الطاغين"
+   ],
+   [
+    "Denial of the reckoning and the written record",
+    "被否认的清算与记下的行为",
+    "إنكار الحساب وإحصاء كل شيء في كتاب"
+   ],
+   [
+    "Denial of the reckoning and the written record",
+    "被否认的清算与记下的行为",
+    "إنكار الحساب وإحصاء كل شيء في كتاب"
+   ],
+   [
+    "Denial of the reckoning and the written record",
+    "被否认的清算与记下的行为",
+    "إنكار الحساب وإحصاء كل شيء في كتاب"
+   ],
+   [
+    "Denial of the reckoning and the written record",
+    "被否认的清算与记下的行为",
+    "إنكار الحساب وإحصاء كل شيء في كتاب"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "Gardens and gifts for the mindful",
+    "敬畏者所得的园圃与赏赐",
+    "الحدائق والعطاء للمتقين"
+   ],
+   [
+    "The Spirit and the angels stand in rows",
+    "精神与众天使列队肃立",
+    "قيام الروح والملائكة صفّا"
+   ],
+   [
+    "The Spirit and the angels stand in rows",
+    "精神与众天使列队肃立",
+    "قيام الروح والملائكة صفّا"
+   ],
+   [
+    "The day each person sees their deeds",
+    "人人看见自己所作所为之日",
+    "يوم ينظر المرء ما قدمت يداه"
+   ],
+   [
+    "The day each person sees their deeds",
+    "人人看见自己所作所为之日",
+    "يوم ينظر المرء ما قدمت يداه"
+   ]
+  ]
+ },
+ "79": {
+  "title": [
+   "An-Nāziʿāt",
+   "急掣的章",
+   "سورة النازعات"
+  ],
+  "ends": [
+   5,
+   9,
+   14,
+   19,
+   26,
+   29,
+   33,
+   36,
+   41,
+   46
+  ],
+  "times": [
+   0,
+   6.77,
+   11.44,
+   16.58,
+   20.7,
+   25.03,
+   29.63,
+   34.05,
+   37.78,
+   43.91,
+   48.37,
+   56.77,
+   63.09,
+   69.73,
+   76.24,
+   80.93,
+   85.9,
+   93.77,
+   100.57,
+   108.16,
+   114.19,
+   118.94,
+   122.46,
+   127.1,
+   130.49,
+   136.15,
+   143.89,
+   151.62,
+   160.88,
+   166.06,
+   172.66,
+   178.38,
+   186.69,
+   190.89,
+   197.11,
+   208.63,
+   216.01,
+   222.75,
+   227.84,
+   233.36,
+   239.21,
+   250.14,
+   256.74,
+   264.87,
+   270.66,
+   276.41,
+   287.12,
+   300.85225
+  ],
+  "hints": [
+   [
+    "The opening oaths by those who draw and race ahead",
+    "以急掣者和争先者等盟誓",
+    "القسم بالنازعات والسابقات"
+   ],
+   [
+    "The opening oaths by those who draw and race ahead",
+    "以急掣者和争先者等盟誓",
+    "القسم بالنازعات والسابقات"
+   ],
+   [
+    "The opening oaths by those who draw and race ahead",
+    "以急掣者和争先者等盟誓",
+    "القسم بالنازعات والسابقات"
+   ],
+   [
+    "The opening oaths by those who draw and race ahead",
+    "以急掣者和争先者等盟誓",
+    "القسم بالنازعات والسابقات"
+   ],
+   [
+    "The opening oaths by those who draw and race ahead",
+    "以急掣者和争先者等盟誓",
+    "القسم بالنازعات والسابقات"
+   ],
+   [
+    "Hearts trembling and eyes downcast",
+    "心惊目垂之日",
+    "قلوب واجفة وأبصار خاشعة"
+   ],
+   [
+    "Hearts trembling and eyes downcast",
+    "心惊目垂之日",
+    "قلوب واجفة وأبصار خاشعة"
+   ],
+   [
+    "Hearts trembling and eyes downcast",
+    "心惊目垂之日",
+    "قلوب واجفة وأبصار خاشعة"
+   ],
+   [
+    "Hearts trembling and eyes downcast",
+    "心惊目垂之日",
+    "قلوب واجفة وأبصار خاشعة"
+   ],
+   [
+    "Doubts about rising again and a single cry",
+    "对复活的疑问与一声震响",
+    "التساؤل عن البعث والزجرة الواحدة"
+   ],
+   [
+    "Doubts about rising again and a single cry",
+    "对复活的疑问与一声震响",
+    "التساؤل عن البعث والزجرة الواحدة"
+   ],
+   [
+    "Doubts about rising again and a single cry",
+    "对复活的疑问与一声震响",
+    "التساؤل عن البعث والزجرة الواحدة"
+   ],
+   [
+    "Doubts about rising again and a single cry",
+    "对复活的疑问与一声震响",
+    "التساؤل عن البعث والزجرة الواحدة"
+   ],
+   [
+    "Doubts about rising again and a single cry",
+    "对复活的疑问与一声震响",
+    "التساؤل عن البعث والزجرة الواحدة"
+   ],
+   [
+    "Moses is called in the sacred valley",
+    "穆萨在圣谷蒙召",
+    "نداء موسى في الوادي المقدس"
+   ],
+   [
+    "Moses is called in the sacred valley",
+    "穆萨在圣谷蒙召",
+    "نداء موسى في الوادي المقدس"
+   ],
+   [
+    "Moses is called in the sacred valley",
+    "穆萨在圣谷蒙召",
+    "نداء موسى في الوادي المقدس"
+   ],
+   [
+    "Moses is called in the sacred valley",
+    "穆萨在圣谷蒙召",
+    "نداء موسى في الوادي المقدس"
+   ],
+   [
+    "Moses is called in the sacred valley",
+    "穆萨在圣谷蒙召",
+    "نداء موسى في الوادي المقدس"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "Pharaoh’s claim and the lesson of his fate",
+    "法老的狂言与结局给人的教训",
+    "ادعاء فرعون والعبرة من مصيره"
+   ],
+   [
+    "The raised sky, dark night and morning light",
+    "高天、黑夜与晨光",
+    "رفع السماء وظلمة الليل وضياء الضحى"
+   ],
+   [
+    "The raised sky, dark night and morning light",
+    "高天、黑夜与晨光",
+    "رفع السماء وظلمة الليل وضياء الضحى"
+   ],
+   [
+    "The raised sky, dark night and morning light",
+    "高天、黑夜与晨光",
+    "رفع السماء وظلمة الليل وضياء الضحى"
+   ],
+   [
+    "Water and pasture for people and livestock",
+    "供人畜享用的水与牧草",
+    "الماء والمرعى للناس والأنعام"
+   ],
+   [
+    "Water and pasture for people and livestock",
+    "供人畜享用的水与牧草",
+    "الماء والمرعى للناس والأنعام"
+   ],
+   [
+    "Water and pasture for people and livestock",
+    "供人畜享用的水与牧草",
+    "الماء والمرعى للناس والأنعام"
+   ],
+   [
+    "Water and pasture for people and livestock",
+    "供人畜享用的水与牧草",
+    "الماء والمرعى للناس والأنعام"
+   ],
+   [
+    "Remembering what one strove for",
+    "回想自己曾为何奔忙",
+    "يوم يتذكر الإنسان ما سعى"
+   ],
+   [
+    "Remembering what one strove for",
+    "回想自己曾为何奔忙",
+    "يوم يتذكر الإنسان ما سعى"
+   ],
+   [
+    "Remembering what one strove for",
+    "回想自己曾为何奔忙",
+    "يوم يتذكر الإنسان ما سعى"
+   ],
+   [
+    "Choosing this life or restraining desire",
+    "偏爱今世与克制私欲的两种归宿",
+    "عاقبة إيثار الدنيا وعاقبة نهي النفس عن الهوى"
+   ],
+   [
+    "Choosing this life or restraining desire",
+    "偏爱今世与克制私欲的两种归宿",
+    "عاقبة إيثار الدنيا وعاقبة نهي النفس عن الهوى"
+   ],
+   [
+    "Choosing this life or restraining desire",
+    "偏爱今世与克制私欲的两种归宿",
+    "عاقبة إيثار الدنيا وعاقبة نهي النفس عن الهوى"
+   ],
+   [
+    "Choosing this life or restraining desire",
+    "偏爱今世与克制私欲的两种归宿",
+    "عاقبة إيثار الدنيا وعاقبة نهي النفس عن الهوى"
+   ],
+   [
+    "Choosing this life or restraining desire",
+    "偏爱今世与克制私欲的两种归宿",
+    "عاقبة إيثار الدنيا وعاقبة نهي النفس عن الهوى"
+   ],
+   [
+    "Who knows when the Hour will come?",
+    "谁知复活日何时来临？",
+    "عند من علم الساعة؟"
+   ],
+   [
+    "Who knows when the Hour will come?",
+    "谁知复活日何时来临？",
+    "عند من علم الساعة؟"
+   ],
+   [
+    "Who knows when the Hour will come?",
+    "谁知复活日何时来临？",
+    "عند من علم الساعة؟"
+   ],
+   [
+    "Who knows when the Hour will come?",
+    "谁知复活日何时来临？",
+    "عند من علم الساعة؟"
+   ],
+   [
+    "Who knows when the Hour will come?",
+    "谁知复活日何时来临？",
+    "عند من علم الساعة؟"
+   ]
+  ]
+ },
+ "80": {
+  "title": [
+   "ʿAbasa",
+   "皱眉章",
+   "سورة عبس"
+  ],
+  "ends": [
+   4,
+   10,
+   16,
+   20,
+   23,
+   27,
+   32,
+   37,
+   42
+  ],
+  "times": [
+   0,
+   6.25,
+   9.26,
+   14.77,
+   21.09,
+   27.33,
+   31.41,
+   35.87,
+   41.32,
+   49.39,
+   52.28,
+   57.16,
+   63.13,
+   68.9,
+   73.19,
+   77.78,
+   80.96,
+   84.81,
+   91.46,
+   95.78,
+   102.16,
+   107.03,
+   112.39,
+   119.89,
+   127.81,
+   135.44,
+   143.12,
+   148.9,
+   154.97,
+   159.47,
+   164.38,
+   170.1,
+   175.19,
+   181.09,
+   189.89,
+   195.45,
+   200.57,
+   205.86,
+   216.1,
+   222.53,
+   227.97,
+   235.16,
+   239.06,
+   246.7526875
+  ],
+  "hints": [
+   [
+    "The blind man who came seeking guidance",
+    "前来求教的盲人",
+    "مجيء الأعمى طلبا للهداية"
+   ],
+   [
+    "The blind man who came seeking guidance",
+    "前来求教的盲人",
+    "مجيء الأعمى طلبا للهداية"
+   ],
+   [
+    "The blind man who came seeking guidance",
+    "前来求教的盲人",
+    "مجيء الأعمى طلبا للهداية"
+   ],
+   [
+    "The blind man who came seeking guidance",
+    "前来求教的盲人",
+    "مجيء الأعمى طلبا للهداية"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "Who receives attention and who is overlooked?",
+    "谁受到关注，谁被忽略？",
+    "من حظي بالاهتمام ومن أُغفل؟"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "A reminder on honored pages",
+    "尊贵书页上的教诲",
+    "التذكرة في صحف مكرمة"
+   ],
+   [
+    "Human origins and the path made easy",
+    "人的起源与易行的道路",
+    "خلق الإنسان وتيسير السبيل"
+   ],
+   [
+    "Human origins and the path made easy",
+    "人的起源与易行的道路",
+    "خلق الإنسان وتيسير السبيل"
+   ],
+   [
+    "Human origins and the path made easy",
+    "人的起源与易行的道路",
+    "خلق الإنسان وتيسير السبيل"
+   ],
+   [
+    "Human origins and the path made easy",
+    "人的起源与易行的道路",
+    "خلق الإنسان وتيسير السبيل"
+   ],
+   [
+    "Death, resurrection and a duty unfulfilled",
+    "死亡、复活与尚未尽到的本分",
+    "الموت والبعث وما لم يقضه الإنسان من أمر ربه"
+   ],
+   [
+    "Death, resurrection and a duty unfulfilled",
+    "死亡、复活与尚未尽到的本分",
+    "الموت والبعث وما لم يقضه الإنسان من أمر ربه"
+   ],
+   [
+    "Death, resurrection and a duty unfulfilled",
+    "死亡、复活与尚未尽到的本分",
+    "الموت والبعث وما لم يقضه الإنسان من أمر ربه"
+   ],
+   [
+    "How rain brings grain from the soil",
+    "雨水如何让土地长出谷物",
+    "نزول الماء وإنبات الحب"
+   ],
+   [
+    "How rain brings grain from the soil",
+    "雨水如何让土地长出谷物",
+    "نزول الماء وإنبات الحب"
+   ],
+   [
+    "How rain brings grain from the soil",
+    "雨水如何让土地长出谷物",
+    "نزول الماء وإنبات الحب"
+   ],
+   [
+    "How rain brings grain from the soil",
+    "雨水如何让土地长出谷物",
+    "نزول الماء وإنبات الحب"
+   ],
+   [
+    "Grapes, olives, dates and pasture",
+    "葡萄、橄榄、椰枣与牧草",
+    "العنب والزيتون والنخل والمرعى"
+   ],
+   [
+    "Grapes, olives, dates and pasture",
+    "葡萄、橄榄、椰枣与牧草",
+    "العنب والزيتون والنخل والمرعى"
+   ],
+   [
+    "Grapes, olives, dates and pasture",
+    "葡萄、橄榄、椰枣与牧草",
+    "العنب والزيتون والنخل والمرعى"
+   ],
+   [
+    "Grapes, olives, dates and pasture",
+    "葡萄、橄榄、椰枣与牧草",
+    "العنب والزيتون والنخل والمرعى"
+   ],
+   [
+    "Grapes, olives, dates and pasture",
+    "葡萄、橄榄、椰枣与牧草",
+    "العنب والزيتون والنخل والمرعى"
+   ],
+   [
+    "The day people flee even from family",
+    "人连至亲也要逃离之日",
+    "يوم يفر المرء من أقرب الناس إليه"
+   ],
+   [
+    "The day people flee even from family",
+    "人连至亲也要逃离之日",
+    "يوم يفر المرء من أقرب الناس إليه"
+   ],
+   [
+    "The day people flee even from family",
+    "人连至亲也要逃离之日",
+    "يوم يفر المرء من أقرب الناس إليه"
+   ],
+   [
+    "The day people flee even from family",
+    "人连至亲也要逃离之日",
+    "يوم يفر المرء من أقرب الناس إليه"
+   ],
+   [
+    "The day people flee even from family",
+    "人连至亲也要逃离之日",
+    "يوم يفر المرء من أقرب الناس إليه"
+   ],
+   [
+    "Radiant faces and faces covered in dust",
+    "光彩焕发与蒙尘的面容",
+    "وجوه مسفرة ووجوه عليها غبرة"
+   ],
+   [
+    "Radiant faces and faces covered in dust",
+    "光彩焕发与蒙尘的面容",
+    "وجوه مسفرة ووجوه عليها غبرة"
+   ],
+   [
+    "Radiant faces and faces covered in dust",
+    "光彩焕发与蒙尘的面容",
+    "وجوه مسفرة ووجوه عليها غبرة"
+   ],
+   [
+    "Radiant faces and faces covered in dust",
+    "光彩焕发与蒙尘的面容",
+    "وجوه مسفرة ووجوه عليها غبرة"
+   ],
+   [
+    "Radiant faces and faces covered in dust",
+    "光彩焕发与蒙尘的面容",
+    "وجوه مسفرة ووجوه عليها غبرة"
+   ]
+  ]
+ },
+ "81": {
+  "title": [
+   "At-Takwīr",
+   "黯黮章",
+   "سورة التكوير"
+  ],
+  "ends": [
+   6,
+   10,
+   14,
+   18,
+   21,
+   25,
+   29
+  ],
+  "times": [
+   0,
+   7.05,
+   10.91,
+   17.09,
+   21.64,
+   26.29,
+   31.3,
+   36.47,
+   42.07,
+   47.02,
+   53.09,
+   57.55,
+   63.66,
+   68.51,
+   74.23,
+   81.45,
+   88.54,
+   93.4,
+   97.73,
+   102.84,
+   110.79,
+   119.07,
+   125.86,
+   132.87,
+   140.38,
+   147.8,
+   155.4,
+   159.94,
+   167.66,
+   178.22,
+   195.1608125
+  ],
+  "hints": [
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "When the sun is folded up and the stars fall",
+    "当太阳被卷起，群星陨落",
+    "تكوير الشمس وانكدار النجوم"
+   ],
+   [
+    "The buried girl is questioned and the records opened",
+    "被活埋的女婴受问，记录展开",
+    "سؤال الموءودة ونشر الصحف"
+   ],
+   [
+    "The buried girl is questioned and the records opened",
+    "被活埋的女婴受问，记录展开",
+    "سؤال الموءودة ونشر الصحف"
+   ],
+   [
+    "The buried girl is questioned and the records opened",
+    "被活埋的女婴受问，记录展开",
+    "سؤال الموءودة ونشر الصحف"
+   ],
+   [
+    "The buried girl is questioned and the records opened",
+    "被活埋的女婴受问，记录展开",
+    "سؤال الموءودة ونشر الصحف"
+   ],
+   [
+    "Each soul learns what it has brought",
+    "人人知晓自己带来了什么",
+    "علم كل نفس بما أحضرت"
+   ],
+   [
+    "Each soul learns what it has brought",
+    "人人知晓自己带来了什么",
+    "علم كل نفس بما أحضرت"
+   ],
+   [
+    "Each soul learns what it has brought",
+    "人人知晓自己带来了什么",
+    "علم كل نفس بما أحضرت"
+   ],
+   [
+    "Each soul learns what it has brought",
+    "人人知晓自己带来了什么",
+    "علم كل نفس بما أحضرت"
+   ],
+   [
+    "The stars, the night and the breath of dawn",
+    "星辰、夜色与破晓的晨光",
+    "النجوم والليل وتنفّس الصبح"
+   ],
+   [
+    "The stars, the night and the breath of dawn",
+    "星辰、夜色与破晓的晨光",
+    "النجوم والليل وتنفّس الصبح"
+   ],
+   [
+    "The stars, the night and the breath of dawn",
+    "星辰、夜色与破晓的晨光",
+    "النجوم والليل وتنفّس الصبح"
+   ],
+   [
+    "The stars, the night and the breath of dawn",
+    "星辰、夜色与破晓的晨光",
+    "النجوم والليل وتنفّس الصبح"
+   ],
+   [
+    "The noble and trusted messenger",
+    "尊贵而忠实的使者",
+    "الرسول الكريم الأمين"
+   ],
+   [
+    "The noble and trusted messenger",
+    "尊贵而忠实的使者",
+    "الرسول الكريم الأمين"
+   ],
+   [
+    "The noble and trusted messenger",
+    "尊贵而忠实的使者",
+    "الرسول الكريم الأمين"
+   ],
+   [
+    "The clear horizon and the truth of revelation",
+    "明朗的天际与启示的真实",
+    "الأفق المبين وصدق الوحي"
+   ],
+   [
+    "The clear horizon and the truth of revelation",
+    "明朗的天际与启示的真实",
+    "الأفق المبين وصدق الوحي"
+   ],
+   [
+    "The clear horizon and the truth of revelation",
+    "明朗的天际与启示的真实",
+    "الأفق المبين وصدق الوحي"
+   ],
+   [
+    "The clear horizon and the truth of revelation",
+    "明朗的天际与启示的真实",
+    "الأفق المبين وصدق الوحي"
+   ],
+   [
+    "A reminder for all who seek the straight path",
+    "给愿走正道者的提醒",
+    "ذكر لمن شاء أن يستقيم"
+   ],
+   [
+    "A reminder for all who seek the straight path",
+    "给愿走正道者的提醒",
+    "ذكر لمن شاء أن يستقيم"
+   ],
+   [
+    "A reminder for all who seek the straight path",
+    "给愿走正道者的提醒",
+    "ذكر لمن شاء أن يستقيم"
+   ],
+   [
+    "A reminder for all who seek the straight path",
+    "给愿走正道者的提醒",
+    "ذكر لمن شاء أن يستقيم"
+   ]
+  ]
+ },
+ "82": {
+  "title": [
+   "Al-Infiṭār",
+   "破裂章",
+   "سورة الانفطار"
+  ],
+  "ends": [
+   5,
+   8,
+   12,
+   16,
+   19
+  ],
+  "times": [
+   0,
+   7.59,
+   13.43,
+   19.52,
+   23.85,
+   28.28,
+   35.47,
+   47.01,
+   53.41,
+   63.54,
+   70.37,
+   76.88,
+   82.18,
+   88.76,
+   95.29,
+   102.41,
+   109.13,
+   116.51,
+   124.38,
+   133.62,
+   146.3591875
+  ],
+  "hints": [
+   [
+    "When the sky splits and deeds are revealed",
+    "天穹破裂，人人知晓自己的行为",
+    "انفطار السماء وعلم النفس بما قدمت وأخرت"
+   ],
+   [
+    "When the sky splits and deeds are revealed",
+    "天穹破裂，人人知晓自己的行为",
+    "انفطار السماء وعلم النفس بما قدمت وأخرت"
+   ],
+   [
+    "When the sky splits and deeds are revealed",
+    "天穹破裂，人人知晓自己的行为",
+    "انفطار السماء وعلم النفس بما قدمت وأخرت"
+   ],
+   [
+    "When the sky splits and deeds are revealed",
+    "天穹破裂，人人知晓自己的行为",
+    "انفطار السماء وعلم النفس بما قدمت وأخرت"
+   ],
+   [
+    "When the sky splits and deeds are revealed",
+    "天穹破裂，人人知晓自己的行为",
+    "انفطار السماء وعلم النفس بما قدمت وأخرت"
+   ],
+   [
+    "The generous Lord who shaped you",
+    "创造你、赋予你形体的宽厚之主",
+    "الرب الكريم الذي خلقك وسوّاك"
+   ],
+   [
+    "The generous Lord who shaped you",
+    "创造你、赋予你形体的宽厚之主",
+    "الرب الكريم الذي خلقك وسوّاك"
+   ],
+   [
+    "The generous Lord who shaped you",
+    "创造你、赋予你形体的宽厚之主",
+    "الرب الكريم الذي خلقك وسوّاك"
+   ],
+   [
+    "Noble scribes record what you do",
+    "记录人们言行的尊贵天使",
+    "الكرام الكاتبون يعلمون ما تفعلون"
+   ],
+   [
+    "Noble scribes record what you do",
+    "记录人们言行的尊贵天使",
+    "الكرام الكاتبون يعلمون ما تفعلون"
+   ],
+   [
+    "Noble scribes record what you do",
+    "记录人们言行的尊贵天使",
+    "الكرام الكاتبون يعلمون ما تفعلون"
+   ],
+   [
+    "Noble scribes record what you do",
+    "记录人们言行的尊贵天使",
+    "الكرام الكاتبون يعلمون ما تفعلون"
+   ],
+   [
+    "The different fates of the righteous and the wicked",
+    "善人与恶人的不同归宿",
+    "مصير الأبرار والفجار"
+   ],
+   [
+    "The different fates of the righteous and the wicked",
+    "善人与恶人的不同归宿",
+    "مصير الأبرار والفجار"
+   ],
+   [
+    "The different fates of the righteous and the wicked",
+    "善人与恶人的不同归宿",
+    "مصير الأبرار والفجار"
+   ],
+   [
+    "The different fates of the righteous and the wicked",
+    "善人与恶人的不同归宿",
+    "مصير الأبرار والفجار"
+   ],
+   [
+    "Who holds command on the Day of Judgment?",
+    "报应日的权柄归谁？",
+    "لمن الأمر يوم الدين؟"
+   ],
+   [
+    "Who holds command on the Day of Judgment?",
+    "报应日的权柄归谁？",
+    "لمن الأمر يوم الدين؟"
+   ],
+   [
+    "Who holds command on the Day of Judgment?",
+    "报应日的权柄归谁？",
+    "لمن الأمر يوم الدين؟"
+   ]
+  ]
+ },
+ "83": {
+  "title": [
+   "Al-Muṭaffifīn",
+   "称量不公章",
+   "سورة المطففين"
+  ],
+  "ends": [
+   3,
+   6,
+   9,
+   12,
+   14,
+   17,
+   21,
+   24,
+   28,
+   31,
+   33,
+   36
+  ],
+  "times": [
+   0,
+   8.17,
+   12.96,
+   21.64,
+   29.84,
+   40.62,
+   45.0,
+   54.06,
+   64.47,
+   72.16,
+   77.25,
+   84.55,
+   92.12,
+   102.53,
+   113.35,
+   124.25,
+   136.31,
+   143.89,
+   155.14,
+   166.95,
+   174.09,
+   179.18,
+   185.13,
+   191.8,
+   199.48,
+   206.75,
+   213.97,
+   225.94,
+   232.3,
+   239.96,
+   252.04,
+   259.65,
+   272.48,
+   289.92,
+   298.24,
+   307.48,
+   314.74,
+   324.3101875
+  ],
+  "hints": [
+   [
+    "Taking full measure but giving less",
+    "向人取足，给人却短斤少两",
+    "استيفاء الكيل وبخس الناس حقوقهم"
+   ],
+   [
+    "Taking full measure but giving less",
+    "向人取足，给人却短斤少两",
+    "استيفاء الكيل وبخس الناس حقوقهم"
+   ],
+   [
+    "Taking full measure but giving less",
+    "向人取足，给人却短斤少两",
+    "استيفاء الكيل وبخس الناس حقوقهم"
+   ],
+   [
+    "The day all stand before the Lord",
+    "众人站在主面前之日",
+    "قيام الناس لرب العالمين"
+   ],
+   [
+    "The day all stand before the Lord",
+    "众人站在主面前之日",
+    "قيام الناس لرب العالمين"
+   ],
+   [
+    "The day all stand before the Lord",
+    "众人站在主面前之日",
+    "قيام الناس لرب العالمين"
+   ],
+   [
+    "The record of the wicked in Sijjīn",
+    "恶人的行为记录",
+    "كتاب الفجار في سجّين"
+   ],
+   [
+    "The record of the wicked in Sijjīn",
+    "恶人的行为记录",
+    "كتاب الفجار في سجّين"
+   ],
+   [
+    "The record of the wicked in Sijjīn",
+    "恶人的行为记录",
+    "كتاب الفجار في سجّين"
+   ],
+   [
+    "Those who deny the Day of Judgment",
+    "否认报应日的人",
+    "المكذبون بيوم الدين"
+   ],
+   [
+    "Those who deny the Day of Judgment",
+    "否认报应日的人",
+    "المكذبون بيوم الدين"
+   ],
+   [
+    "Those who deny the Day of Judgment",
+    "否认报应日的人",
+    "المكذبون بيوم الدين"
+   ],
+   [
+    "How deeds leave a stain on the heart",
+    "行为如何使心灵蒙尘",
+    "كيف تُغطّي الذنوب القلوب"
+   ],
+   [
+    "How deeds leave a stain on the heart",
+    "行为如何使心灵蒙尘",
+    "كيف تُغطّي الذنوب القلوب"
+   ],
+   [
+    "Facing what they once denied",
+    "面对自己曾否认的事",
+    "مواجهة ما كانوا به يكذبون"
+   ],
+   [
+    "Facing what they once denied",
+    "面对自己曾否认的事",
+    "مواجهة ما كانوا به يكذبون"
+   ],
+   [
+    "Facing what they once denied",
+    "面对自己曾否认的事",
+    "مواجهة ما كانوا به يكذبون"
+   ],
+   [
+    "The record of the righteous in ʿIlliyyūn",
+    "善人的行为记录",
+    "كتاب الأبرار في علّيّين"
+   ],
+   [
+    "The record of the righteous in ʿIlliyyūn",
+    "善人的行为记录",
+    "كتاب الأبرار في علّيّين"
+   ],
+   [
+    "The record of the righteous in ʿIlliyyūn",
+    "善人的行为记录",
+    "كتاب الأبرار في علّيّين"
+   ],
+   [
+    "The record of the righteous in ʿIlliyyūn",
+    "善人的行为记录",
+    "كتاب الأبرار في علّيّين"
+   ],
+   [
+    "Joy shining on the faces of the righteous",
+    "善人面容上的喜悦",
+    "نضرة النعيم في وجوه الأبرار"
+   ],
+   [
+    "Joy shining on the faces of the righteous",
+    "善人面容上的喜悦",
+    "نضرة النعيم في وجوه الأبرار"
+   ],
+   [
+    "Joy shining on the faces of the righteous",
+    "善人面容上的喜悦",
+    "نضرة النعيم في وجوه الأبرار"
+   ],
+   [
+    "The sealed drink and the spring of Tasnīm",
+    "封存的佳酿与乐园的泉水",
+    "الرحيق المختوم وعين تسنيم"
+   ],
+   [
+    "The sealed drink and the spring of Tasnīm",
+    "封存的佳酿与乐园的泉水",
+    "الرحيق المختوم وعين تسنيم"
+   ],
+   [
+    "The sealed drink and the spring of Tasnīm",
+    "封存的佳酿与乐园的泉水",
+    "الرحيق المختوم وعين تسنيم"
+   ],
+   [
+    "The sealed drink and the spring of Tasnīm",
+    "封存的佳酿与乐园的泉水",
+    "الرحيق المختوم وعين تسنيم"
+   ],
+   [
+    "Those who laughed at the believers",
+    "曾嘲笑信士的人",
+    "سخرية المجرمين من المؤمنين"
+   ],
+   [
+    "Those who laughed at the believers",
+    "曾嘲笑信士的人",
+    "سخرية المجرمين من المؤمنين"
+   ],
+   [
+    "Those who laughed at the believers",
+    "曾嘲笑信士的人",
+    "سخرية المجرمين من المؤمنين"
+   ],
+   [
+    "Were they sent to watch over the believers?",
+    "他们奉命监管信士吗？",
+    "هل أُرسلوا على المؤمنين حافظين؟"
+   ],
+   [
+    "Were they sent to watch over the believers?",
+    "他们奉命监管信士吗？",
+    "هل أُرسلوا على المؤمنين حافظين؟"
+   ],
+   [
+    "The day the believers laugh",
+    "信士展颜而笑之日",
+    "يوم يضحك المؤمنون"
+   ],
+   [
+    "The day the believers laugh",
+    "信士展颜而笑之日",
+    "يوم يضحك المؤمنون"
+   ],
+   [
+    "The day the believers laugh",
+    "信士展颜而笑之日",
+    "يوم يضحك المؤمنون"
+   ]
+  ]
+ },
+ "84": {
+  "title": [
+   "Al-Inshiqāq",
+   "绽裂章",
+   "سورة الانشقاق"
+  ],
+  "ends": [
+   5,
+   9,
+   12,
+   15,
+   19,
+   23,
+   25
+  ],
+  "times": [
+   0,
+   8.13,
+   15.3,
+   21.08,
+   25.34,
+   31.41,
+   37.42,
+   53.5,
+   61.39,
+   68.8,
+   77.36,
+   88.15,
+   93.25,
+   97.89,
+   106.96,
+   115.62,
+   125.57,
+   131.86,
+   136.42,
+   140.95,
+   148.36,
+   155.05,
+   164.82,
+   171.71,
+   179.36,
+   186.82,
+   200.90775
+  ],
+  "hints": [
+   [
+    "The sky and the earth obey their Lord",
+    "天地顺从它们的主",
+    "امتثال السماء والأرض لأمر ربهما"
+   ],
+   [
+    "The sky and the earth obey their Lord",
+    "天地顺从它们的主",
+    "امتثال السماء والأرض لأمر ربهما"
+   ],
+   [
+    "The sky and the earth obey their Lord",
+    "天地顺从它们的主",
+    "امتثال السماء والأرض لأمر ربهما"
+   ],
+   [
+    "The sky and the earth obey their Lord",
+    "天地顺从它们的主",
+    "امتثال السماء والأرض لأمر ربهما"
+   ],
+   [
+    "The sky and the earth obey their Lord",
+    "天地顺从它们的主",
+    "امتثال السماء والأرض لأمر ربهما"
+   ],
+   [
+    "Striving toward the Lord and an easy reckoning",
+    "归向主的辛劳与简易的清算",
+    "الكدح إلى الرب والحساب اليسير"
+   ],
+   [
+    "Striving toward the Lord and an easy reckoning",
+    "归向主的辛劳与简易的清算",
+    "الكدح إلى الرب والحساب اليسير"
+   ],
+   [
+    "Striving toward the Lord and an easy reckoning",
+    "归向主的辛劳与简易的清算",
+    "الكدح إلى الرب والحساب اليسير"
+   ],
+   [
+    "Striving toward the Lord and an easy reckoning",
+    "归向主的辛劳与简易的清算",
+    "الكدح إلى الرب والحساب اليسير"
+   ],
+   [
+    "Receiving the record from behind one’s back",
+    "从背后领到记录",
+    "تلقّي الكتاب من وراء الظهر"
+   ],
+   [
+    "Receiving the record from behind one’s back",
+    "从背后领到记录",
+    "تلقّي الكتاب من وراء الظهر"
+   ],
+   [
+    "Receiving the record from behind one’s back",
+    "从背后领到记录",
+    "تلقّي الكتاب من وراء الظهر"
+   ],
+   [
+    "The person who thought he would never return",
+    "以为自己不会归返的人",
+    "من ظن أن لن يحور"
+   ],
+   [
+    "The person who thought he would never return",
+    "以为自己不会归返的人",
+    "من ظن أن لن يحور"
+   ],
+   [
+    "The person who thought he would never return",
+    "以为自己不会归返的人",
+    "من ظن أن لن يحور"
+   ],
+   [
+    "Twilight, the full moon and life’s stages",
+    "晚霞、满月与人生的阶段",
+    "الشفق والقمر وأطوار الحياة"
+   ],
+   [
+    "Twilight, the full moon and life’s stages",
+    "晚霞、满月与人生的阶段",
+    "الشفق والقمر وأطوار الحياة"
+   ],
+   [
+    "Twilight, the full moon and life’s stages",
+    "晚霞、满月与人生的阶段",
+    "الشفق والقمر وأطوار الحياة"
+   ],
+   [
+    "Twilight, the full moon and life’s stages",
+    "晚霞、满月与人生的阶段",
+    "الشفق والقمر وأطوار الحياة"
+   ],
+   [
+    "How people respond when the Qur’an is recited",
+    "人们听到《古兰经》诵读时的反应",
+    "موقفهم عند تلاوة القرآن"
+   ],
+   [
+    "How people respond when the Qur’an is recited",
+    "人们听到《古兰经》诵读时的反应",
+    "موقفهم عند تلاوة القرآن"
+   ],
+   [
+    "How people respond when the Qur’an is recited",
+    "人们听到《古兰经》诵读时的反应",
+    "موقفهم عند تلاوة القرآن"
+   ],
+   [
+    "How people respond when the Qur’an is recited",
+    "人们听到《古兰经》诵读时的反应",
+    "موقفهم عند تلاوة القرآن"
+   ],
+   [
+    "A warning and a lasting reward for good deeds",
+    "警告与信道行善者的长久回赐",
+    "الإنذار والأجر الدائم لمن آمن وعمل صالحا"
+   ],
+   [
+    "A warning and a lasting reward for good deeds",
+    "警告与信道行善者的长久回赐",
+    "الإنذار والأجر الدائم لمن آمن وعمل صالحا"
+   ]
+  ]
+ },
+ "85": {
+  "title": [
+   "Al-Burūj",
+   "十二宫章",
+   "سورة البروج"
+  ],
+  "ends": [
+   3,
+   7,
+   9,
+   11,
+   16,
+   22
+  ],
+  "times": [
+   0,
+   6.15,
+   12.44,
+   16.46,
+   22.36,
+   27.26,
+   32.63,
+   37.21,
+   46.0,
+   58.91,
+   72.38,
+   91.23,
+   110.83,
+   116.41,
+   122.76,
+   127.55,
+   132.02,
+   137.47,
+   143.25,
+   147.34,
+   154.07,
+   162.55,
+   168.39,
+   174.5763125
+  ],
+  "hints": [
+   [
+    "The constellations and the promised Day",
+    "星座与应许之日",
+    "السماء ذات البروج واليوم الموعود"
+   ],
+   [
+    "The constellations and the promised Day",
+    "星座与应许之日",
+    "السماء ذات البروج واليوم الموعود"
+   ],
+   [
+    "The constellations and the promised Day",
+    "星座与应许之日",
+    "السماء ذات البروج واليوم الموعود"
+   ],
+   [
+    "The people of the trench and its fire",
+    "沟壑中的烈火与旁观者",
+    "أصحاب الأخدود والنار ذات الوقود"
+   ],
+   [
+    "The people of the trench and its fire",
+    "沟壑中的烈火与旁观者",
+    "أصحاب الأخدود والنار ذات الوقود"
+   ],
+   [
+    "The people of the trench and its fire",
+    "沟壑中的烈火与旁观者",
+    "أصحاب الأخدود والنار ذات الوقود"
+   ],
+   [
+    "The people of the trench and its fire",
+    "沟壑中的烈火与旁观者",
+    "أصحاب الأخدود والنار ذات الوقود"
+   ],
+   [
+    "Persecuted for their faith in Allah",
+    "因信仰真主而受迫害",
+    "اضطهاد المؤمنين لإيمانهم بالله"
+   ],
+   [
+    "Persecuted for their faith in Allah",
+    "因信仰真主而受迫害",
+    "اضطهاد المؤمنين لإيمانهم بالله"
+   ],
+   [
+    "The fate of the persecutors and the reward of faith",
+    "迫害者的结局与信道行善者的回赐",
+    "عاقبة من فتن المؤمنين وجزاء أهل الإيمان"
+   ],
+   [
+    "The fate of the persecutors and the reward of faith",
+    "迫害者的结局与信道行善者的回赐",
+    "عاقبة من فتن المؤمنين وجزاء أهل الإيمان"
+   ],
+   [
+    "The Lord who forgives and loves",
+    "至赦至爱的主",
+    "الرب الغفور الودود"
+   ],
+   [
+    "The Lord who forgives and loves",
+    "至赦至爱的主",
+    "الرب الغفور الودود"
+   ],
+   [
+    "The Lord who forgives and loves",
+    "至赦至爱的主",
+    "الرب الغفور الودود"
+   ],
+   [
+    "The Lord who forgives and loves",
+    "至赦至爱的主",
+    "الرب الغفور الودود"
+   ],
+   [
+    "The Lord who forgives and loves",
+    "至赦至爱的主",
+    "الرب الغفور الودود"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ],
+   [
+    "Past armies and the Qur’an on the Preserved Tablet",
+    "昔日的军队与天牌上的《古兰经》",
+    "خبر الجنود والقرآن في لوح محفوظ"
+   ]
+  ]
+ },
+ "86": {
+  "title": [
+   "Aṭ-Ṭāriq",
+   "启明星章",
+   "سورة الطارق"
+  ],
+  "ends": [
+   4,
+   7,
+   10,
+   14,
+   17
+  ],
+  "times": [
+   0,
+   7.06,
+   12.87,
+   19.05,
+   23.79,
+   32.72,
+   40.97,
+   49.55,
+   58.35,
+   65.24,
+   70.92,
+   78.9,
+   84.39,
+   89.22,
+   95.02,
+   99.39,
+   105.57,
+   109.25,
+   117.0546875
+  ],
+  "hints": [
+   [
+    "The night visitor and the guardian of each soul",
+    "夜来之星与每个人的守护者",
+    "الطارق والحافظ على كل نفس"
+   ],
+   [
+    "The night visitor and the guardian of each soul",
+    "夜来之星与每个人的守护者",
+    "الطارق والحافظ على كل نفس"
+   ],
+   [
+    "The night visitor and the guardian of each soul",
+    "夜来之星与每个人的守护者",
+    "الطارق والحافظ على كل نفس"
+   ],
+   [
+    "The night visitor and the guardian of each soul",
+    "夜来之星与每个人的守护者",
+    "الطارق والحافظ على كل نفس"
+   ],
+   [
+    "What was the human being created from?",
+    "人是由什么创造的？",
+    "ممّ خُلق الإنسان؟"
+   ],
+   [
+    "What was the human being created from?",
+    "人是由什么创造的？",
+    "ممّ خُلق الإنسان؟"
+   ],
+   [
+    "What was the human being created from?",
+    "人是由什么创造的？",
+    "ممّ خُلق الإنسان؟"
+   ],
+   [
+    "Resurrection and the testing of secrets",
+    "复活与内心隐秘受检验之日",
+    "البعث ويوم تُبلى السرائر"
+   ],
+   [
+    "Resurrection and the testing of secrets",
+    "复活与内心隐秘受检验之日",
+    "البعث ويوم تُبلى السرائر"
+   ],
+   [
+    "Resurrection and the testing of secrets",
+    "复活与内心隐秘受检验之日",
+    "البعث ويوم تُبلى السرائر"
+   ],
+   [
+    "Rain, the opening earth and the decisive word",
+    "雨水、裂开的土地与判别是非的言辞",
+    "المطر وتصدّع الأرض والقول الفصل"
+   ],
+   [
+    "Rain, the opening earth and the decisive word",
+    "雨水、裂开的土地与判别是非的言辞",
+    "المطر وتصدّع الأرض والقول الفصل"
+   ],
+   [
+    "Rain, the opening earth and the decisive word",
+    "雨水、裂开的土地与判别是非的言辞",
+    "المطر وتصدّع الأرض والقول الفصل"
+   ],
+   [
+    "Rain, the opening earth and the decisive word",
+    "雨水、裂开的土地与判别是非的言辞",
+    "المطر وتصدّع الأرض والقول الفصل"
+   ],
+   [
+    "A brief respite for those who plot",
+    "给谋划者片刻的宽限",
+    "إمهال الكائدين قليلا"
+   ],
+   [
+    "A brief respite for those who plot",
+    "给谋划者片刻的宽限",
+    "إمهال الكائدين قليلا"
+   ],
+   [
+    "A brief respite for those who plot",
+    "给谋划者片刻的宽限",
+    "إمهال الكائدين قليلا"
+   ]
+  ]
+ },
+ "87": {
+  "title": [
+   "Al-Aʿlā",
+   "至尊章",
+   "سورة الأعلى"
+  ],
+  "ends": [
+   5,
+   9,
+   13,
+   19
+  ],
+  "times": [
+   0,
+   7.06,
+   12.08,
+   16.41,
+   21.48,
+   27.58,
+   34.29,
+   39.68,
+   53.16,
+   57.98,
+   64.17,
+   69.97,
+   75.6,
+   82.01,
+   89.35,
+   95.28,
+   101.35,
+   107.51,
+   113.63,
+   119.88,
+   126.1975625
+  ],
+  "hints": [
+   [
+    "Glorifying the Most High who creates and guides",
+    "赞颂创造并引导万物的至尊之主",
+    "تسبيح الرب الأعلى الذي خلق وهدى"
+   ],
+   [
+    "Glorifying the Most High who creates and guides",
+    "赞颂创造并引导万物的至尊之主",
+    "تسبيح الرب الأعلى الذي خلق وهدى"
+   ],
+   [
+    "Glorifying the Most High who creates and guides",
+    "赞颂创造并引导万物的至尊之主",
+    "تسبيح الرب الأعلى الذي خلق وهدى"
+   ],
+   [
+    "Glorifying the Most High who creates and guides",
+    "赞颂创造并引导万物的至尊之主",
+    "تسبيح الرب الأعلى الذي خلق وهدى"
+   ],
+   [
+    "Glorifying the Most High who creates and guides",
+    "赞颂创造并引导万物的至尊之主",
+    "تسبيح الرب الأعلى الذي خلق وهدى"
+   ],
+   [
+    "Recitation, ease and a useful reminder",
+    "诵读、易行之道与有益的提醒",
+    "الإقراء والتيسير والتذكير النافع"
+   ],
+   [
+    "Recitation, ease and a useful reminder",
+    "诵读、易行之道与有益的提醒",
+    "الإقراء والتيسير والتذكير النافع"
+   ],
+   [
+    "Recitation, ease and a useful reminder",
+    "诵读、易行之道与有益的提醒",
+    "الإقراء والتيسير والتذكير النافع"
+   ],
+   [
+    "Recitation, ease and a useful reminder",
+    "诵读、易行之道与有益的提醒",
+    "الإقراء والتيسير والتذكير النافع"
+   ],
+   [
+    "Who heeds the reminder and who turns away?",
+    "谁听取提醒，谁又回避？",
+    "من يتذكّر ومن يتجنّب الذكرى؟"
+   ],
+   [
+    "Who heeds the reminder and who turns away?",
+    "谁听取提醒，谁又回避？",
+    "من يتذكّر ومن يتجنّب الذكرى؟"
+   ],
+   [
+    "Who heeds the reminder and who turns away?",
+    "谁听取提醒，谁又回避？",
+    "من يتذكّر ومن يتجنّب الذكرى؟"
+   ],
+   [
+    "Who heeds the reminder and who turns away?",
+    "谁听取提醒，谁又回避？",
+    "من يتذكّر ومن يتجنّب الذكرى؟"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ],
+   [
+    "Purification, prayer and the lasting Hereafter",
+    "自洁、礼拜与长久的后世",
+    "التزكّي والصلاة وبقاء الآخرة"
+   ]
+  ]
+ },
+ "88": {
+  "title": [
+   "Al-Ghāshiyah",
+   "大灾章",
+   "سورة الغاشية"
+  ],
+  "ends": [
+   4,
+   7,
+   12,
+   16,
+   20,
+   26
+  ],
+  "times": [
+   0,
+   7.56,
+   12.5,
+   18.65,
+   23.14,
+   27.55,
+   32.97,
+   40.37,
+   47.24,
+   53.62,
+   57.53,
+   62.56,
+   67.34,
+   72.6,
+   78.45,
+   83.23,
+   87.34,
+   92.37,
+   99.97,
+   106.66,
+   112.16,
+   117.16,
+   124.69,
+   130.23,
+   136.42,
+   143.39,
+   150.26,
+   157.858
+  ],
+  "hints": [
+   [
+    "Humbled faces on the overwhelming Day",
+    "大灾之日卑屈的面容",
+    "وجوه خاشعة يوم الغاشية"
+   ],
+   [
+    "Humbled faces on the overwhelming Day",
+    "大灾之日卑屈的面容",
+    "وجوه خاشعة يوم الغاشية"
+   ],
+   [
+    "Humbled faces on the overwhelming Day",
+    "大灾之日卑屈的面容",
+    "وجوه خاشعة يوم الغاشية"
+   ],
+   [
+    "Humbled faces on the overwhelming Day",
+    "大灾之日卑屈的面容",
+    "وجوه خاشعة يوم الغاشية"
+   ],
+   [
+    "Scalding water and food that leaves one hungry",
+    "沸水与不能充饥的食物",
+    "عين آنية وطعام لا يغني من جوع"
+   ],
+   [
+    "Scalding water and food that leaves one hungry",
+    "沸水与不能充饥的食物",
+    "عين آنية وطعام لا يغني من جوع"
+   ],
+   [
+    "Scalding water and food that leaves one hungry",
+    "沸水与不能充饥的食物",
+    "عين آنية وطعام لا يغني من جوع"
+   ],
+   [
+    "Faces at peace and a flowing spring",
+    "安享恩泽的面容与流淌的泉水",
+    "وجوه ناعمة وعين جارية"
+   ],
+   [
+    "Faces at peace and a flowing spring",
+    "安享恩泽的面容与流淌的泉水",
+    "وجوه ناعمة وعين جارية"
+   ],
+   [
+    "Faces at peace and a flowing spring",
+    "安享恩泽的面容与流淌的泉水",
+    "وجوه ناعمة وعين جارية"
+   ],
+   [
+    "Faces at peace and a flowing spring",
+    "安享恩泽的面容与流淌的泉水",
+    "وجوه ناعمة وعين جارية"
+   ],
+   [
+    "Faces at peace and a flowing spring",
+    "安享恩泽的面容与流淌的泉水",
+    "وجوه ناعمة وعين جارية"
+   ],
+   [
+    "Raised couches, cushions and carpets",
+    "高榻、靠垫与铺开的地毯",
+    "سرر مرفوعة ونمارق وزرابي"
+   ],
+   [
+    "Raised couches, cushions and carpets",
+    "高榻、靠垫与铺开的地毯",
+    "سرر مرفوعة ونمارق وزرابي"
+   ],
+   [
+    "Raised couches, cushions and carpets",
+    "高榻、靠垫与铺开的地毯",
+    "سرر مرفوعة ونمارق وزرابي"
+   ],
+   [
+    "Raised couches, cushions and carpets",
+    "高榻、靠垫与铺开的地毯",
+    "سرر مرفوعة ونمارق وزرابي"
+   ],
+   [
+    "Look at the camel, sky, mountains and earth",
+    "观察骆驼、天空、山岳与大地",
+    "النظر في الإبل والسماء والجبال والأرض"
+   ],
+   [
+    "Look at the camel, sky, mountains and earth",
+    "观察骆驼、天空、山岳与大地",
+    "النظر في الإبل والسماء والجبال والأرض"
+   ],
+   [
+    "Look at the camel, sky, mountains and earth",
+    "观察骆驼、天空、山岳与大地",
+    "النظر في الإبل والسماء والجبال والأرض"
+   ],
+   [
+    "Look at the camel, sky, mountains and earth",
+    "观察骆驼、天空、山岳与大地",
+    "النظر في الإبل والسماء والجبال والأرض"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ],
+   [
+    "The task of reminding and the return for reckoning",
+    "劝诫的职责与归返后的清算",
+    "مهمة التذكير والإياب والحساب"
+   ]
+  ]
+ },
+ "89": {
+  "title": [
+   "Al-Fajr",
+   "黎明章",
+   "سورة الفجر"
+  ],
+  "ends": [
+   5,
+   10,
+   14,
+   16,
+   20,
+   23,
+   26,
+   30
+  ],
+  "times": [
+   0,
+   7.06,
+   9.58,
+   13.29,
+   16.9,
+   21.22,
+   26.8,
+   33.29,
+   38.29,
+   45.85,
+   53.18,
+   58.3,
+   64.35,
+   69.87,
+   76.84,
+   84.01,
+   101.27,
+   116.61,
+   123.45,
+   134.22,
+   142.09,
+   150.28,
+   159.73,
+   169.35,
+   186.91,
+   194.67,
+   202.9,
+   210.57,
+   219.31,
+   229.37,
+   234.34,
+   239.9346875
+  ],
+  "hints": [
+   [
+    "An oath by dawn and ten nights",
+    "以黎明和十夜盟誓",
+    "القسم بالفجر وليال عشر"
+   ],
+   [
+    "An oath by dawn and ten nights",
+    "以黎明和十夜盟誓",
+    "القسم بالفجر وليال عشر"
+   ],
+   [
+    "An oath by dawn and ten nights",
+    "以黎明和十夜盟誓",
+    "القسم بالفجر وليال عشر"
+   ],
+   [
+    "An oath by dawn and ten nights",
+    "以黎明和十夜盟誓",
+    "القسم بالفجر وليال عشر"
+   ],
+   [
+    "An oath by dawn and ten nights",
+    "以黎明和十夜盟誓",
+    "القسم بالفجر وليال عشر"
+   ],
+   [
+    "ʿĀd, Thamūd and Pharaoh",
+    "阿德人、赛莫德人与法老",
+    "عاد وثمود وفرعون"
+   ],
+   [
+    "ʿĀd, Thamūd and Pharaoh",
+    "阿德人、赛莫德人与法老",
+    "عاد وثمود وفرعون"
+   ],
+   [
+    "ʿĀd, Thamūd and Pharaoh",
+    "阿德人、赛莫德人与法老",
+    "عاد وثمود وفرعون"
+   ],
+   [
+    "ʿĀd, Thamūd and Pharaoh",
+    "阿德人、赛莫德人与法老",
+    "عاد وثمود وفرعون"
+   ],
+   [
+    "ʿĀd, Thamūd and Pharaoh",
+    "阿德人、赛莫德人与法老",
+    "عاد وثمود وفرعون"
+   ],
+   [
+    "The consequences of oppression and corruption",
+    "暴虐与作恶的后果",
+    "عاقبة الطغيان والفساد"
+   ],
+   [
+    "The consequences of oppression and corruption",
+    "暴虐与作恶的后果",
+    "عاقبة الطغيان والفساد"
+   ],
+   [
+    "The consequences of oppression and corruption",
+    "暴虐与作恶的后果",
+    "عاقبة الطغيان والفساد"
+   ],
+   [
+    "The consequences of oppression and corruption",
+    "暴虐与作恶的后果",
+    "عاقبة الطغيان والفساد"
+   ],
+   [
+    "Plenty and scarcity as tests",
+    "富足与匮乏都是考验",
+    "الابتلاء بسعة الرزق وتقديره"
+   ],
+   [
+    "Plenty and scarcity as tests",
+    "富足与匮乏都是考验",
+    "الابتلاء بسعة الرزق وتقديره"
+   ],
+   [
+    "Orphans, the poor and the love of wealth",
+    "孤儿、贫民与对财富的贪恋",
+    "اليتيم والمسكين وحب المال"
+   ],
+   [
+    "Orphans, the poor and the love of wealth",
+    "孤儿、贫民与对财富的贪恋",
+    "اليتيم والمسكين وحب المال"
+   ],
+   [
+    "Orphans, the poor and the love of wealth",
+    "孤儿、贫民与对财富的贪恋",
+    "اليتيم والمسكين وحب المال"
+   ],
+   [
+    "Orphans, the poor and the love of wealth",
+    "孤儿、贫民与对财富的贪恋",
+    "اليتيم والمسكين وحب المال"
+   ],
+   [
+    "The earth is crushed and the angels stand in rows",
+    "大地震碎，天使列队",
+    "دكّ الأرض واصطفاف الملائكة"
+   ],
+   [
+    "The earth is crushed and the angels stand in rows",
+    "大地震碎，天使列队",
+    "دكّ الأرض واصطفاف الملائكة"
+   ],
+   [
+    "The earth is crushed and the angels stand in rows",
+    "大地震碎，天使列队",
+    "دكّ الأرض واصطفاف الملائكة"
+   ],
+   [
+    "Regret for what was left undone",
+    "悔恨生前未备善功",
+    "الحسرة على ما فات من العمل"
+   ],
+   [
+    "Regret for what was left undone",
+    "悔恨生前未备善功",
+    "الحسرة على ما فات من العمل"
+   ],
+   [
+    "Regret for what was left undone",
+    "悔恨生前未备善功",
+    "الحسرة على ما فات من العمل"
+   ],
+   [
+    "The soul at peace returns to its Lord",
+    "安宁的灵魂归向它的主",
+    "رجوع النفس المطمئنة إلى ربها"
+   ],
+   [
+    "The soul at peace returns to its Lord",
+    "安宁的灵魂归向它的主",
+    "رجوع النفس المطمئنة إلى ربها"
+   ],
+   [
+    "The soul at peace returns to its Lord",
+    "安宁的灵魂归向它的主",
+    "رجوع النفس المطمئنة إلى ربها"
+   ],
+   [
+    "The soul at peace returns to its Lord",
+    "安宁的灵魂归向它的主",
+    "رجوع النفس المطمئنة إلى ربها"
+   ]
+  ]
+ },
+ "90": {
+  "title": [
+   "Al-Balad",
+   "地方章",
+   "سورة البلد"
+  ],
+  "ends": [
+   4,
+   7,
+   10,
+   16,
+   20
+  ],
+  "times": [
+   0,
+   8.21,
+   15.32,
+   22.12,
+   27.01,
+   34.52,
+   42.18,
+   48.06,
+   55.39,
+   61.66,
+   68.66,
+   75.87,
+   80.42,
+   87.51,
+   90.58,
+   98.67,
+   104.32,
+   111.21,
+   124.87,
+   132.87,
+   142.67,
+   149.2114375
+  ],
+  "hints": [
+   [
+    "An oath by this city",
+    "以这座城盟誓",
+    "القَسَم بهذا البلد"
+   ],
+   [
+    "Your presence in this city",
+    "你居于这座城中",
+    "وجودك في هذا البلد"
+   ],
+   [
+    "A parent and offspring",
+    "生育者与子女",
+    "الوالد والولد"
+   ],
+   [
+    "Human life and hardship",
+    "人生的辛劳",
+    "الإنسان ومشقّة الحياة"
+   ],
+   [
+    "Who has power over him?",
+    "谁能制约他？",
+    "مَن يقدر عليه؟"
+   ],
+   [
+    "Boasting of wealth spent",
+    "夸说花费了大量钱财",
+    "التفاخر بإنفاق المال الكثير"
+   ],
+   [
+    "Did no one see him?",
+    "难道无人看见他？",
+    "ألم يره أحد؟"
+   ],
+   [
+    "The gift of two eyes",
+    "赐予双眼",
+    "نعمة العينين"
+   ],
+   [
+    "A tongue and two lips",
+    "舌头和双唇",
+    "اللسان والشفتان"
+   ],
+   [
+    "Two paths shown",
+    "指明两条道路",
+    "بيان الطريقين"
+   ],
+   [
+    "Avoiding the steep path",
+    "没有攀越险阻",
+    "ترك اقتحام العقبة"
+   ],
+   [
+    "What is the steep path?",
+    "什么是险阻？",
+    "ما العقبة؟"
+   ],
+   [
+    "Freeing a person from bondage",
+    "解放奴隶",
+    "تحرير الرقبة"
+   ],
+   [
+    "Feeding others in famine",
+    "饥荒时施食",
+    "الإطعام في يوم المجاعة"
+   ],
+   [
+    "An orphan among relatives",
+    "亲属中的孤儿",
+    "اليتيم القريب"
+   ],
+   [
+    "A person in deep poverty",
+    "一贫如洗的人",
+    "المسكين شديد الفقر"
+   ],
+   [
+    "Faith, patience and compassion",
+    "信仰、忍耐与慈爱",
+    "الإيمان والتواصي بالصبر والرحمة"
+   ],
+   [
+    "People of the right",
+    "右方的人",
+    "أهل اليمين"
+   ],
+   [
+    "Rejecting the signs, on the left",
+    "否认迹象的左方之人",
+    "التكذيب بالآيات وأصحاب الشمال"
+   ],
+   [
+    "Fire closes around them",
+    "火焰将他们封闭",
+    "النار المغلقة عليهم"
+   ]
+  ]
+ },
+ "91": {
+  "title": [
+   "Ash-Shams",
+   "太阳章",
+   "سورة الشمس"
+  ],
+  "ends": [
+   6,
+   10,
+   15
+  ],
+  "times": [
+   0,
+   8.25,
+   12.56,
+   17.94,
+   24.54,
+   29.84,
+   37.05,
+   42.14,
+   48.65,
+   55.87,
+   61.91,
+   68.39,
+   74.12,
+   79.25,
+   89.05,
+   102.78,
+   108.9045
+  ],
+  "hints": [
+   [
+    "The sun and its morning glow",
+    "太阳与晨光",
+    "الشمس ونور الضحى"
+   ],
+   [
+    "The moon following the sun",
+    "月亮紧随太阳",
+    "القمر يتبع الشمس"
+   ],
+   [
+    "Daylight reveals the sun",
+    "白昼显出太阳",
+    "النهار يُظهر الشمس"
+   ],
+   [
+    "Night veils the sun",
+    "黑夜遮蔽太阳",
+    "الليل يغشى الشمس"
+   ],
+   [
+    "The sky and its construction",
+    "天空的构造",
+    "السماء وبناؤها"
+   ],
+   [
+    "The earth spread out",
+    "铺展的大地",
+    "الأرض وبسطها"
+   ],
+   [
+    "The shaping of the soul",
+    "灵魂的塑造",
+    "تسوية النفس"
+   ],
+   [
+    "Knowing wickedness and piety",
+    "明辨邪恶与敬畏",
+    "إلهام الفجور والتقوى"
+   ],
+   [
+    "Success through purifying the soul",
+    "净化心灵者成功",
+    "فلاح من زكّى نفسه"
+   ],
+   [
+    "Loss through corrupting the soul",
+    "玷污心灵者失利",
+    "خيبة من دسّى نفسه"
+   ],
+   [
+    "Thamūd’s defiance and denial",
+    "赛莫德人的悖逆与否认",
+    "طغيان ثمود وتكذيبها"
+   ],
+   [
+    "Their most wicked man rises",
+    "他们中最恶者起身",
+    "انبعاث أشقى القوم"
+   ],
+   [
+    "The she-camel and her drinking turn",
+    "母驼与它的饮水份额",
+    "الناقة وحقّها في الشرب"
+   ],
+   [
+    "Denial, killing the camel and punishment",
+    "否认、杀驼与惩罚",
+    "التكذيب وعقر الناقة والعقاب"
+   ],
+   [
+    "No fear of the outcome",
+    "无惧后果",
+    "عدم الخوف من العاقبة"
+   ]
+  ]
+ },
+ "92": {
+  "title": [
+   "Al-Layl",
+   "黑夜章",
+   "سورة الليل"
+  ],
+  "ends": [
+   4,
+   7,
+   11,
+   15,
+   21
+  ],
+  "times": [
+   0,
+   7.74,
+   12.68,
+   19.02,
+   26.11,
+   31.86,
+   38.44,
+   43.35,
+   49.59,
+   56.4,
+   61.15,
+   67.14,
+   77.03,
+   82.73,
+   90.31,
+   98.12,
+   105.38,
+   110.69,
+   116.78,
+   123.92,
+   134.14,
+   143.05,
+   147.8269375
+  ],
+  "hints": [
+   [
+    "The covering of night",
+    "黑夜笼罩",
+    "الليل يغشى"
+   ],
+   [
+    "Daylight breaks through",
+    "白昼显现",
+    "النهار يتجلّى"
+   ],
+   [
+    "Creation of male and female",
+    "创造雌雄",
+    "خلق الذكر والأنثى"
+   ],
+   [
+    "Different human endeavours",
+    "人们各有追求",
+    "اختلاف سعي الناس"
+   ],
+   [
+    "Giving and mindfulness of Allah",
+    "施舍与敬畏",
+    "العطاء والتقوى"
+   ],
+   [
+    "Believing in the best reward",
+    "确信至善的回报",
+    "التصديق بالحسنى"
+   ],
+   [
+    "The path to ease made easy",
+    "通向容易的道路",
+    "التيسير لليسرى"
+   ],
+   [
+    "Stinginess and feeling self-sufficient",
+    "吝啬且自以为无求",
+    "البخل والاستغناء"
+   ],
+   [
+    "Denying the best reward",
+    "否认至善的回报",
+    "التكذيب بالحسنى"
+   ],
+   [
+    "The path toward hardship",
+    "通向艰难的道路",
+    "التيسير للعسرى"
+   ],
+   [
+    "Wealth cannot save him from falling",
+    "跌落时钱财无益",
+    "المال لا ينفع عند التردّي"
+   ],
+   [
+    "Guidance rests with Allah",
+    "引导归于真主",
+    "الهداية على الله"
+   ],
+   [
+    "This life and the Hereafter",
+    "今世与后世",
+    "الدنيا والآخرة"
+   ],
+   [
+    "Warning of a blazing fire",
+    "警示熊熊烈火",
+    "الإنذار بالنار المتلظّية"
+   ],
+   [
+    "The most wretched face the fire",
+    "最不幸者入火",
+    "الأشقى يصلى النار"
+   ],
+   [
+    "Denial and turning away",
+    "否认与背离",
+    "التكذيب والإعراض"
+   ],
+   [
+    "The most mindful spared the fire",
+    "最敬畏者远离火狱",
+    "نجاة الأتقى من النار"
+   ],
+   [
+    "Giving wealth to purify oneself",
+    "施舍财产以净化自身",
+    "بذل المال للتزكية"
+   ],
+   [
+    "Giving without repaying a favour",
+    "施舍并非为了还人情",
+    "العطاء دون ردّ جميل"
+   ],
+   [
+    "Seeking the Most High Lord’s pleasure",
+    "只求至高主的喜悦",
+    "ابتغاء وجه الربّ الأعلى"
+   ],
+   [
+    "Contentment to come",
+    "终将心满意足",
+    "الرضا الآتي"
+   ]
+  ]
+ },
+ "93": {
+  "title": [
+   "Aḍ-Ḍuḥā",
+   "上午章",
+   "سورة الضحى"
+  ],
+  "ends": [
+   3,
+   5,
+   8,
+   11
+  ],
+  "times": [
+   0,
+   7.34,
+   10.2,
+   15.15,
+   21.58,
+   28.86,
+   36.11,
+   43.19,
+   51.89,
+   59.59,
+   65.69,
+   74.6,
+   82.4163125
+  ],
+  "hints": [
+   [
+    "The morning brightness",
+    "上午的光辉",
+    "نور الضحى"
+   ],
+   [
+    "The stillness of night",
+    "夜色静谧",
+    "سكون الليل"
+   ],
+   [
+    "Your Lord has not forsaken you",
+    "你的主没有抛弃你",
+    "ربّك لم يودّعك"
+   ],
+   [
+    "The Hereafter is better for you",
+    "后世对你更好",
+    "الآخرة خير لك"
+   ],
+   [
+    "Your Lord’s giving and your contentment",
+    "主的恩赐与满足",
+    "عطاء الربّ والرضا"
+   ],
+   [
+    "Shelter for an orphan",
+    "孤儿得到庇护",
+    "إيواء اليتيم"
+   ],
+   [
+    "Guidance when the way was lost",
+    "迷途时得到引导",
+    "الهداية بعد الضلال"
+   ],
+   [
+    "Sufficiency after need",
+    "贫困时得到富足",
+    "الغنى بعد الفقر"
+   ],
+   [
+    "Do not oppress an orphan",
+    "不可欺压孤儿",
+    "النهي عن قهر اليتيم"
+   ],
+   [
+    "Do not rebuke someone who asks",
+    "不要斥责求助者",
+    "النهي عن نهر السائل"
+   ],
+   [
+    "Speak of your Lord’s blessings",
+    "述说主的恩典",
+    "التحدّث بنعمة الربّ"
+   ]
+  ]
+ },
+ "94": {
+  "title": [
+   "Ash-Sharḥ",
+   "开拓章",
+   "سورة الشرح"
+  ],
+  "ends": [
+   4,
+   6,
+   8
+  ],
+  "times": [
+   0,
+   7.41,
+   11.79,
+   16.97,
+   23.78,
+   28.33,
+   34.11,
+   40.3,
+   45.43,
+   50.8604375
+  ],
+  "hints": [
+   [
+    "Opening your heart",
+    "扩展你的胸怀",
+    "شرح الصدر"
+   ],
+   [
+    "Lifting your burden",
+    "卸下你的重担",
+    "رفع الوزر"
+   ],
+   [
+    "A weight upon your back",
+    "压在背上的重担",
+    "ثقل الحمل على الظهر"
+   ],
+   [
+    "Raising your renown",
+    "提高你的声望",
+    "رفع الذكر"
+   ],
+   [
+    "Ease comes with hardship",
+    "艰难伴随着容易",
+    "مع العسر يسر"
+   ],
+   [
+    "Ease comes with hardship",
+    "艰难伴随着容易",
+    "مع العسر يسر"
+   ],
+   [
+    "Strive when you finish",
+    "事毕仍须努力",
+    "الاجتهاد بعد الفراغ"
+   ],
+   [
+    "Turn your hopes toward your Lord",
+    "一心向往你的主",
+    "الرغبة إلى الله"
+   ]
+  ]
+ },
+ "95": {
+  "title": [
+   "At-Tīn",
+   "无花果章",
+   "سورة التين"
+  ],
+  "ends": [
+   4,
+   6,
+   8
+  ],
+  "times": [
+   0,
+   8.22,
+   14.13,
+   19.63,
+   26.37,
+   38.26,
+   47.2,
+   59.94,
+   67.18,
+   75.702875
+  ],
+  "hints": [
+   [
+    "The fig and the olive",
+    "无花果与橄榄",
+    "التين والزيتون"
+   ],
+   [
+    "Mount Sinai",
+    "西奈山",
+    "طور سيناء"
+   ],
+   [
+    "This secure city",
+    "这座安宁的城",
+    "البلد الآمن"
+   ],
+   [
+    "Humanity in the finest form",
+    "以最美的形态造人",
+    "خلق الإنسان في أحسن صورة"
+   ],
+   [
+    "The lowest of the low",
+    "降至最低处",
+    "الردّ إلى أسفل سافلين"
+   ],
+   [
+    "Faith, good deeds and lasting reward",
+    "信道行善，报酬不绝",
+    "الإيمان والعمل الصالح والأجر الدائم"
+   ],
+   [
+    "Why deny the Judgment?",
+    "为何否认报应？",
+    "ما سبب التكذيب بالجزاء؟"
+   ],
+   [
+    "Allah, the wisest of judges",
+    "真主是最睿智的判决者",
+    "الله أحكم الحاكمين"
+   ]
+  ]
+ },
+ "96": {
+  "title": [
+   "Al-ʿAlaq",
+   "血块章",
+   "سورة العلق"
+  ],
+  "ends": [
+   5,
+   8,
+   14,
+   19
+  ],
+  "times": [
+   0,
+   7.26,
+   13.51,
+   19.63,
+   24.81,
+   30.14,
+   37.34,
+   46.01,
+   50.56,
+   56.99,
+   61.62,
+   66.23,
+   72.5,
+   76.72,
+   83.89,
+   92.05,
+   102.59,
+   109.7,
+   113.74,
+   118.55,
+   125.858
+  ],
+  "hints": [
+   [
+    "Read in your Creator’s name",
+    "奉创造你的主之名诵读",
+    "القراءة باسم الربّ الخالق"
+   ],
+   [
+    "Human life from a clinging clot",
+    "人从血块受造",
+    "خلق الإنسان من علق"
+   ],
+   [
+    "Read, your Lord is most generous",
+    "诵读与至慷慨的主",
+    "القراءة وكرم الربّ"
+   ],
+   [
+    "Teaching through the pen",
+    "以笔施教",
+    "التعليم بالقلم"
+   ],
+   [
+    "Learning what was unknown",
+    "学会原先不知道的事",
+    "تعليم الإنسان ما لم يعلم"
+   ],
+   [
+    "Human transgression",
+    "人逾越限度",
+    "طغيان الإنسان"
+   ],
+   [
+    "The illusion of self-sufficiency",
+    "自以为无求",
+    "ظنّ الاستغناء"
+   ],
+   [
+    "Returning to your Lord",
+    "归向你的主",
+    "الرجوع إلى الربّ"
+   ],
+   [
+    "The one who forbids",
+    "那个阻止他人的人",
+    "الذي ينهى"
+   ],
+   [
+    "A servant at prayer",
+    "正在礼拜的仆人",
+    "العبد المصلّي"
+   ],
+   [
+    "Being rightly guided",
+    "遵循正道",
+    "اتّباع الهدى"
+   ],
+   [
+    "Encouraging mindfulness of Allah",
+    "劝人敬畏真主",
+    "الأمر بالتقوى"
+   ],
+   [
+    "Denial and turning away",
+    "否认与背离",
+    "التكذيب والإعراض"
+   ],
+   [
+    "Allah sees",
+    "真主看见一切",
+    "الله يرى"
+   ],
+   [
+    "Warning of seizure by the forelock",
+    "警示揪住额发",
+    "الوعيد بالأخذ بالناصية"
+   ],
+   [
+    "A lying, sinful forelock",
+    "说谎犯罪者的额发",
+    "ناصية الكذب والخطيئة"
+   ],
+   [
+    "Calling his companions",
+    "召集他的同伴",
+    "دعوة أهل النادي"
+   ],
+   [
+    "Summoning the guards of Hell",
+    "召来火狱的看守者",
+    "دعوة الزبانية"
+   ],
+   [
+    "Prostrate and draw near",
+    "叩头，亲近真主",
+    "السجود والقرب"
+   ]
+  ]
+ },
+ "97": {
+  "title": [
+   "Al-Qadr",
+   "高贵章",
+   "سورة القدر"
+  ],
+  "ends": [
+   5
+  ],
+  "times": [
+   0,
+   7.84,
+   17.31,
+   24.63,
+   32.06,
+   45.76,
+   52.63675
+  ],
+  "hints": [
+   [
+    "Revelation on the Night of Decree",
+    "高贵之夜降示经典",
+    "الإنزال في ليلة القدر"
+   ],
+   [
+    "What is the Night of Decree?",
+    "何为高贵之夜？",
+    "ما ليلة القدر؟"
+   ],
+   [
+    "Better than a thousand months",
+    "胜过一千个月",
+    "خير من ألف شهر"
+   ],
+   [
+    "Angels and the Spirit descend",
+    "众天使奉主命降临",
+    "نزول الملائكة والروح"
+   ],
+   [
+    "Peace until dawn",
+    "平安直到黎明",
+    "السلام حتى الفجر"
+   ]
+  ]
+ },
+ "98": {
+  "title": [
+   "Al-Bayyinah",
+   "明证章",
+   "سورة البينة"
+  ],
+  "ends": [
+   3,
+   5,
+   6,
+   8
+  ],
+  "times": [
+   0,
+   7.12,
+   23.53,
+   32.29,
+   38.0,
+   53.42,
+   80.06,
+   102.85,
+   117.36,
+   148.1926875
+  ],
+  "hints": [
+   [
+    "Until clear proof came",
+    "直至明证降临",
+    "مجيء البيّنة"
+   ],
+   [
+    "A messenger recites purified pages",
+    "使者诵读纯洁的经页",
+    "رسول يتلو الصحف المطهّرة"
+   ],
+   [
+    "Upright writings within",
+    "其中有端正的典籍",
+    "الكتب القيّمة في الصحف"
+   ],
+   [
+    "Division after clear proof",
+    "明证降临后发生分歧",
+    "التفرّق بعد مجيء البيّنة"
+   ],
+   [
+    "Sincere worship, prayer and zakat",
+    "虔诚崇拜、礼拜与天课",
+    "إخلاص العبادة والصلاة والزكاة"
+   ],
+   [
+    "Disbelief and abiding in Hell",
+    "不信道者永居火狱",
+    "الكفر والخلود في جهنّم"
+   ],
+   [
+    "Faith and deeds of righteousness",
+    "信道且行善",
+    "الإيمان والعمل الصالح"
+   ],
+   [
+    "Gardens of eternity and mutual pleasure",
+    "永居乐园，彼此喜悦",
+    "جنّات عدن والرضا المتبادل"
+   ]
+  ]
+ },
+ "99": {
+  "title": [
+   "Az-Zalzalah",
+   "地震章",
+   "سورة الزلزلة"
+  ],
+  "ends": [
+   5,
+   8
+  ],
+  "times": [
+   0,
+   7.43,
+   13.85,
+   19.7,
+   25.89,
+   33.49,
+   39.93,
+   51.62,
+   60.89,
+   71.758375
+  ],
+  "hints": [
+   [
+    "The earth shakes",
+    "大地震动",
+    "زلزلة الأرض"
+   ],
+   [
+    "The earth releases its burdens",
+    "大地抛出重负",
+    "إخراج الأرض أثقالها"
+   ],
+   [
+    "What is happening to the earth?",
+    "大地怎么了？",
+    "سؤال الإنسان عن الأرض"
+   ],
+   [
+    "The earth tells its story",
+    "大地述说它的消息",
+    "الأرض تروي أخبارها"
+   ],
+   [
+    "Your Lord inspires the earth",
+    "主启示大地",
+    "وحي الربّ إلى الأرض"
+   ],
+   [
+    "People shown their deeds",
+    "人们得见自己的行为",
+    "رؤية الناس أعمالهم"
+   ],
+   [
+    "Even the tiniest good is seen",
+    "细微的善行也能看见",
+    "رؤية الخير ولو كان ذرّة"
+   ],
+   [
+    "Even the tiniest evil is seen",
+    "细微的恶行也能看见",
+    "رؤية الشرّ ولو كان ذرّة"
+   ]
+  ]
+ },
+ "100": {
+  "title": [
+   "Al-ʿĀdiyāt",
+   "奔驰的马队章",
+   "سورة العاديات"
+  ],
+  "ends": [
+   5,
+   8,
+   11
+  ],
+  "times": [
+   0,
+   7.51,
+   12.08,
+   16.76,
+   21.16,
+   25.47,
+   30.09,
+   39.39,
+   46.87,
+   54.22,
+   63.14,
+   68.73,
+   78.9943125
+  ],
+  "hints": [
+   [
+    "Panting steeds at a gallop",
+    "骏马喘息奔驰",
+    "ضبح الخيل العادية"
+   ],
+   [
+    "Sparks struck by hooves",
+    "马蹄迸出火花",
+    "الشرر من وقع الحوافر"
+   ],
+   [
+    "A raid at dawn",
+    "清晨突袭",
+    "الإغارة صباحًا"
+   ],
+   [
+    "Clouds of dust rise",
+    "尘土飞扬",
+    "إثارة الغبار"
+   ],
+   [
+    "Into the midst of a gathering",
+    "冲进队伍中央",
+    "التوسّط في الجمع"
+   ],
+   [
+    "Human ingratitude toward the Lord",
+    "人对主忘恩",
+    "جحود الإنسان لربّه"
+   ],
+   [
+    "Witness to that ingratitude",
+    "为这忘恩作证",
+    "الشهادة على الجحود"
+   ],
+   [
+    "Intense love of wealth",
+    "对财富的热爱",
+    "شدّة حبّ المال"
+   ],
+   [
+    "What lies in graves brought out",
+    "坟墓中的一切被翻出",
+    "بعثرة ما في القبور"
+   ],
+   [
+    "What hearts conceal is revealed",
+    "内心所藏被显明",
+    "كشف ما في الصدور"
+   ],
+   [
+    "Their Lord knows them fully",
+    "他们的主深知他们",
+    "علم الربّ بهم"
+   ]
+  ]
+ },
+ "101": {
+  "title": [
+   "Al-Qāriʿah",
+   "大难章",
+   "سورة القارعة"
+  ],
+  "ends": [
+   5,
+   9,
+   11
+  ],
+  "times": [
+   0,
+   7.7,
+   10.87,
+   13.86,
+   21.48,
+   30.32,
+   38.85,
+   45.84,
+   50.89,
+   57.34,
+   62.68,
+   69.02,
+   73.8743125
+  ],
+  "hints": [
+   [
+    "The striking calamity",
+    "震撼人心的大难",
+    "هول القارعة"
+   ],
+   [
+    "What is the striking calamity?",
+    "何为大难？",
+    "ما القارعة؟"
+   ],
+   [
+    "What reveals its enormity?",
+    "怎能知道大难的可怕？",
+    "ما أدراك ما القارعة؟"
+   ],
+   [
+    "People like scattered moths",
+    "人群如四散的飞蛾",
+    "الناس كالفراش المنتشر"
+   ],
+   [
+    "Mountains like fluffed wool",
+    "群山如蓬松的羊毛",
+    "الجبال كالصوف المنفوش"
+   ],
+   [
+    "Heavy scales",
+    "分量重的天平",
+    "ثقل الموازين"
+   ],
+   [
+    "A life of contentment",
+    "心满意足的生活",
+    "العيش الراضي"
+   ],
+   [
+    "Light scales",
+    "分量轻的天平",
+    "خفّة الموازين"
+   ],
+   [
+    "The abyss as a home",
+    "深渊成为归宿",
+    "المأوى هو الهاوية"
+   ],
+   [
+    "What could that abyss be?",
+    "那深渊是什么？",
+    "ما تلك الهاوية؟"
+   ],
+   [
+    "A fiercely burning fire",
+    "炽热的烈火",
+    "النار الشديدة الحرارة"
+   ]
+  ]
+ },
+ "102": {
+  "title": [
+   "At-Takāthur",
+   "竞赛富庶章",
+   "سورة التكاثر"
+  ],
+  "ends": [
+   4,
+   8
+  ],
+  "times": [
+   0,
+   6.54,
+   10.73,
+   15.46,
+   20.67,
+   28.0,
+   34.85,
+   40.23,
+   48.2,
+   58.82775
+  ],
+  "hints": [
+   [
+    "Rivalry for more distracts you",
+    "竞相求多使人疏忽",
+    "الانشغال بالتكاثر"
+   ],
+   [
+    "Until you reach the graves",
+    "直至来到坟墓",
+    "حتى زيارة المقابر"
+   ],
+   [
+    "You will soon know",
+    "你们终将知道",
+    "التحذير بقرب العلم"
+   ],
+   [
+    "Again, you will soon know",
+    "再次警醒，终将知道",
+    "تكرار الوعيد بالعلم"
+   ],
+   [
+    "Knowledge with certainty",
+    "确切无疑的知识",
+    "علم اليقين"
+   ],
+   [
+    "You will see Hell",
+    "你们必见火狱",
+    "رؤية الجحيم"
+   ],
+   [
+    "Seeing with absolute certainty",
+    "亲眼得见，确信无疑",
+    "رؤية عين اليقين"
+   ],
+   [
+    "Questioned about your blessings",
+    "将被问及所享恩泽",
+    "السؤال عن النعيم"
+   ]
+  ]
+ },
+ "103": {
+  "title": [
+   "Al-ʿAṣr",
+   "时光章",
+   "سورة العصر"
+  ],
+  "ends": [
+   3
+  ],
+  "times": [
+   0,
+   6.95,
+   9.06,
+   15.35,
+   29.3355
+  ],
+  "hints": [
+   [
+    "An oath by time",
+    "以时光盟誓",
+    "القَسَم بالعصر"
+   ],
+   [
+    "Humanity faces loss",
+    "人确在亏折中",
+    "خسران الإنسان"
+   ],
+   [
+    "Faith, good deeds, truth and patience",
+    "信道行善，互勉真理与忍耐",
+    "الإيمان والصالحات والتواصي بالحقّ والصبر"
+   ]
+  ]
+ },
+ "104": {
+  "title": [
+   "Al-Humazah",
+   "诽谤者章",
+   "سورة الهمزة"
+  ],
+  "ends": [
+   4,
+   9
+  ],
+  "times": [
+   0,
+   6.59,
+   12.45,
+   18.76,
+   26.2,
+   32.96,
+   39.63,
+   44.27,
+   50.48,
+   56.74,
+   61.9363125
+  ],
+  "hints": [
+   [
+    "A warning against slander and mockery",
+    "警戒诽谤与讥嘲",
+    "الوعيد بالهمز واللمز"
+   ],
+   [
+    "Gathering and counting wealth",
+    "积聚钱财，反复清点",
+    "جمع المال وتعداده"
+   ],
+   [
+    "Imagining wealth grants immortality",
+    "以为财富能使人长生",
+    "ظنّ الخلود بالمال"
+   ],
+   [
+    "Cast into the Crusher",
+    "将被投入毁灭之火",
+    "الطرح في الحطمة"
+   ],
+   [
+    "What is the Crusher?",
+    "何为毁灭之火？",
+    "ما الحطمة؟"
+   ],
+   [
+    "Allah’s kindled fire",
+    "真主燃起的火",
+    "نار الله المشتعلة"
+   ],
+   [
+    "Fire reaching the hearts",
+    "烈火直达内心",
+    "النار تبلغ القلوب"
+   ],
+   [
+    "Fire closes in on them",
+    "烈火将他们封闭",
+    "النار مطبقة عليهم"
+   ],
+   [
+    "Long, outstretched columns",
+    "绵长的柱子",
+    "الأعمدة الممدودة"
+   ]
+  ]
+ },
+ "105": {
+  "title": [
+   "Al-Fīl",
+   "象章",
+   "سورة الفيل"
+  ],
+  "ends": [
+   5
+  ],
+  "times": [
+   0,
+   8.0,
+   16.54,
+   23.89,
+   31.29,
+   40.37,
+   47.542875
+  ],
+  "hints": [
+   [
+    "The people of the elephant",
+    "象军的遭遇",
+    "مصير أصحاب الفيل"
+   ],
+   [
+    "Their plans brought to nothing",
+    "他们的计谋落空",
+    "إبطال كيدهم"
+   ],
+   [
+    "Flocks of birds sent against them",
+    "成群的鸟飞向他们",
+    "إرسال الطير جماعات"
+   ],
+   [
+    "Stones of baked clay",
+    "烧制的泥石",
+    "حجارة من طين محروق"
+   ],
+   [
+    "Like chewed stalks",
+    "如被嚼过的秸秆",
+    "كالعصف المأكول"
+   ]
+  ]
+ },
+ "106": {
+  "title": [
+   "Quraysh",
+   "古来氏章",
+   "سورة قريش"
+  ],
+  "ends": [
+   4
+  ],
+  "times": [
+   0,
+   6.92,
+   12.05,
+   20.96,
+   28.42,
+   43.1543125
+  ],
+  "hints": [
+   [
+    "The accustomed ways of Quraysh",
+    "古来氏人的习惯",
+    "ما ألفته قريش"
+   ],
+   [
+    "Journeys in winter and summer",
+    "冬夏两季的旅行",
+    "رحلتا الشتاء والصيف"
+   ],
+   [
+    "Worship the Lord of this House",
+    "崇拜这座天房的主",
+    "عبادة ربّ هذا البيت"
+   ],
+   [
+    "Food against hunger, safety from fear",
+    "饥时得食，惧时得安",
+    "الإطعام من الجوع والأمن من الخوف"
+   ]
+  ]
+ },
+ "107": {
+  "title": [
+   "Al-Māʿūn",
+   "什物章",
+   "سورة الماعون"
+  ],
+  "ends": [
+   3,
+   7
+  ],
+  "times": [
+   0,
+   7.5,
+   14.5,
+   21.45,
+   29.51,
+   35.3,
+   43.62,
+   51.27,
+   57.2604375
+  ],
+  "hints": [
+   [
+    "Denying the Day of Judgment",
+    "否认报应日",
+    "التكذيب بيوم الجزاء"
+   ],
+   [
+    "Driving away the orphan",
+    "粗暴地推开孤儿",
+    "دفع اليتيم بعنف"
+   ],
+   [
+    "Failing to encourage feeding the poor",
+    "不鼓励周济贫民",
+    "ترك الحثّ على إطعام المسكين"
+   ],
+   [
+    "Warning to worshippers, continued in verse five",
+    "对礼拜者的警示，见下节",
+    "وعيد للمصلّين تفصّله الآية التالية"
+   ],
+   [
+    "Neglecting one’s prayers",
+    "疏忽自己的礼拜",
+    "السهو عن الصلاة"
+   ],
+   [
+    "Showing off before others",
+    "在人前炫耀",
+    "الرياء أمام الناس"
+   ],
+   [
+    "Withholding even small kindnesses",
+    "吝惜微小的帮助",
+    "منع المساعدة اليسيرة"
+   ]
+  ]
+ },
+ "108": {
+  "title": [
+   "Al-Kawthar",
+   "多福章",
+   "سورة الكوثر"
+  ],
+  "ends": [
+   3
+  ],
+  "times": [
+   0,
+   8.08,
+   15.82,
+   20.63,
+   26.6449375
+  ],
+  "hints": [
+   [
+    "The gift of abundance",
+    "赐予丰盛的恩典",
+    "عطاء الكوثر"
+   ],
+   [
+    "Prayer and sacrifice for your Lord",
+    "为你的主礼拜和献牲",
+    "الصلاة والنحر لله"
+   ],
+   [
+    "Whoever hates you will be cut off",
+    "怨恨你的人将被断绝",
+    "انقطاع شأن مبغضك"
+   ]
+  ]
+ },
+ "109": {
+  "title": [
+   "Al-Kāfirūn",
+   "不信道的人们章",
+   "سورة الكافرون"
+  ],
+  "ends": [
+   6
+  ],
+  "times": [
+   0,
+   7.27,
+   14.3,
+   21.36,
+   30.6,
+   39.02,
+   48.54,
+   55.275125
+  ],
+  "hints": [
+   [
+    "Addressing those who disbelieve",
+    "向不信道者讲话",
+    "خطاب الكافرين"
+   ],
+   [
+    "I reject what you worship",
+    "我不崇拜你们所崇拜的",
+    "البراءة من عبادة معبوداتهم"
+   ],
+   [
+    "Your worship differs from mine",
+    "你们不崇拜我所崇拜的",
+    "اختلاف المعبود بيننا"
+   ],
+   [
+    "I reject what you have worshipped",
+    "我不崇拜你们曾崇拜的",
+    "ترك عبادة ما عبدتم"
+   ],
+   [
+    "Your worship differs from mine",
+    "你们不崇拜我所崇拜的",
+    "اختلاف المعبود بيننا"
+   ],
+   [
+    "Your religion and mine",
+    "你们有你们的宗教，我有我的",
+    "لكم دينكم ولي دين"
+   ]
+  ]
+ },
+ "110": {
+  "title": [
+   "An-Naṣr",
+   "援助章",
+   "سورة النصر"
+  ],
+  "ends": [
+   3
+  ],
+  "times": [
+   0,
+   6.92,
+   15.08,
+   24.95,
+   36.258
+  ],
+  "hints": [
+   [
+    "Allah’s help and victory",
+    "真主的援助与胜利",
+    "نصر الله والفتح"
+   ],
+   [
+    "People enter Allah’s faith in crowds",
+    "人们成群归信真主的宗教",
+    "دخول الناس في دين الله أفواجًا"
+   ],
+   [
+    "Glorify your Lord and seek forgiveness",
+    "赞颂你的主，祈求饶恕",
+    "تسبيح الربّ والاستغفار"
+   ]
+  ]
+ },
+ "111": {
+  "title": [
+   "Al-Masad",
+   "火焰章",
+   "سورة المسد"
+  ],
+  "ends": [
+   5
+  ],
+  "times": [
+   0,
+   6.75,
+   14.38,
+   23.23,
+   29.48,
+   35.97,
+   43.546125
+  ],
+  "hints": [
+   [
+    "The ruin of Abū Lahab",
+    "艾布·赖海卜的毁灭",
+    "هلاك أبي لهب"
+   ],
+   [
+    "His wealth cannot help him",
+    "财产与所得都无济于事",
+    "عجز المال والكسب عن نفعه"
+   ],
+   [
+    "He will face a blazing fire",
+    "他将入烈火",
+    "مصير أبي لهب إلى النار"
+   ],
+   [
+    "His wife carries firewood",
+    "他的妻子背负柴薪",
+    "زوجته تحمل الحطب"
+   ],
+   [
+    "A rope of twisted fibre",
+    "颈上的棕绳",
+    "حبل من مسد في عنقها"
+   ]
+  ]
+ }
+}

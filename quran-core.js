@@ -24,13 +24,6 @@
     {ar:'الْفَلَقِ', latin:'al-falaq', hint:['Daybreak','曙光','الصبح'], ref:['113',1]},
     {ar:'النَّاسِ', latin:'an-nās', hint:['Humankind','世人','البشر'], ref:['114',1]}
   ];
-  // The last-word contrast measures a different skill from recognizing aʿūdhu.
-  const exercises=motifs.flatMap(m=>['listen','recall'].map(skill=>({m,skill})));
-  exercises.push({m:{id:'endings',ar:endings.map(x=>x.ar).join(' / '),refs:endings.map(x=>x.ref)},skill:'listen'});
-  function target(m,skill,refs){
-    if(skill==='listen' && m.id==='refuge' && refs.every(([id])=>id==='113'||id==='114')) return 'endings';
-    return m.id;
-  }
   // Ignore vowel marks only when finding a phrase. Render every original mark.
   const plain = s=>s.normalize('NFC').replace(/[\u064B-\u0652\u0670]/g,'');
   function locate(text, phrase) {
@@ -38,11 +31,69 @@
     const i=words.findIndex((_,k)=>parts.every((p,n)=>plain(words[k+n]||'')===p));
     return i<0 ? null : [words.slice(0,i).join(' '),words.slice(i,i+parts.length).join(' '),words.slice(i+parts.length).join(' ')];
   }
+  // Only numbered
+  // verses and full supplications are contexts. Cue 0 is an extra opening.
+  if (root.QuranReels && Array.isArray(root.QuranCatalog)) {
+    const words = [
+      ['ease','يُسْرًا','yusrā','Ease','容易、宽舒','سهولة وفرج'],
+      ['name','بِسْمِ اللَّهِ','bismi llāh','In the name of Allah','奉真主之名','البدء باسم الله'],
+      ['merciful','الرَّحْمَٰنِ الرَّحِيمِ','ar-raḥmāni r-raḥīm','The Most Compassionate, the Most Merciful','至仁至慈的主','اسمان لله يدلان على الرحمة'],
+      ['city','الْبَلَدِ','al-balad','The city','这座城','المدينة'],
+      ['human','إِنَّ الْإِنسَانَ','inna l-insāna','Indeed, the human being…','人的确……','توكيد الكلام عن الإنسان'],
+      ['believers','الَّذِينَ آمَنُوا','alladhīna āmanū','Those who believe','信道的人们','المؤمنون'],
+      ['patience','وَتَوَاصَوْا بِالصَّبْرِ','wa-tawāṣaw biṣ-ṣabr','And urged one another to be patient','并彼此劝勉忍耐','وأوصى بعضهم بعضًا بالصبر'],
+      ['night','وَاللَّيْلِ','wa-l-layli','By the night','以黑夜起誓','القسم بالليل'],
+      ['daylight','وَالنَّهَارِ','wa-n-nahāri','By the day','以白昼起誓','القسم بالنهار'],
+      ['orphan','الْيَتِيمَ','al-yatīm','The orphan','孤儿','من فقد أباه في صغره'],
+      ['read','اقْرَأْ','iqraʾ','Read!','你读吧','أمر بالقراءة'],
+      ['angels','الْمَلَائِكَةُ','al-malāʾikatu','The angels','众天使','جمع مَلَك'],
+      ['proof','الْبَيِّنَةُ','al-bayyina','The clear proof','明证','الحجّة الواضحة'],
+      ['thatDay','يَوْمَئِذٍ','yawmaʾidhin','On that day','在那一天','في ذلك اليوم'],
+      ['weight','مِثْقَالَ ذَرَّةٍ','mithqāla dharratin','The weight of a speck','微尘之重','وزن ذرّة'],
+      ['know','وَمَا أَدْرَاكَ','wa-mā adrāka','And what can make you know…?','你怎能知道……？','وما الذي أعلمك؟'],
+      ['soon','سَوْفَ تَعْلَمُونَ','sawfa taʿlamūn','You will come to know','你们将会知道','ستعلمون'],
+      ['words','بِكَلِمَاتِ اللَّهِ','bi-kalimāti llāh','In the words of Allah','借真主的言辞','الاستعاذة بكلمات الله'],
+      ['ask','أَسْأَلُكَ','asʾaluka','I ask You','我向你祈求','أطلب منك'],
+      ['forgive','اغْفِرْ','ighfir','Forgive','求你饶恕','طلب المغفرة'],
+      ['glory','سُبْحَانَكَ','subḥānaka','Glory be to You','赞你超绝','أنزّهك عن كل نقص'],
+      ['ourLord','رَبَّنَا','rabbanā','Our Lord','我们的主啊','يا ربّنا'],
+      ['pardon','أَسْتَغْفِرُ اللَّهَ','astaghfiru llāh','I seek Allah’s forgiveness','我向真主求饶恕','أطلب من الله المغفرة'],
+      ['bless','بَارَكَ اللَّهُ','bāraka llāhu','May Allah grant blessings','愿真主赐福','دعاء بالبركة من الله'],
+      ['mercy','بِرَحْمَتِكَ','bi-raḥmatika','By Your mercy','凭你的慈悯','بفضل رحمتك']
+    ];
+    const extend = m => {
+      // Keep the original pairs first, including the 113/114 endings quiz.
+      const seen = new Set(m.refs.map(([id,n]) => id + ':' + n));
+      for (const {id,cues} of root.QuranCatalog) {
+        for (const {n,ar} of cues) {
+          const k = id + ':' + n;
+          if (n > 0 && !seen.has(k) && locate(ar,m.ar)) {
+            seen.add(k);
+            m.refs.push([id,n]);
+          }
+        }
+      }
+    };
+    motifs.forEach(extend);
+    for (const [id,ar,latin,...hint] of words) {
+      const m = {id,ar,latin,hint,refs:[]};
+      extend(m);
+      if (m.refs.length > 1) motifs.push(m);
+    }
+  }
+  // The last-word contrast measures a different skill from recognizing aʿūdhu.
+  const exercises=motifs.flatMap(m=>['listen','recall'].map(skill=>({m,skill})));
+  exercises.push({m:{id:'endings',ar:endings.map(x=>x.ar).join(' / '),refs:endings.map(x=>x.ref)},skill:'listen'});
+  function target(m,skill,refs){
+    if(skill==='listen' && m.id==='refuge' && refs.every(([id])=>id==='113'||id==='114')) return 'endings';
+    return m.id;
+  }
   function read(storage, items) {
     let data;
     try { data=JSON.parse(storage.getItem(key)); } catch {}
     const ids=items.map(i=>i.id);
-    const saved=Array.isArray(data?.saved) ? ids.filter(id=>data.saved.includes(id)) : [];
+    const allowed=new Set([...ids,...(root.QuranReels||[]).map(x=>x.key)]);
+    const saved=Array.isArray(data?.saved) ? [...new Set(data.saved.filter(id=>allowed.has(id)))] : [];
     const cards={};
     for(const {m,skill} of exercises) {
       const k=m.id+'-'+skill;
@@ -58,8 +109,8 @@
   }
   function listFor(id) {return motifs.filter(m=>m.refs.some(([k])=>k===id));}
   // Revisit a different recording on later reviews of the same skill.
-  function pair(m,id,iteration=0) {
-    const first=m.refs.find(ref=>ref[0]===id)||m.refs[0];
+  function pair(m,id,iteration=0,cues) {
+    const first=m.refs.find(ref=>ref[0]===id&&(!cues||cues.some(c=>c.n===ref[1])))||m.refs[0];
     const rest=m.refs.filter(r=>r!==first);
     return [first,rest[iteration%rest.length]];
   }
