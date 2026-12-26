@@ -1,9 +1,9 @@
-"""Read back the deployed player and selected files on a hosted runner."""
+"""Check published player files, videos and posters over HTTPS without decoding media."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.request import urlopen
 import json
 import re
+import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,20 +12,23 @@ SITE = 'https://tiktalk.ac/'
 def verify(path):
     data = (ROOT/path).read_bytes()
     for attempt in range(3):
-        try:
-            with urlopen(SITE+path+'?v=verify-'+str(attempt),timeout=22) as res:
-                if res.status != 200 or res.read() != data:
-                    raise ValueError(path+' content differs')
-                if path.endswith('.mp4') and res.headers.get_content_type()!='video/mp4':
-                    raise ValueError(path+' content type')
+        url = SITE+path
+        if attempt: url += '?v=verify-'+str(attempt)
+        req = subprocess.run(['curl','-fsS','--proto','=https','--max-time','30',
+          '--user-agent','TikTalk-Release-Verification/1.0 (+https://tiktalk.ac)',
+          '--write-out','%{stderr}%{http_code} %{content_type}',url],capture_output=True)
+        info = req.stderr.decode().strip()
+        if req.returncode==0 and info.startswith('200 '):
+            if req.stdout==data and (not path.endswith('.mp4') or 'video/mp4' in info):
                 return len(data)
-        except Exception:
-            if attempt==2: raise
-            time.sleep(4*(attempt+1))
+            info += ' content differs'
+        if '403' in info or attempt==2:
+            raise ValueError(f'{path}: {info}')
+        time.sleep(3*(attempt+1))
 
 def main():
     for name in ['quran.html','quran-reels.js','quran-sights.js','quran.js','quran-picks.js','quran.css']:
-        print(name,verify(name),'bytes match origin')
+        print(name,verify(name),'bytes match origin',flush=True)
     ids = json.loads((ROOT/'scripts/locations/durations.json').read_text())
     assert all(re.fullmatch(r'(?:px|wm)[0-9]+',key) for key in ids)
     files = ['assets/quran/'+key+ext for key in ids for ext in ['.mp4','.jpg']]
