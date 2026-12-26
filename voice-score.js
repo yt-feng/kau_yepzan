@@ -98,7 +98,9 @@
     const valid=results.filter(r=>Number.isFinite(r.score));
     if(valid.length<segments.length*.7)return {reliable:false,results};
     const score=Math.round(valid.reduce((s,x)=>s+x.score,0)/valid.length);
-    return {score,results,reliable:score>=15};
+    // Very low template matches are ambiguous across speakers. Never use
+    // them to lower a learner's level or label individual pronunciation.
+    return {score,results,reliable:score>=32};
   }
   const api={trim,vectors,align,evaluate};
   if(typeof module!=='undefined')module.exports=api;
