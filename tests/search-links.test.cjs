@@ -118,3 +118,61 @@ with patch.dict(s['request_rows'].__globals__,{'build_opener':lambda _: Fake()})
   const result = spawnSync('python3',['-B','-c',code,script],{encoding:'utf8',env:{PATH:process.env.PATH}});
   assert.equal(result.status,0,result.stderr);
 });
+
+test('recover only a pending bot release, reuse existing deployments and respect a newer main', () => {
+  const work = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tiktalk-release-'));
+  try {
+    const code = String.raw`
+git() {
+  case "$1" in
+    rev-parse) echo abc ;;
+    log) if [[ "$3" = --format=%ae ]]; then echo "$AUTHOR"; else echo 'Refresh the selected practice link in the Mandarin directory'; fi ;;
+    diff) printf '%s\n' en/mandarin/index.html scripts/search-links.json; if [[ "$OTHER" = yes ]]; then echo index.html; fi ;;
+    *) exit 40 ;;
+  esac
+}
+gh() {
+  case "$1" in
+    run) if [[ -f "$RUNNER_TEMP/issued" ]]; then echo success; else echo "$STATE"; fi ;;
+    api) echo "$REMOTE" ;;
+    workflow) echo dispatched; touch "$RUNNER_TEMP/issued" ;;
+    *) exit 41 ;;
+  esac
+}
+curl() { cp "$PAGE" "$RUNNER_TEMP/live.html"; }
+sleep() { exit 42; }
+source scripts/search-release.sh "$1"
+`;
+    function run(action,state,extra={}) {
+      fs.rmSync(path.join(work,'issued'), {force:true});
+      const output = path.join(work,'output');
+      fs.writeFileSync(output,'');
+      const child = spawnSync('bash',['-c',code,'ci',action], {cwd:root,encoding:'utf8',env:{
+        PATH:process.env.PATH, RUNNER_TEMP:work, GITHUB_OUTPUT:output,
+        PAGE:'en/mandarin/index.html', AUTHOR:'41898282+github-actions[bot]@users.noreply.github.com',
+        OTHER:'no', STATE:state, GITHUB_REPOSITORY:'example/website', REMOTE:'abc', ...extra
+      }});
+      child.stdout += fs.readFileSync(output,'utf8');
+      return child;
+    }
+    const resume = run('check','failure');
+    assert.equal(resume.status,0,resume.stderr);
+    assert.equal(resume.stdout.trim(),'page=en/mandarin/index.html');
+    for (const args of [['success'],['failure',{AUTHOR:'human'}],['missing',{OTHER:'yes'}]]) {
+      const noop = run('check',...args);
+      assert.equal(noop.status,0,noop.stderr);
+      assert.equal(noop.stdout,'');
+    }
+    for (const state of ['missing','failure','success']) {
+      const result = run('publish',state);
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(result.stdout.includes('dispatched'),state!=='success');
+      assert.match(result.stdout,/verified/);
+    }
+    const advanced = run('publish','missing',{REMOTE:'newer'});
+    assert.notEqual(advanced.status,0);
+    assert.doesNotMatch(advanced.stdout,/dispatched/);
+  } finally {
+    fs.rmSync(work,{recursive:true,force:true});
+  }
+});

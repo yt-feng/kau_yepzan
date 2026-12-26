@@ -18,13 +18,16 @@ jobs:
     timeout-minutes: 6
     permissions:
       contents: read
+      actions: read
       id-token: write
     outputs:
       selection: ${{ steps.selection.outputs.selection }}
+      resume: ${{ steps.recovery.outputs.page }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Exercise the no-data, comparison and cooldown rules
         run: node --test tests/search-links.test.cjs
       - name: Request a short-lived Search Console read-only token
@@ -58,10 +61,16 @@ jobs:
               print('selection='+json.dumps(choice), file=stream)
           PY
           fi
+      - name: Detect an interrupted Pages release of the last automatic selection
+        id: recovery
+        if: steps.selection.outputs.selection == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/search-release.sh check
 
   publish:
     needs: choose
-    if: needs.choose.outputs.selection != ''
+    if: needs.choose.outputs.selection != '' || needs.choose.outputs.resume != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -71,6 +80,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Rebuild and restrict the diff to one directory
         id: plan
+        if: needs.choose.outputs.selection != ''
         env:
           SELECTION: ${{ needs.choose.outputs.selection }}
         run: |
@@ -97,9 +107,9 @@ jobs:
               print('page='+files.pop(),file=f)
           PY
           node --test tests/search-links.test.cjs
-      - name: Publish through the standard Pages workflow and check the live page
+      - name: Commit the validated directory change
+        if: needs.choose.outputs.selection != ''
         env:
-          GH_TOKEN: ${{ github.token }}
           PAGE: ${{ steps.plan.outputs.page }}
         run: |
           set -euo pipefail
@@ -108,23 +118,8 @@ jobs:
           git add -- "$PAGE" scripts/search-links.json
           git commit -qm "Refresh the selected practice link in the Mandarin directory"
           git push origin HEAD:main
-          # A GITHUB_TOKEN push does not automatically start a push workflow.
-          gh workflow run deploy.yml --ref main
-          expected="$(git rev-parse HEAD)"
-          for attempt in {1..50}; do
-            result="$(gh run list --workflow deploy.yml --commit "$expected" --limit 1 --json conclusion --jq '.[0].conclusion // empty')" || result=''
-            case "$result" in
-              success) break ;;
-              failure|cancelled|timed_out) echo "Pages deployment did not finish"; exit 1 ;;
-            esac
-            sleep 12
-          done
-          test "$result" = success
-          for attempt in {1..10}; do
-            if curl -fsS --max-time 18 "https://tiktalk.ac/${PAGE%index.html}" -o "$RUNNER_TEMP/live.html" && cmp -s "$RUNNER_TEMP/live.html" "$PAGE"; then
-              echo 'Live practice directory verified.'
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+      - name: Publish or resume the standard Pages workflow and check the live page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE: ${{ steps.plan.outputs.page || needs.choose.outputs.resume }}
+        run: bash scripts/search-release.sh publish
