@@ -42,7 +42,7 @@ Color tint(Color a,double l){return rgb(r(a)+l,g(a)+l,b(a)+l);}
 Color mix(Color a,Color c,double t){
  t=clamp01(t);return rgb(r(a)+(r(c)-r(a))*t,g(a)+(g(c)-g(a))*t,b(a)+(b(c)-b(a))*t);
 }
-vector<Color> canvas(W*H),base,underlay;
+vector<Color> canvas(W*H),base;
 auto surface=cairo_image_surface_create_for_data(reinterpret_cast<unsigned char*>(canvas.data()),CAIRO_FORMAT_RGB24,W,H,W*4);
 auto ctx=cairo_create(surface);
 void source(Color c,double a=1){cairo_set_source_rgba(ctx,r(c)/255.,g(c)/255.,b(c)/255.,a);}
@@ -150,7 +150,7 @@ void woods(){
   Color c=mix(p.light,p.shade,.23+j*.145);
   for(int x=-5;x<W+5;x+=2){
     double height=759+j*55-157*fractal(.0027*x,5.2*j+.1);
-    path(x,height,x,H,c,2.3);if(randf()<.44)pine(x,height+6,uniform(.062,.23)*(j+.8),c);
+    path(x,height,x,H,c,4);if(randf()<.44)pine(x,height+6,uniform(.062,.23)*(j+.8),c);
   }
   if(j<5)fade(648+j*59,795+j*47,p.light,p.light,0,.57);
  }
@@ -158,7 +158,7 @@ void woods(){
 }
 void tents(){
  for(int i=0;i<4;i++)ridge(819+18*i,160+i*28,mix(p.light,p.shade,.46+i*.148),i+1.53);
- for(int i=0;i<10;i++){
+ for(int i=0;i<12;i++){
    double s=.24+pow(i*.098,2)*1.4,w=s*89;
    for(double x=-w+uniform(0,w);x<W+w;x+=w){
      double y=778+(i*i+4*i)*1.85+15*sin(x*.008+.45*i);
@@ -250,7 +250,7 @@ void window(){
  for(int side:{-1,1}){
    local(360,850);cairo_scale(ctx,side,1);
    move(0,-440);bez(76,-367,270,-371,270,-139);
-   line(270,0);line(395,0);line(395,-570);line(0,-570);fill(0x161328);
+   line(270,0);line(395,0);line(395,-855);line(0,-855);fill(0x161328);
    for(int j=0;j<6;j++){
      move(0,-440-5*j);bez(76,-367-5*j,270+7*j,-371,270+7*j,-139);
      line(270+7*j,0);stroke(0xa76a4b,j%2?3:1);
@@ -260,6 +260,11 @@ void window(){
      polygon({{x-6,y},{x,y-9},{x+6,y},{x,y+9}},0x875743,.84);
    }
    end();
+ }
+ halo(360,406,391,270,0x805248,.24);
+ for(int i=0;i<87;i++){
+   double x=randf()*W,y=uniform(53,365);
+   disc(x,y,uniform(.35,1.11),ivory,uniform(.11,.41));
  }
  for(int j=0;j<6;j++)rect(0,846+j*8,W,j%2?3:1,0xb9774b);
  for(int i=0;i<28;i++){
@@ -271,7 +276,7 @@ void window(){
 }
 void lamp(double x,double y,double s,double t){
  local(x,y-241*s,s,.049*sin(t));
- path(0,0,0,191,0xffcb76,2.7);
+ path(0,-93,0,191,0xffcb76,2.7);
  for(int i=0;i<14;i++){
    disc(0,12*i,4,0x8f5324);disc(0,12*i,2,0xffd776);
  }
@@ -387,7 +392,7 @@ void alpine(){
  }
  for(int j=0;j<3;j++)for(int x=-6;x<=725;x+=2){
     double y=785+28*j-92*noise(.003*x,j+1.327)+40*sin(x*.0045);
-    path(x,y,x,868,p.low,2);
+    path(x,y,x,868,p.low,4);
     pine(x,y+5,uniform(.14,.33)*(j*.4+.73),mix(p.low,p.shade,.71));
  }
  for(int i=0;i<43;i++)pine(uniform(-22,113),859,uniform(.44,1.13),p.shade);
