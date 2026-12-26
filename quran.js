@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       <header class="q-head"><div><h1>${langTitle}</h1><p>${tr(totals.all+' clips · '+totals.surah+' surahs · '+totals.dua+' supplications',totals.all+' 条短片 · '+totals.surah+' 章 · '+totals.dua+' 条祈求词',totals.all+' مقطعًا · '+totals.surah+' سورة · '+totals.dua+' دعاء')}</p></div>
         <button id="qBrowse">${grid}${more}</button></header>
       <section id="qNow" aria-label="${tr('For this moment','此刻推荐','اقتراحات الآن')}"></section>
-      <div class="q-shortcuts"><button id="qBed">${moon} ${tr('Bedtime · 3 surahs','睡前三章','سور قبل النوم')} <bdi>1:32</bdi></button>
+      <div class="q-shortcuts" id="qShortcuts"><button id="qBed">${moon} ${tr('Bedtime · 3 surahs','睡前三章','سور قبل النوم')} <bdi>1:32</bdi></button>
       <button id="qDaily">${icon('book')} ${dua}</button><button id="qWhole"></button></div>
       <div class="q-tabs">
         <button id="qLearn" aria-pressed="true">${tr('Word connections','对照听辨','روابط الكلمات')}</button>
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     bringPlayer();
   }});
   function syncTrack(){
-    $('qTip').hidden=!track.reel||!!prefs?.last;
+    $('qTip').hidden=!track.reel||(mobile.active?!!current:!!prefs?.last);
     const scene=track.reel?.scene||Q.themes[track.id];
     sights.sync(scene);
     const path='assets/quran/'+scene;
@@ -238,6 +238,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qAuto').textContent=tr('Autoplay','自动连播','تشغيل تلقائي');
     $('qAuto').setAttribute('aria-pressed',auto);
   }
+  let preview=false;
   function showStatus(){
     $('qPlay').innerHTML=playing?pauseIcon:icon('play');
     $('qPlay').setAttribute('aria-label',playing?pause:play);
@@ -245,10 +246,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qBed').setAttribute('aria-pressed',trilogy);
     $('qLoop').setAttribute('aria-pressed',looping);
     if(playing)$('qTip').hidden=true;
-    if(!playing||motion.matches) video.pause();
+    if(mobile.visible)for(const line of document.querySelectorAll('#qStudyPane .q-line')){
+      line.setAttribute('aria-pressed',playing&&line.dataset.line===String(current.n));
+    }
+    // Silent previews never advance the recitation or count as a listen.
+    if((!playing&&!preview)||motion.matches||mobile.visible||sheet.open||document.hidden)video.pause();
     else video.play().catch(()=>{}); // The poster stays if motion is unavailable.
   }
   function pauseMain(){
+    preview=false;
     cancelAnimationFrame(frame);
     if(playing){meter();position=voice.position()??position;}
     stopAux();
@@ -277,6 +283,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   function run(single=false) {
+    preview=false;
     stopAux();
     cancelAnimationFrame(frame);
     if(playing)meter();
@@ -311,8 +318,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       end(){
         cancelAnimationFrame(frame);
         meter(target);
-        if(looping) {position=segmentStart; run();return;}
-        if(auto&&track.reel&&!single&&!trilogy&&!document.hidden&&!sheet.open){step(1);return;}
+        if(looping&&!single) {position=segmentStart; run();return;}
+        if(auto&&track.reel&&!single&&!trilogy&&!document.hidden&&!sheet.open&&!mobile.visible){step(1);return;}
         if(!single){finishListening();nowPanel.paint();}
         position=target;
         if(trilogy) advanceTrilogy();
@@ -332,6 +339,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   }
   function choose(x,autoplay=false,all=false,from=start(x),returning=false) {
+    mobile.hide(false);
     pauseMain();
     heard=impression();
     heard.returning=returning&&heardKeys.has(x.reel?.key);
@@ -348,12 +356,26 @@ document.addEventListener('DOMContentLoaded',()=>{
     showStatus();
     if(autoplay) run();
   }
-  function step(n,swipe=false) {
+  function step(n,swipe=false,travel=0) {
     // Honor the visible next preview. Apply this listen to the suggestion after it.
     const reel=track.reel?feed.move(n):feed.at();
+    const slide=mobile.active&&!motion.matches;
+    const previous=video.poster;
+    const height=slide?player.clientHeight:0;
     if(n===1&&track.reel){meter();finishListening();}
-    choose(F.cut(reel),swipe||navigator.userActivation?.hasBeenActive!==false||playing,false,undefined,n<0);
-    if(!motion.matches) for(const el of [video,$('qVerse')]){
+    const autoplay=swipe||navigator.userActivation?.hasBeenActive!==false||playing;
+    const silent=preview&&!autoplay;
+    choose(F.cut(reel),autoplay,false,undefined,n<0);
+    if(silent){preview=true;showStatus();}
+    if(slide){
+      const behind=$('qBehind');
+      behind.style.backgroundImage='url("'+previous+'")';
+      const pan=(el,from,to)=>el.animate?.([{transform:'translateY('+from+'px)',opacity:1},{transform:'translateY('+to+'px)',opacity:1}],
+        {duration:240,easing:'cubic-bezier(.22,.75,.24,1)'});
+      pan(behind,travel,-n*height);
+      pan(video,n*height+travel,0);
+      $('qVerse').animate?.([{opacity:0,transform:'translateY('+(n*24)+'px)'},{opacity:1,transform:'none'}],{duration:250});
+    }else if(!motion.matches)for(const el of [video,$('qVerse')]){
       el.animate?.([{transform:'translateY('+(n*26)+'%)',opacity:.35},{transform:'translateY(0)',opacity:1}],{duration:235,easing:'ease-out'});
     }
   }
@@ -374,7 +396,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       choose(F.cut(feed.at()),true);
     };
   };
-  $('qSwipe').onclick=()=>$('qPlay').click();
+  let ignoreTapUntil=0;
+  $('qSwipe').onclick=()=>{if(Date.now()>=ignoreTapUntil)$('qPlay').click();};
   $('qPrev').onclick=()=>step(-1);
   $('qNext').onclick=()=>step(1);
   $('qPlay').onclick=()=>{
@@ -383,7 +406,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     run();
   };
   $('qBed').onclick=()=>{
-    if(trilogy){ if(playing) pauseMain(); else run(); }
+    if(trilogy){
+      if(mobile.visible)mobile.hide(false);
+      if(playing)pauseMain();else run();
+    }
     else choose(item('112'),true,true);
   };
   $('qLoop').onclick=()=>{
@@ -414,34 +440,46 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   range.onchange=()=>{if(resume){resume=false;run();}};
   motion.addEventListener('change',showStatus);
-  let touch,wheelTimer,locked=false,delta=0;
+  let touch,wheelTimer,locked=false,delta=0,travel=0;
   const player=$('qPlayer');
   function drag(y){
-    if(motion.matches)return;
+    travel=y;
+    if(motion.matches&&y)return;
+    $('qBehind').classList.toggle('dragging',!!y);
     if(y){
       const r=feed.at(track.reel?(y<0?1:-1):0);
       $('qBehind').style.backgroundImage='url("assets/quran/'+r.scene+'.jpg")';
     }
+    $('qBehind').style.transform=mobile.active&&y?'translateY('+(y-Math.sign(y)*player.clientHeight)+'px)':'';
     for(const el of [video,$('qVerse')]) el.style.transform=y?'translateY('+y+'px)':'';
   }
   player.addEventListener('touchstart',e=>{
+    ignoreTapUntil=0;
     touch=e.target.closest('button,input,a')||e.touches.length!==1?null:e.touches[0];
   },{passive:true});
   player.addEventListener('touchmove',e=>{
     if(!touch||e.touches.length!==1){touch=null;drag(0);return;}
-    const dy=e.touches[0].clientY-touch.clientY;
-    if(Math.abs(dy)>10)drag(Math.sign(dy)*Math.min(player.clientHeight*.5,Math.abs(dy)*.6));
+    const dy=e.touches[0].clientY-touch.clientY,dx=e.touches[0].clientX-touch.clientX;
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){
+      ignoreTapUntil=Date.now()+400;
+      drag(Math.sign(dy)*Math.min(player.clientHeight*.85,Math.abs(dy)*(mobile.active ? .92 : .6)));
+    }else if(travel)drag(0);
   },{passive:true});
   player.addEventListener('touchcancel',()=>{touch=null;drag(0);});
   player.addEventListener('touchend',e=>{
     if(!touch) return;
     const x=e.changedTouches[0].clientX-touch.clientX, y=e.changedTouches[0].clientY-touch.clientY;
+    const offset=travel;
     drag(0);
-    if(Math.abs(y)>48 && Math.abs(y)>1.35*Math.abs(x)) {if(e.cancelable) e.preventDefault();step(y<0?1:-1,true);}
+    if(Math.abs(y)>48 && Math.abs(y)>1.35*Math.abs(x)) {
+      ignoreTapUntil=Date.now()+400;
+      if(e.cancelable)e.preventDefault();
+      step(y<0?1:-1,true,offset);
+    }
     touch=null;
   },{passive:false});
   player.addEventListener('wheel',e=>{
-    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||sheet.open)return;
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||sheet.open||mobile.visible)return;
     e.preventDefault();
     clearTimeout(wheelTimer);
     wheelTimer=setTimeout(()=>{locked=false;delta=0;},170);
@@ -449,7 +487,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!locked&&Math.abs(delta)>=40){locked=true;step(delta>0?1:-1);}
   },{passive:false});
   document.addEventListener('keydown',e=>{
-    if(sheet.open||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(sheet.open||mobile.visible||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
     if(e.code==='Space'){e.preventDefault(); $('qPlay').click();}
     if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1);}
   });
@@ -521,9 +559,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     show(filter);
   }
   function bringPlayer(){
-    if($('qPlayer').getBoundingClientRect().top<0) $('qPlayer').scrollIntoView({block:'start'});
+    if(!mobile.active&&$('qPlayer').getBoundingClientRect().top<0) $('qPlayer').scrollIntoView({block:'start'});
   }
   $('qToWords').onclick=()=>{
+    if(mobile.active){tab='Follow';mobile.open('study');return;}
     tab='Learn';
     renderTab();
     $($('qLearn').hidden?'qFollow':'qLearn').focus({preventScroll:true});
@@ -559,13 +598,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     const due=Q.queue(state.cards);
     $('qReview').textContent=review+(due.length?' · '+due.length:'');
     const related=Q.listFor(track.id).filter(m=>m.refs.some(([id,n])=>id===track.id&&track.cues.some(c=>c.n===n)));
-    $('qLearn').hidden=!related.length;
-    const activeTab=tab==='Learn'&&!related.length?'Follow':tab;
-    $('qToWords').firstChild.nodeValue=related.length?tr('Practice','练习','تدرّب'):tr('Read','跟读','اقرأ');
+    $('qLearn').hidden=!mobile.active&&!related.length;
+    $('qLearn').textContent=mobile.active?tr('Listen','听辨','الاستماع'):tr('Word connections','对照听辨','روابط الكلمات');
+    const activeTab=tab==='Learn'&&$('qLearn').hidden?'Follow':tab;
+    if(!mobile.active)$('qToWords').firstChild.nodeValue=related.length?tr('Practice','练习','تدرّب'):tr('Read','跟读','اقرأ');
     for(const name of ['Learn','Follow','Review']){
       const b=$('q'+name);
       b.setAttribute('aria-pressed',activeTab===name);
       b.onclick=()=>{
+        if(mobile.visible){
+          if(playing)pauseMain();
+          $('qDrawer').scrollTop=0;
+        }
         tab=name;
         const url=new URL(location.href);
         if(name==='Review')url.searchParams.set('mode','review');
@@ -575,6 +619,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       };
     }
     const body=$('qBody');
+    if(mobile.active&&(!mobile.visible||$('qDrawer').dataset.view!=='study')){
+      body.replaceChildren();
+      return;
+    }
     const address=track.kind==='surah'?'https://quran.com/'+track.id:'https://opendua.org/dua/'+track.slug;
     if(activeTab==='Follow'){
       body.innerHTML=`<div class="q-meta">${tr('Tap a line to hear it on its own.','轻点一行，单独听这一句。','انقر على السطر لسماعه منفردًا.')}
@@ -584,6 +632,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           <span>${c.n||icon('play')}</span><span>${ar(c.ar)}<small>${studyHint(c)}</small></span>
         </button>`).join('')}</div>`;
       for(const b of body.querySelectorAll('[data-line]')) b.onclick=()=>{
+        if(mobile.visible&&playing&&current.n===+b.dataset.line){pauseMain();return;}
         pauseMain();
         trilogy=false;
         position=track.cues.find(c=>c.n===+b.dataset.line).start;
@@ -620,6 +669,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       };
       return;
     }
+    if(!related.length)return window.quranRecognize({body,track,current,dialog,excerpt,tr,icon,stopAux});
     if(!related.includes(selected)) {selected=related[0];context=0;}
     const m=selected;
     const pair=Q.pair(m,track.id,context,track.cues);
@@ -633,7 +683,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div class="q-actions"><button id="qListen" class="q-primary">${icon('audio')}${Q.target(m,'listen',pair)==='endings'?endingLabel:listen}</button>
       <button id="qRecall">${recall} ${icon('arrow')}</button></div>
       <div class="q-meta"><span>${credit(track)}</span><a href="#qCredits" id="qMore">${tr('Sources','出处','المصادر')}</a></div>`;
-    $('qMore').onclick=()=>{$('qCredits').open=true;};
+    $('qMore').onclick=e=>{
+      if(mobile.active){e.preventDefault();stopAux();mobile.open('menu');}
+      $('qCredits').open=true;
+      if(mobile.active)$('qCredits').scrollIntoView({block:'start'});
+    };
     for(const b of body.querySelectorAll('[data-motif]')) b.onclick=()=>{selected=related.find(x=>x.id===b.dataset.motif);context=0;renderTab();};
     for(const b of body.querySelectorAll('[data-ref]')) b.onclick=()=>excerpt(pair[b.dataset.ref],b);
     for(const b of body.querySelectorAll('[data-jump]')) b.onclick=()=>{
@@ -713,7 +767,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) pauseMain();
-    else if(!sheet.open){picks.sync();measuring();nowPanel.paint();if(tab==='Review')renderTab();}
+    else if(!sheet.open){picks.sync();measuring();nowPanel.paint();if(tab==='Review')renderTab();if(preview)showStatus();}
   });
   window.addEventListener('pagehide',pauseMain);
   let updatedMinute=Math.floor(Date.now()/60000);
@@ -729,7 +783,37 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     }
   },15000);
+  const mobile=window.quranMobile({tr,lang,icon,svg,openLibrary:library,renderTab,
+    suspend(){
+      const snapshot={playing,preview,trilogy,looping};
+      pauseMain();
+      snapshot.position=position;
+      return snapshot;
+    },
+    restore(snapshot){
+      position=snapshot.position;
+      trilogy=snapshot.trilogy;
+      looping=snapshot.looping;
+      syncLine();
+      if(snapshot.playing&&!document.hidden&&!sheet.open)run();
+      else{preview=snapshot.preview&&mobile.active;showStatus();}
+    },
+    onClose(){
+      pauseMain();
+      if(tab==='Review'){tab='Learn';syncUrl();}
+      if(mobile.active)$('qBody').replaceChildren();
+    },
+    onLayout(active){
+      if(!active){
+        preview=false;
+        $('qToWords').innerHTML=tr('Practice','练习','تدرّب')+icon('down');
+      }
+      if(current){renderTab();showStatus();}
+    }
+  });
+  mobile.init();
   syncTrack();
+  preview=mobile.active&&!navigator.connection?.saveData;
   showStatus();
   if(!query.has('verse'))syncUrl();
   if(['saved','highlights','all'].includes(query.get('mode')))library(query.get('mode'));
@@ -737,5 +821,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(query.get('mode')==='times')nowPanel.settings();
   if(query.get('mode')==='tune')nowPanel.tune();
   if(requested||query.has('clip'))remember();
-  if(tab==='Review')$('qReview').scrollIntoView({block:'center'});
+  if(tab==='Review'){
+    if(mobile.active)mobile.open('study');
+    else $('qReview').scrollIntoView({block:'center'});
+  }
 });

@@ -7,7 +7,7 @@
     const places={makkah:tr('Makkah','麦加','مكة'),madinah:tr('Madinah','麦地那','المدينة'),
       hajj:tr('Pilgrimage','朝觐与副朝','الحج والعمرة')};
     const gallery=tr('On location','圣地实拍','مشاهد من الحرمين');
-    const location=tr('Scenes','实拍','مشاهد');
+    const location=tr('Browse scenes','看实拍','تصفّح المشاهد');
     const notice=tr('Footage trimmed, cropped, color adjusted and muted. Recitations are separate recordings.',
       '实拍经节选、竖屏裁切、调色和静音处理。诵读使用独立录音。','قُصّت المشاهد وعُدّلت ألوانها وكُتم صوتها. التلاوات من تسجيلات مستقلة.');
     const pin=svg('<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>');
@@ -30,7 +30,7 @@
       current=scene;
       const p=shots[scene]?.place;
       const name=p==='hajj'?tr('Pilgrims','巡礼','الحجاج'):places[p]||location;
-      label.innerHTML=pin+'<span>'+name+'</span>';
+      label.innerHTML=(p?pin:svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/>'))+'<span>'+name+'</span>';
       label.title=gallery;
       label.setAttribute('aria-label',name+' · '+gallery);
       document.getElementById('qPlayer').classList.toggle('on-location',!!p);

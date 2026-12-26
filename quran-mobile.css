@@ -1,0 +1,164 @@
+/* Full viewport on phones. The desktop workspace keeps its normal page scroll. */
+/* Cover the navigation while the deferred catalog loads. Leave the plain
+   page accessible if scripts are disabled or the request fails. */
+@media (scripting:enabled) and (max-width:760px), (scripting:enabled) and (max-width:1024px) and (max-height:540px) and (orientation:landscape){
+  #qDesk:empty:before{
+    content:"";position:fixed;inset:0;z-index:1000;
+    background:linear-gradient(#06151e70,#06151eb0),#06151e url("assets/quran/px38255864.jpg") center/cover;
+    animation:loading-fallback 0s 12s forwards
+  }
+  @keyframes loading-fallback{to{visibility:hidden}}
+}
+html:not(.q-immersive) #qPlayer :is(#qHome,#qOptions,#qRail,.q-mobile-label){display:none}
+html.q-immersive,.q-immersive body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#06151e}
+.q-immersive :is(.site-header,#site-footer,#qDesk>.q-panel){display:none}
+.q-immersive #quranApp{width:100%;height:100%;margin:0;padding:0;min-height:0}
+.q-immersive #qDesk{display:block;width:100%;height:100vh;height:100dvh}
+.q-immersive #qDesk #qPlayer{
+  --edge:clamp(16px,5vw,28px);
+  --start:max(var(--edge),env(safe-area-inset-left));
+  --end:max(var(--edge),env(safe-area-inset-right));
+  --foot:max(14px,env(safe-area-inset-bottom));
+  position:relative;inset:auto;width:100%;height:100%;max-height:none;aspect-ratio:auto;
+  border-radius:0;box-shadow:none;touch-action:pinch-zoom;overflow:clip;container-type:size;
+  background:#0a1a25;
+}
+html.q-immersive[dir=rtl] #qDesk #qPlayer{--start:max(var(--edge),env(safe-area-inset-right));--end:max(var(--edge),env(safe-area-inset-left))}
+.q-immersive #qPlayer:after{
+  background:linear-gradient(to bottom,#02111bd6 0%,#07192970 18%,#06162454 34%,#0616240c 50%,#04121d1a 57%,#03111d8a 74%,#02101af2 100%)
+}
+.q-immersive #qPlayer.on-location:after{background:linear-gradient(#02111bd9,#07192994 20%,#04132187 33%,#05132018 49%,#04132128 57%,#04111ba6 75%,#020b12f5)}
+/* The off-screen poster must never create a scrollable second viewport
+   when a bottom control receives focus. */
+.q-immersive #qBehind{opacity:0}
+.q-immersive #qBehind.dragging{opacity:1}
+.q-immersive #quranApp:has(dialog[open]) #qTip{visibility:hidden}
+.q-immersive #qSwipe{inset:0;touch-action:pinch-zoom}
+.q-immersive .q-top{
+  position:absolute;inset-block-start:max(12px,env(safe-area-inset-top));inset-inline:calc(var(--start) - 8px) calc(var(--end) - 8px);
+  padding:0;gap:8px;z-index:2;pointer-events:none
+}
+.q-immersive .q-top>*{pointer-events:auto}
+.q-immersive .q-top button,.q-immersive #qHome{background:transparent;color:white;display:grid;place-items:center;min-width:44px;min-height:44px}
+.q-immersive #qHome .icon,.q-immersive #qOptions .icon{width:27px;height:27px;filter:drop-shadow(0 1px 3px #02152266)}
+html.q-immersive[dir=rtl] #qHome .icon{transform:scaleX(-1)}
+.q-immersive #qPlayer #qLibrary{font-size:16px;font-weight:650;text-shadow:0 1px 5px #00101da1;gap:7px}
+.q-immersive #qLibrary>svg:first-child{display:none}
+.q-immersive #qVerse,.q-immersive #qVerse.long{
+  inset:14% 6% auto;height:31%;gap:14px;text-shadow:0 2px 6px #061628bb,0 1px 18px #06162880
+}
+.q-immersive #qVerse #qText{font-size:clamp(27px,min(9.1cqw,5.1cqh),44px);line-height:1.65}
+.q-immersive #qVerse.medium #qText{font-size:clamp(23px,min(7.8cqw,4.2cqh),38px)}
+.q-immersive #qVerse.long #qText{font-size:clamp(19px,min(6.1cqw,3.35cqh),31px);line-height:1.6}
+.q-immersive #qVerse p{font-size:clamp(15px,4.4cqw,20px);font-weight:510;line-height:1.45}
+.q-immersive #qVerse.long p{font-size:clamp(14px,4cqw,18px)}
+.q-immersive #qTip{
+  inset-block-start:52%;font-size:13px;background:#06151ebb;display:flex;align-items:center;gap:7px;animation:none
+}
+.q-immersive #qTip::before{content:none}
+.q-immersive #qTip svg{width:16px;height:16px}
+.q-immersive #qRail{position:absolute;inset-inline-end:calc(var(--end) - 5px);bottom:calc(var(--foot) + 164px);display:grid;gap:12px}
+.q-immersive #qPlayer #qRail button{flex-direction:column;gap:4px;padding:5px 3px;min-width:48px;border-radius:14px;font-size:12px;font-weight:550;text-shadow:0 1px 4px #00101c}
+.q-immersive #qRail .icon{width:27px;height:27px;filter:drop-shadow(0 1px 4px #03162588)}
+.q-immersive #qRail [aria-pressed=true]{color:#ffdfa7}
+.q-immersive #qHide[aria-pressed=true]:after{margin-block-end:21px}
+.q-immersive .q-base{
+  position:absolute;inset-inline:var(--start) var(--end);bottom:var(--foot);display:grid;
+  grid-template-columns:44px 44px minmax(0,1fr) 44px 44px;
+  grid-template-areas:"where where where where where" "title title title study study" "play progress progress prev next";
+  align-items:center;row-gap:3px;pointer-events:none
+}
+.q-immersive .q-base :is(button,input){pointer-events:auto}
+.q-immersive .q-stream{grid-area:where;justify-content:start;gap:10px;max-width:calc(100% - 50px)}
+.q-immersive #qPlayer .q-stream #qLocation{padding:0;min-height:36px;font-size:14px;color:white;text-shadow:0 1px 4px #001522}
+.q-immersive #qNumber{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;color:#ffe7bd}
+.q-immersive #qNumber:not(:empty){padding-inline-start:10px;border-inline-start:1px solid #fff6}
+.q-immersive .q-caption{grid-area:title;min-width:0}
+.q-immersive #qPlayer #qTitle{justify-content:flex-start;font-size:clamp(21px,6.2cqw,30px);font-weight:700;padding-inline-end:12px;line-height:1.24;text-shadow:0 1px 5px #0616289c}
+.q-immersive #qPlayer #qToWords{
+  grid-area:study;margin:0;display:flex;gap:7px;justify-self:end;font-size:15px;font-weight:680;
+  padding:0 13px;min-height:44px;white-space:nowrap;background:#fff6e5;color:#142f2d;box-shadow:0 3px 16px #07141c26
+}
+.q-immersive #qToWords .icon{width:18px;height:18px}
+.q-immersive .q-range{grid-area:progress;min-width:0;gap:7px;height:48px;color:#fff;font-size:12px}
+.q-immersive #qSeek{height:44px;width:100%;touch-action:pan-y}
+.q-immersive .q-controls{display:contents}
+.q-immersive #qPlayer #qPlay{grid-area:play;width:44px;height:44px;background:transparent;color:#fff;justify-content:start}
+.q-immersive #qPlayer #qPlay .icon{height:26px;width:26px}
+.q-immersive #qPrev{grid-area:prev}
+.q-immersive #qNext{grid-area:next}
+.q-immersive #qPlayer #qNext,.q-immersive #qPlayer #qPrev{justify-content:end}
+html.q-immersive[dir=rtl] .q-base{
+  grid-template-areas:"where where where where where" "title title title study study" "next prev progress progress play"
+}
+.q-immersive #qPlayer #qError{z-index:3}
+.q-immersive #qPlayer button:active{opacity:.72}
+@media(max-height:690px){
+  .q-immersive #qRail{bottom:calc(var(--foot) + 141px);gap:4px}
+  .q-immersive #qRail .icon{width:23px;height:23px}
+  .q-immersive #qPlayer #qRail button{font-size:11px;gap:2px;padding:3px 2px}
+  .q-immersive #qVerse,.q-immersive #qVerse.long{gap:6px;inset-block-start:12%}
+  .q-immersive #qTip{inset-block-start:51%;font-size:12px;padding:7px 10px}
+  .q-immersive #qPlayer #qTitle{font-size:19px}
+  .q-immersive #qVerse.long #qText{font-size:clamp(16px,3.1cqh,20px)}
+  .q-immersive #qVerse.long p{font-size:13px}
+}
+@media(max-height:560px) and (orientation:portrait){
+  .q-immersive #qRail span{display:none}
+  .q-immersive #qRail{gap:2px}
+  .q-immersive #qVerse,.q-immersive #qVerse.long{inset-block-start:14%}
+  .q-immersive #qVerse p{font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .q-immersive #qPlayer video,.q-immersive #qBehind{object-fit:contain;background-size:contain;background-repeat:no-repeat}
+  .q-immersive .q-top{inset-block-start:max(3px,env(safe-area-inset-top))}
+  .q-immersive #qRail{inset-block-start:50%;bottom:auto;transform:translateY(-50%);gap:4px}
+  .q-immersive #qVerse,.q-immersive #qVerse.long{inset:15% 12% auto;height:40%}
+  .q-immersive #qVerse #qText,.q-immersive #qVerse.medium #qText{font-size:22px}
+  .q-immersive #qVerse.long #qText{font-size:18px;line-height:1.38}
+  .q-immersive #qVerse p,.q-immersive #qVerse.long p{font-size:14px}
+  .q-immersive .q-base{row-gap:0;bottom:max(4px,env(safe-area-inset-bottom))}
+  .q-immersive #qPlayer #qTitle{font-size:19px}
+  .q-immersive #qPlayer .q-stream #qLocation{min-height:30px}
+  .q-immersive #qTip,.q-immersive #qRail span{display:none}
+}
+/* Native modal drawers leave focus and scrolling inside the active layer. */
+#qDrawer{
+  width:min(100%,620px);max-width:none;border:none;border-radius:24px 24px 0 0;
+  background:var(--paper);color:var(--ink);margin:auto auto 0;padding:0;overflow:auto;
+  max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px));
+  overscroll-behavior:contain;scroll-padding-top:72px
+}
+#qDrawer::backdrop{background:#03141b80}
+#qDrawerBar{position:sticky;top:0;background:var(--paper);padding:23px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2;touch-action:none}
+#qGrip{position:absolute;top:9px;left:50%;margin-left:-18px;width:36px;height:4px;border-radius:4px;background:#d2d5cf}
+#qDrawerHeading{font:700 22px/1.32 var(--sans);overflow-wrap:anywhere}
+#qDrawerClose{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none;background:var(--soft)}
+#qStudyPane,#qMenuPane{padding:0 max(20px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#qStudyPane{min-height:min(43dvh,360px)}
+#qStudyPane>.q-tabs{justify-content:space-around;gap:6px}
+#qStudyPane>.q-tabs button{font-size:15px;flex:1}
+#qStudyPane .q-line[aria-current=true]{background:#e8eee7;border-radius:12px;border:0;padding:12px 10px}
+#qStudyPane .q-line>span+span{min-width:0}
+#qStudyPane .q-line[aria-pressed=true]>span:first-child{font-size:0}
+#qStudyPane .q-line[aria-pressed=true]>span:first-child svg{display:none}
+#qStudyPane .q-line[aria-pressed=true]>span:first-child:before{content:"";width:10px;height:12px;border-inline:3px solid currentColor}
+#qDrawer .q-meta a{flex:none}
+.q-immersive #qSheet .q-sheet-head{position:sticky;top:-20px;background:var(--paper);z-index:1;padding-block:6px}
+#qStudyPane .q-text-list{margin-top:14px}
+#qStudyPane .q-note{margin-block:18px}
+#qStudyPane .q-actions{margin-top:14px}
+#qMenuPane #qNow{margin:12px 0}
+#qMenuPane .q-ear-link{margin:18px 0}
+#qMenuPane #qCredits{margin-top:4px}
+#qSettingsRow,#qMenuLinks,#qLocaleRow,.q-mobile-home,#qSettingsRow button,#qMenuLinks button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-size:15px;font-weight:600
+}
+#qSettingsRow,#qMenuLinks,#qLocaleRow,.q-mobile-home{border-bottom:1px solid var(--line)}
+#qMenuLinks button,#qSettingsRow button{color:var(--pine)}
+#qSettingsRow #qAuto[aria-pressed=true]:after{background:radial-gradient(circle at 20px,#fff 5px,transparent 6px),var(--pine)}
+#qLocaleRow select{font-size:16px;border:0;background:var(--paper);color:var(--pine);padding:8px}
+@media(prefers-reduced-motion:no-preference){
+  #qDrawer[open]{animation:drawer-up .22s cubic-bezier(.2,.72,.18,1)}
+  @keyframes drawer-up{from{transform:translateY(32px);opacity:0}to{transform:translateY(0);opacity:1}}
+}

@@ -5,7 +5,7 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const fs=require('node:fs'),path=require('node:path');
 const file=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
-async function player(t,query='lang=zh&reel=94-5-6',opts={}){
+async function player(t,query='lang=zh&reel=94-5-6',opts={},mobile=false){
   const errors=[],requests=[],geo=[],audio=[],ticks=[];
   const vc=new VirtualConsole();
   vc.on('jsdomError',e=>errors.push(e));
@@ -17,12 +17,13 @@ async function player(t,query='lang=zh&reel=94-5-6',opts={}){
   w.Date.now=()=>now;
   w.Math.random=()=>((seed=seed*16807%2147483647)/2147483647);
   w.setInterval=fn=>ticks.push(fn);
-  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  const screen={matches:mobile,addEventListener(type,fn){this.change=fn;}};
+  w.matchMedia=rule=>rule.includes('max-width: 760px')?screen:{matches:false,addEventListener(){}};
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
-  w.HTMLMediaElement.prototype.play=async()=>{};
-  w.HTMLMediaElement.prototype.pause=()=>{};
+  w.HTMLMediaElement.prototype.play=async function(){this.dataset.motion='playing';};
+  w.HTMLMediaElement.prototype.pause=function(){this.dataset.motion='paused';};
   w.requestAnimationFrame=()=>1;
   w.cancelAnimationFrame=()=>{};
   w.fetch=async url=>{requests.push(url);return {ok:true,arrayBuffer:async()=>url};};
@@ -50,6 +51,17 @@ async function player(t,query='lang=zh&reel=94-5-6',opts={}){
   const select=(s,v)=>{const e=$(s);e.value=v;assert.equal(e.value,v);e.dispatchEvent(new w.Event('change',{bubbles:true}));};
   const read=k=>JSON.parse(w.localStorage.getItem(k));
   return {w,d,$,all,geo,click,select,read,requests,audio,
+    resize:on=>{screen.matches=on;screen.change();},
+    async swipe(y,{x=0,on='#qSwipe',cancel=false}={}){
+      const send=(type,clientX,clientY)=>{
+        const event=new w.Event('touch'+type,{bubbles:true,cancelable:true});
+        const points=[{clientX,clientY}];
+        return $(on).dispatchEvent(Object.assign(event,{touches:type==='start'||type==='move'?points:[],changedTouches:points}));
+      };
+      send('start',100,300);send('move',100+x,300+y);
+      const consumed=!send(cancel?'cancel':'end',100+x,300+y);
+      await flush();assert.deepEqual(errors,[]);return consumed;
+    },
     key:()=>new URL(w.location.href).searchParams.get('reel'),
     profile:()=>read(w.QuranPicks.profileKey),place:()=>read(w.QuranPicks.locationKey),
     listen:n=>{seconds+=n;},finish:async()=>{const a=audio.at(-1);seconds+=a.length;a.onended();await flush();},
@@ -293,7 +305,7 @@ for(const lang of ['zh','ar','en'])test(lang+' • location gallery shows credit
 test('Quran styles close all blocks and queries',()=>{
   const {tokenize}=require('@csstools/css-tokenizer');
   const {parseListOfComponentValues}=require('@csstools/css-parser-algorithms');
-  for(const name of ['quran.css','quran-now.css']){
+  for(const name of ['quran.css','quran-now.css','quran-mobile.css']){
     const css=file(name);
     const opts={onParseError(e){
       const line=css.slice(0,e.sourceStart).split('\n').length;
@@ -317,4 +329,115 @@ test('OD-187 reserves the first column for playback with or without the listenin
     assert.equal(w.getComputedStyle($('#qPlayer')).gridArea,'player');
     assert.equal(w.getComputedStyle($('.q-panel')).gridArea,'study');
   }
+});
+
+test('Phone opens on a silent clip, changes exactly once per swipe and rewinds through history',async t=>{
+  const {d,$,key,audio,click,profile,swipe}=await player(t,'lang=zh&reel=1-1-4',{},true);
+  assert.ok(d.documentElement.classList.contains('q-immersive'));
+  assert.equal($('#qScene').dataset.motion,'playing');
+  assert.equal($('#qScene').hasAttribute('muted'),true);
+  assert.equal(audio.length,0);assert.equal(profile(),null);
+  assert.equal($('#qDrawer').open,false);
+  assert.equal($('#qBody').childElementCount,0);
+  const first=key();
+  assert.equal(await swipe(-15),false);
+  assert.equal(await swipe(-80,{x:165}),false);
+  assert.equal(await swipe(-145,{on:'#qSeek'}),false);
+  assert.equal(await swipe(-135,{cancel:true}),false);
+  assert.equal(key(),first);assert.equal(audio.length,0);
+  assert.ok(await swipe(-160));
+  const second=key();
+  assert.notEqual(second,first);
+  assert.equal(audio.length,1);
+  await click('#qSwipe'); // Synthetic click produced by a swipe must not pause playback.
+  assert.equal($('#qPlay').getAttribute('aria-label'),'暂停');
+  assert.equal($('#qTip').hidden,true);
+  assert.ok(await swipe(-120));assert.notEqual(key(),second);
+  assert.ok(await swipe(118));assert.equal(key(),second);
+  assert.ok(await swipe(193));assert.equal(key(),first);
+  assert.equal(audio.filter(a=>!a.stopped).length,1);
+});
+
+test('Phone study suspends playback, isolates one line, and resumes exactly where the clip was left',async t=>{
+  const {w,$,key,click,audio,listen,finish,swipe}=await player(t,'lang=zh&reel=1-1-4',{},true);
+  await click('#qSwipe');
+  const original=audio.at(-1);
+  listen(3);
+  await click('#qToWords');
+  assert.equal(original.stopped,true);
+  assert.equal($('#qScene').dataset.motion,'paused');
+  assert.equal($('#qFollow').getAttribute('aria-pressed'),'true');
+  assert.equal($('#qDrawerHeading').textContent,$('#qTitle').textContent);
+  const second='[data-line="2"]';
+  await click(second);
+  assert.equal($(second).getAttribute('aria-pressed'),'true');
+  await finish();assert.equal($(second).getAttribute('aria-pressed'),'false');
+  assert.equal(key(),'1-1-4');
+  await click('#qLearn');assert.ok($('#qListen'));
+  await click('#qListen');assert.ok($('#qSheet').open);await click('#qClose');
+  assert.ok($('#qDrawer').open);
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+  assert.equal(key(),'1-1-4');
+  await swipe(97,{on:'#qDrawerBar'});
+  assert.equal($('#qDrawer').open,false);
+  assert.equal($('#qBody').childElementCount,0);
+  assert.equal(audio.at(-1).from,original.from+3);
+  assert.equal($('#qScene').dataset.motion,'playing');
+  await click('#qPlay');await click('#qToWords');await click('#qDrawerClose');
+  assert.equal($('#qPlay').getAttribute('aria-label'),'播放');
+});
+
+test('Phone menu preserves recommendations, shortcuts and a single set of controls on resize',async t=>{
+  const {w,$,all,key,click,resize}=await player(t,'lang=zh&reel=OD-187&mode=review',{},true);
+  assert.ok($('#qDrawer').open);
+  assert.equal($('#qReview').getAttribute('aria-pressed'),'true');
+  await click('#qDrawerClose');assert.equal(new URL(w.location.href).searchParams.has('mode'),false);
+  await click('#qOptions');await click('#qMode');
+  assert.ok($('#qSheet').open);await click('#qClose');
+  await click('#qAuto');assert.equal($('#qAuto').getAttribute('aria-pressed'),'false');
+  await click('#qpNext');
+  assert.notEqual(key(),'OD-187');assert.equal($('#qDrawer').open,false);
+  await click('#qToWords');resize(false);
+  assert.equal($('#qDrawer').open,false);
+  assert.ok($('.q-panel #qFollow'));assert.ok($('.q-top #qFav'));assert.ok($('.q-panel #qNow'));
+  assert.ok($('#qDesk>.q-ear-link'));assert.ok($('#qBody').childElementCount);
+  resize(true);resize(false);resize(true);
+  for(const id of ['qFollow','qFav','qLocation','qAuto','qNow','qToWords','langSelect'])assert.equal(all('#'+id).length,1,id);
+  assert.equal($('#qAuto').getAttribute('aria-pressed'),'false');
+  await click('#qOptions');await click('#qMySaved');assert.ok($('#qSheet').open);
+});
+
+for(const [lang,label] of [['zh','学习'],['en','Study'],['ar','تعلّم']]){
+  test(lang+' • phone clips without a word lesson offer listening with exact source text',async t=>{
+    const {w,$,all,click,key,finish}=await player(t,'lang='+lang+'&reel=2-255-255',{},true);
+    assert.equal($('#qToWords').textContent,label);
+    await click('#qToWords');await click('#qLearn');await click('#qRecognize');
+    const target=w.QuranCatalog.find(x=>x.id==='2').cues.find(c=>c.n===255);
+    const choices=all('#qAnswers [data-answer]');
+    assert.equal(choices.length,2);
+    assert.ok(choices.every(b=>b.disabled));
+    assert.notEqual(choices[0].textContent,choices[1].textContent);
+    await finish();
+    assert.ok(choices.every(b=>!b.disabled));
+    await click('[data-answer="'+choices.find(b=>b.textContent===target.ar).dataset.answer+'"]');
+    assert.equal($('#qAnswers').textContent,target.ar);
+    await click('#qClose');assert.ok($('#qDrawer').open);await click('#qDrawerClose');
+    assert.equal(key(),'2-255-255');
+  });
+}
+
+test('Mobile auto-advance waits for recitation and stays paused during practice',async t=>{
+  const {key,$,click,finish,audio,listen}=await player(t,'lang=zh&reel=OD-187',{},true);
+  await click('#qSwipe');
+  listen(1);
+  await click('#qToWords');await click('#qFollow');await click('.q-line');
+  await finish();
+  assert.equal(key(),'OD-187');
+  assert.ok($('#qDrawer').open);
+  await click('#qDrawerClose');
+  assert.equal(audio.at(-1).from,1);
+  await finish();
+  assert.notEqual(key(),'OD-187');
+  assert.equal($('#qPlay').getAttribute('aria-label'),'暂停');
+  assert.equal($('#qDrawer').open,false);
 });
