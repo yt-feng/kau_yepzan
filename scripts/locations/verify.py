@@ -11,6 +11,10 @@ SITE = 'https://tiktalk.ac/'
 
 def verify(path):
     data = (ROOT/path).read_bytes()
+    # Cloudflare rewrites the contact email and appends a script in the footer.
+    # Compare the whole document head and main player, including script versions.
+    if path=='quran.html':
+        data=data[:data.index(b'</main>')+7]
     for attempt in range(3):
         url = SITE+path
         if attempt: url += '?v=verify-'+str(attempt)
@@ -19,7 +23,8 @@ def verify(path):
           '--write-out','%{stderr}%{http_code} %{content_type}',url],capture_output=True)
         info = req.stderr.decode().strip()
         if req.returncode==0 and info.startswith('200 '):
-            if req.stdout==data and (not path.endswith('.mp4') or 'video/mp4' in info):
+            same = req.stdout.startswith(data) if path=='quran.html' else req.stdout==data
+            if same and (not path.endswith('.mp4') or 'video/mp4' in info):
                 return len(data)
             info += ' content differs'
         if '403' in info or attempt==2:
