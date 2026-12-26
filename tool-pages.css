@@ -76,3 +76,21 @@
   .phrase-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
   .phrase-item { padding:17px; }
 }
+
+/* Compare complete phrases without leaving the dictionary. */
+.hear-topics { display:grid; gap:0 26px; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:22px 28px; border-top:1px solid var(--line); }
+.hear-topics h2 { grid-column:1/-1; }
+.hear-topics a { font-weight:600; color:var(--green); padding-block:12px; line-height:1.55; text-decoration:underline; text-underline-offset:4px; }
+.hear-pair { scroll-margin-top:5rem; margin-block:26px; padding-block-start:22px; border-top:1px solid var(--line); }
+.hear-pair h2,.hear-topics h2 { font-size:clamp(21px,3vw,27px); line-height:1.35; margin:0; }
+.hear-pair>p { font-size:17px; line-height:1.7; margin:12px 0 18px; }
+.hear-pair>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.hear-cue { display:flex; gap:13px; align-items:start; padding:18px 16px 8px; background:white; border:1px solid var(--line); border-radius:14px; }
+.hear-cue bdi[lang="zh"] { font-weight:650; font-size:21px; }
+.hear-cue bdi[lang="zh-Latn"] { color:var(--red); }
+.hear-cue small { display:block; font-size:16px; }
+.hear-cue .tool-link { font-size:14px; line-height:1.6; margin:0; }
+@media(max-width:720px) {
+  .hear-topics,.hear-pair>div { grid-template-columns:1fr; }
+  .hear-topics a+a { border-top:1px solid var(--line); }
+}

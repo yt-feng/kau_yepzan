@@ -54,7 +54,12 @@
   document.addEventListener('prerenderingchange',visible);
 
   const inResults = target => seen.has('result') && target.closest?.('#results');
+  const pairPlayed = new Set();
   function sound(target) {
+    if (page === 'term' && target.closest?.('[data-pair]')) {
+      pairPlayed.add(target);
+      if (pairPlayed.size === 2) record('both_clips');
+    }
     record('audio');
     if (inResults(target)) record('result_audio');
   }
@@ -100,6 +105,7 @@
   document.addEventListener('click',e=>{
     const link = e.target.closest?.('a[href]');
     if (!link || link.origin !== location.origin || e.defaultPrevented) return;
+    if (['greeting','wellbeing','thanks'].includes(link.dataset.topic)) record('topic_'+link.dataset.topic);
     const target = link.pathname;
     if (/^\/(?:en|ar)\/watch\/[ce][0-9]+\/$/.test(target) && target !== location.pathname) {
       record('to_video');

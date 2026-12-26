@@ -148,6 +148,34 @@
   const clean = s => study.normalize(s).replace(/[\u0640\u064B-\u065F\u0670؟…]+/g,'').trim();
   const phonetic = s => clean(s).normalize('NFD').replace(/\s/g,'');
   const unmarked = s => s.replace(/[\u0300\u0301\u0304\u030C]/g,'');
+  // A request for a reply is distinct from translating the greeting itself.
+  // Only complete questions can select a fixed, caption-backed example.
+  function reply(query) {
+    const language = study.detect(query);
+    if (from && (from.value !== language || to.value !== 'zh')) return false;
+    const key = clean(query);
+    const en = unmarked(key.normalize('NFD')).replace(/ (?:in chinese|in mandarin)$/,'');
+    const ar = key.replace(/[أإآ]/g,'ا').replace(/بالصينية$/,'بالصيني');
+    let task;
+    if (/^how (?:to|do i|should i) (?:answer|reply to|respond to) ni ?hao$/.test(en) ||
+        /^(?:الرد|كيف ارد) على ني ?هاو$/.test(ar)) task='greeting';
+    if (/^how (?:to|do i|should i) (?:answer|reply to|respond to) ni ?hao ?ma$/.test(en) ||
+        /^(?:الرد|كيف ارد) على (?:كيف حالك بالصيني|ني ?هاو ما)$/.test(ar)) task='wellbeing';
+    if (/^how (?:to|do i|should i) (?:answer |answer to |reply |reply to |respond to )xie ?xie(?: ni)?$/.test(en) ||
+        /^(?:الرد|كيف ارد) على شكرا بالصيني$/.test(ar)) task='thanks';
+    if (/^(?:(?:how to say )?hello in chinese on (?:the )?phone|how (?:to|do i) answer the phone)$/.test(en) ||
+        /^(?:كيف ارد على الهاتف|الو) بالصيني$/.test(ar)) task='phone';
+    const template = task && document.getElementById('reply-'+task);
+    if (!template) return false;
+    const entry = template.content.firstElementChild.cloneNode(true);
+    entry.querySelector('[data-pronounce]').hidden = false;
+    results.replaceChildren(entry);
+    translated = entry.querySelector('strong').textContent;
+    status.textContent = t('Suggested response in Mandarin','ردّ مقترح بالصينية');
+    bindCheck(entry.querySelector('.phrase-check'));
+    success(from ? 'phrase_translated' : 'word_found');
+    return true;
+  }
   // Peel off only complete question patterns. The remaining phrase must match
   // an edited entry exactly. Never use a visitor's text in a link.
   function phraseMatch(query, language, dictionary = false) {
@@ -158,7 +186,7 @@
         .replace(/ (?:in chinese|in mandarin|in english|meaning|pronunciation|pinyin)$/, '');
     } else if (language === 'ar') {
       key = key.replace(/^كيف [أا]قول (?:بالصيني(?:ة)? )?/, '')
-        .replace(/ بالصيني(?:ة)?(?: نطق| صوت| بالصوت| كتابة| ترجمة| بالعربي)?$/, '');
+        .replace(/ بالصيني(?:ة)?(?: نطق| صوت| بالصوت| مع النطق| كتابة| ترجمة| بالعربي)?$/, '');
     }
     if (!key) return;
     const inputPinyin = dictionary && phonetic(key);
@@ -376,6 +404,7 @@
     const query = input.value.trim();
     if (!query) return input.focus();
     attempt('start');
+    if (reply(query)) return;
     task = new AbortController();
     if (from) translate(query,task.signal);
     else lookup(query,task.signal);

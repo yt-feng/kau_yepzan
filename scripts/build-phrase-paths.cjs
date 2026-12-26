@@ -1,6 +1,7 @@
 // Use the same subtitle boundaries for pronunciation, watch links and lookup results.
 const {clips} = require('./watch-catalog.cjs');
 const lessons = require('./phrase-lessons.cjs');
+const questions = require('./listening-questions.cjs');
 const entries = lessons.map(lesson => {
   const videos = lesson.clips.map(id => {
     const clip = clips.find(c => c.id === id);
@@ -73,8 +74,7 @@ function views(lang, {t,esc,mixed,word,phrase}) {
       <div role="status" aria-atomic="true"></div>
     </fieldset>`;
   }
-  function listen(e) {
-    const v = primary(e,lang);
+  function listen(e, v = primary(e,lang)) {
     return `<button hidden type="button" class="phrase-sound" data-pronounce="${v.id}" data-start="${v.start}" data-end="${v.end}" aria-pressed="false" aria-label="${t('Listen to','استمع إلى')} ${e.word}">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path d="M8 6v12M16 6v12"/></svg>
     </button>`;
@@ -83,10 +83,41 @@ function views(lang, {t,esc,mixed,word,phrase}) {
     return `<a class="phrase-clip" href="${watch(v)}"><img loading="lazy" alt="" width="46" height="56" src="/assets/chinese/${v.id}.jpg">
       <span>${t('Watch','شاهد')} <bdi lang="zh" dir="ltr">${e.word}</bdi> · <bdi dir="ltr">${time(v)}</bdi><small>${teach(v)}</small></span></a>`;
   }
+  function comparison(e) {
+    const q = questions.find(item=>item.slug===e.slug);
+    if (!q) return '';
+    return `<section id="listening" class="hear-pair" data-pair="${q.key}">
+      <h2>${esc(q.title[lang])}</h2><p>${mixed(q.answer[lang])}</p>
+      <div>${q.pair.map(line=>`<div class="hear-cue">
+        ${listen(line,line.video)}
+        <div>${word(line)}<small>${esc(line[lang])}</small>
+          <a class="tool-link" href="${watch(line.video)}">${t('Video','الفيديو')} · <bdi dir="ltr">${time(line.video)}</bdi> · ${teach(line.video)}</a>
+        </div></div>`).join('')}</div>
+    </section>`;
+  }
+  function routes() {
+    return `<nav class="hear-topics" aria-label="${t('Listen and reply','استمع وردّ')}">
+      <h2>${t('Listen and reply','استمع وردّ')}</h2>
+      ${questions.map(q=>`<a href="${term(q)}#listening" data-topic="${q.key}">${esc(q.title[lang])}</a>`).join('')}
+    </nav>
+    ${questions.flatMap(q=>q.pair.map((line,index)=>{
+      if (!index && q.key !== 'greeting') return '';
+      const key = q.key === 'greeting' && index ? 'phone' : q.key;
+      return `<template id="reply-${key}"><article>
+        <strong dir="ltr" lang="zh">${line.word}</strong> <bdi dir="ltr" lang="zh-Latn">${line.pinyin}</bdi>
+        <p>${mixed(q.answer[lang])}</p>${listen(line,line.video)}
+        <a class="tool-link" href="${watch(line.video)}">${t('Watch','شاهد')} · <bdi dir="ltr">${time(line.video)}</bdi> · ${teach(line.video)}</a>
+        <a class="tool-link" href="${term(q)}#listening">${t('Compare both recordings','قارن بين التسجيلين')}</a>
+        <a class="tool-link" href="${context(q)}">${t('See the conversation','شاهد الحوار')}</a>
+        ${check(q)}
+      </article></template>`;
+    })).join('')}`;
+  }
   function section(dict) {
     const heading = dict ? t('Everyday Mandarin with audio','عبارات صينية بالصوت') :
       t('Chinese phrases in conversation','عبارات صينية بالصوت في مواقف يومية');
-    return `<section class="tool-samples term-bank">
+    return `${routes()}
+    <section class="tool-samples term-bank">
       <h2>${heading}</h2>
       <div class="phrase-grid">${entries.map(e => `
         <article id="example-${e.slug}" class="phrase-item">
@@ -116,6 +147,7 @@ function views(lang, {t,esc,mixed,word,phrase}) {
         <a class="button button-secondary" data-practice href="${practice}">${t('Practice the clip','تدرّب على المقطع')}</a>
       </div>
       <p role="status"></p>
+      ${comparison(e)}
       ${check(e)}
     </section>
     <section class="tool-pair phrase-example">

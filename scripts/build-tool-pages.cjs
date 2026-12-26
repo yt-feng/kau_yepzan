@@ -58,16 +58,21 @@ function render(lang, tool, entry) {
   const here = route(lang, tool, entry);
   const terms = route(lang, 'dictionary');
   const translator = route(lang, 'translate');
-  const title = entry?.phrase ? t(
+  const listenerTitle = {
+    'ni-hao': t('你好 (nǐ hǎo) meaning and pronunciation · Hello in person and on the phone','مرحبًا بالصينية · نطق 你好 والردّ على الهاتف'),
+    'ni-hao-ma': t('How to answer 你好吗 (nǐ hǎo ma) in Chinese · Audio and pinyin','كيف حالك بالصينية مع النطق والردّ · 你好吗'),
+    'bu-ke-qi': t('How to reply to xièxie in Chinese · 不客气 (bú kèqi) with audio','الردّ على شكرًا بالصينية · نطق 不客气 ومعناها')
+  }[entry?.slug];
+  const title = listenerTitle || (entry?.phrase ? t(
     `${entry.word} (${entry.pinyin}) · “${entry.meaning.en}” in Chinese with pronunciation`,
     `${entry.meaning.ar} بالصينية · ${entry.word} مع النطق ومثال`) : entry ? `${entry.word} (${entry.pinyin}) · ${entry.meaning[lang]}` : dict
     ? t('Chinese–English dictionary with pinyin and audio','قاموس صيني إنجليزي مع النطق بالبينين')
-    : t('Chinese, English and Arabic translator','ترجمة من العربية إلى الصينية مع النطق');
+    : t('Chinese, English and Arabic translator','ترجمة من العربية إلى الصينية مع النطق'));
   const lead = entry?.phrase ? entry.note[lang] : entry ? entry[lang] : dict
-    ? t('Look up Chinese characters, pinyin or English. Search lesson words in Arabic too. Hear the word in a conversation and save it for review.',
+    ? t('Look up a word in Chinese, pinyin or English. Hear how it sounds in a short video, then try a reply. Arabic search covers lesson words.',
       'ابحث بالحروف الصينية أو بالبينين أو بالإنجليزية، وابحث في مفردات الدروس بالعربية أيضًا. استمع إلى الكلمة في حوار واحفظها للمراجعة.')
     : t('Translate a lesson phrase, listen to the Chinese and follow the pinyin. For other sentences, use on-device translation in supported browsers.',
-      'ترجم بين العربية والصينية والإنجليزية. استمع إلى «مرحبًا» و«شكرًا» بالصينية واقرأ الحوار بالبينين. تحتاج النصوص خارج الدروس إلى متصفّح يدعم الترجمة على الجهاز.');
+      'ترجم بين العربية والصينية والإنجليزية. استمع إلى «شكرًا» بالصينية ثم جرّب الردّ عليها في موقف جديد. تحتاج النصوص خارج الدروس إلى متصفّح يدعم الترجمة على الجهاز.');
   const crumbs = [['tiktalk','/'],[dict ? dictionary : translate,dict ? terms : translator]];
   if (entry) crumbs.push([entry.word,here]);
   const schema = {'@context':'https://schema.org','@graph':[
@@ -199,13 +204,13 @@ function render(lang, tool, entry) {
   <link rel="stylesheet" href="/styles.css?v=beta-1">
   <link rel="stylesheet" href="/beta.css?v=beta-1">
   <link rel="stylesheet" href="/guides.css?v=1">
-  <link rel="stylesheet" href="/tool-pages.css?v=2">
+  <link rel="stylesheet" href="/tool-pages.css?v=3">
   ${!entry || entry.phrase ? '<link rel="stylesheet" href="/phrase-check.css?v=1">' : ''}
   <script type="application/json" id="phrase-data">${json(paths.data(lang))}</script>
-  <script defer src="/learning-metrics.js?v=1"></script>
+  <script defer src="/learning-metrics.js?v=2"></script>
   <script defer src="/phrase-audio.js?v=2"></script>
   <script type="application/ld+json">${json(schema)}</script>
-  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '4' : 'tt-2'}"></script>`).join('\n  ')}
+  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '5' : 'tt-2'}"></script>`).join('\n  ')}
 </head>
 <body data-public-tool="${entry ? 'word' : tool}">
   <header class="site-header">

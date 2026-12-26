@@ -121,3 +121,68 @@ test('a word, guide and native video each have their own denominator',async t=>{
   assert.deepEqual(clip.events(),['view','video','ended']);
   assert.equal(clip.rows[0].page,'video');
 });
+
+test('visible listening questions link to an exact pair, independent of typed text',async t=>{
+  const paths = require('../scripts/listening-questions.cjs');
+  for (const locale of ['en','ar']) {
+    const hub=open(t,'/'+locale+(locale==='en'?'/dictionary/':'/translate/'));
+    hub.w.addEventListener('click',e=>e.preventDefault());
+    for (const q of paths) {
+      const a=hub.d.querySelector('[data-topic="'+q.key+'"]');
+      assert.equal(a.getAttribute('href'),'/'+locale+'/dictionary/'+q.slug+'/#listening');
+      a.click();
+      const item=open(t,a.pathname);
+      assert.equal(item.d.querySelector('#listening h2').textContent,a.textContent);
+      const buttons = item.d.querySelectorAll('#listening [data-pronounce]');
+      assert.equal(buttons.length,2);
+      for (const [idx,button] of [...buttons].entries()) {
+        const {word,video}=q.pair[idx];
+        assert.equal(button.dataset.pronounce,video.id);
+        const href=button.parentElement.querySelector('a').getAttribute('href');
+        assert.equal(href,'/'+locale+'/watch/'+video.id.toLowerCase()+'/?t='+video.start);
+        const data=read(href.split('?')[0]+'index.html').split('data-seek="'+video.start+'" data-end="'+video.end+'"');
+        assert.ok(data.slice(1).some(x=>x.split('</a>')[0].includes(word)));
+        for (let i=0;i<2;i++) button.dispatchEvent(new item.w.CustomEvent('tiktalk:sound',{bubbles:true,detail:{action:'playing'}}));
+        await tick();
+        assert.equal(item.events().filter(v=>v==='both_clips').length,idx);
+      }
+    }
+    await tick();
+    assert.deepEqual(hub.events().sort(),['view','to_term','topic_greeting','topic_wellbeing','topic_thanks'].sort());
+  }
+});
+test('answer the learner’s question without equating it with the phrase being asked about',async t=>{
+  for (const [route, queries] of [
+    ['/en/dictionary/',[
+      ['how to answer ni hao','你好'],['How do I answer nǐ hǎo ma in Chinese?','我很好'],
+      ['hello in chinese on phone','喂'],['how to reply to xie xie ni','不客气'],
+      ['how to answer to xie xie','不客气'],['how to reply xie xie in Mandarin','不客气']
+    ]],
+    ['/ar/translate/',[
+      ['الرد على نيهاو','你好'],['كيف أردّ على كيف حالك بالصيني؟','我很好'],
+      ['الرد على شكرا بالصيني','不客气'],['ألو بالصيني','喂']
+    ]]
+  ]) {
+    const site=open(t,route);
+    for (const [query,answer] of queries) {
+      site.submit(query);
+      const result=site.d.querySelector('#results article');
+      assert.equal(result.querySelector('strong').textContent,answer,query);
+      assert.ok(result.querySelector('[data-pronounce]:not([hidden])'));
+      assert.ok(result.querySelector('.phrase-check:not([hidden])'));
+      assert.ok(result.querySelector('a[href$="#listening"]'));
+    }
+    await tick();
+    assert.deepEqual(site.events().sort(),['view','start','shown','result'].sort());
+    if (route.startsWith('/ar/')) {
+      site.submit('كيف حالك بالصيني مع النطق');
+      assert.equal(site.d.querySelector('#results strong').textContent,'你好吗');
+      site.d.querySelector('#to').value='en';
+      site.submit('الرد على شكرا بالصيني');
+      assert.equal(site.d.querySelector('#results strong'),null);
+    } else {
+      site.submit('how to reply to xie xie about a bank transfer');
+      assert.equal(site.d.querySelector('#results [data-pronounce]'),null);
+    }
+  }
+});
