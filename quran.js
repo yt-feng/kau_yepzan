@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const name=([id,n])=>t(item(id).title)+(item(id).kind==='surah'?' · <bdi>'+id+':'+n+'</bdi>':'');
   const start=x=>x.cues[0].start, end=x=>x.cues.at(-1).end;
   const duration=x=>end(x)-start(x);
-  const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+  const time=n=>(n>=3600?Math.floor(n/3600)+':'+String(Math.floor(n/60)%60).padStart(2,'0'):Math.floor(n/60))+':'+String(Math.floor(n%60)).padStart(2,'0');
   const svg=path=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const pauseIcon=svg('<path d="M8 6v12m8-12v12" stroke-width="4"/>');
   const grid=svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>');
@@ -452,37 +452,53 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(e.target===sheet&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dismiss();
   });
   function library(filter='all') {
-    const tabs={all:surah+' · '+totals.surah,daily:dua+' · '+totals.dua,saved:tr('Saved','我的收藏','المحفوظات')};
-    dialog(more,`<div class="q-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, verse (2:255) or occasion','搜索章名、节号（2:255）或场景','ابحث بالسورة أو الآية (2:255) أو المناسبة')}"><div id="qLibraryList"></div><p class="q-note" role="status" id="qNoMatch" hidden>${tr('No matches in this tab. Try another title or number.','当前分类没有匹配项，请换个名称或编号。','لا توجد نتائج في هذا القسم. جرّب اسمًا أو رقمًا آخر.')}</p>`);
+    const highlights=reels.filter(r=>r.featured);
+    const tabs={all:tr('Surahs','章节','السور')+' '+totals.surah,
+      highlights:tr('Picks','精选','مختارات')+' '+highlights.length,
+      daily:tr('Duas','祈求','الأدعية')+' '+totals.dua,saved:tr('Saved','收藏','المحفوظات')};
+    dialog(more,`<div class="q-tabs q-library-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, verse (2:255) or occasion','搜索章名、节号（2:255）或场景','ابحث بالسورة أو الآية (2:255) أو المناسبة')}"><div id="qLibraryList"></div><p class="q-note" role="status" id="qNoMatch" hidden>${tr('No matches in this tab. Try another title or number.','当前分类没有匹配项，请换个名称或编号。','لا توجد نتائج في هذا القسم. جرّب اسمًا أو رقمًا آخر.')}</p>`);
     function show(f){
       for(const b of sheet.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',b.dataset.filter===f);
-      const tracks=f==='saved'?state.saved.map(key=>F.byKey.has(key)?F.cut(F.byKey.get(key)):item(key)):
+      const tracks=f==='highlights'?highlights.map(F.cut):f==='saved'?state.saved.map(key=>F.byKey.has(key)?F.cut(F.byKey.get(key)):item(key)):
         catalog.filter(x=>x.kind===(f==='all'?'surah':'dua'));
       tracks.sort((a,b)=>a.kind!==b.kind?(a.kind==='surah'?-1:1):a.kind==='surah'?+a.id- +b.id:a.id.localeCompare(b.id));
-      $('qLibraryList').innerHTML=tracks.map(x=>`<button data-id="${x.reel?.key||x.id}" class="q-track" aria-current="${(x.reel?.key||x.id)===bookmark()}">
-        <img src="assets/quran/${x.reel?.scene||Q.themes[x.id]}.jpg" alt=""><span>${t(x.title)}<small>${x.kind==='surah'?surah+' · '+x.id+(x.reel?':'+x.reel.first+'–'+x.reel.last:''):dua}</small></span>
-        <bdi>${time(Math.round(duration(x)))}</bdi>${icon('play')}</button>`).join('')||'<p class="q-note">'+tr('Bookmark a clip with the ribbon above the words.','点播放器右上方的书签，收藏想再听的片段。','احفظ مقطعًا من علامة الحفظ أعلى النص.')+'</p>';
-      const simple=s=>Q.plain(s).normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase();
-      const search=new Map(tracks.map(x=>[x.reel?.key||x.id,simple([x.reel?.key||x.id,...x.title,...x.cues.map(c=>c.ar)].join(' '))]));
-      let match;
-      $('qSearch').oninput=()=>{
-        const q=simple($('qSearch').value.trim());
-        const pair=/^(\d+)[：:](\d+)$/.exec(q.replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632));
-        match=f==='all'&&pair&&reels.find(r=>r.id===pair[1]&&r.first<=+pair[2]&&r.last>=+pair[2]);
-        for(const b of sheet.querySelectorAll('[data-id]')){
-          b.hidden=pair&&f==='all'?b.dataset.id!==match?.id:!search.get(b.dataset.id).includes(q);
-        }
-        $('qNoMatch').hidden=!tracks.length||!!sheet.querySelector('[data-id]:not([hidden])');
+      const list=$('qLibraryList'),field=$('qSearch');
+      const simple=s=>Q.plain(s).normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase().replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632);
+      const search=tracks.map(x=>simple([x.id,...x.title,...x.cues.map(c=>c.ar),
+        ...(x.reel?[...x.cues[0].hint,...window.QuranTopics.tags[x.reel.key].flatMap(k=>window.QuranTopics.labels[k])]:[])].join(' ')));
+      const row=x=>{
+        const r=x.reel,key=r?.key||x.id;
+        const ref=x.id+(r?':'+r.first+(r.last!==r.first?'–'+r.last:''):'');
+        const title=r?.featured?t(x.cues[0].hint):t(x.title);
+        const sub=x.kind==='dua'?dua:(r?.featured?t(x.title):surah)+' · <bdi dir="ltr">'+ref+'</bdi>';
+        return `<button data-id="${key}" class="q-track" aria-current="${key===bookmark()}">
+          <img loading="lazy" src="assets/quran/${r?.scene||Q.themes[x.id]}.jpg" alt=""><span>${title}<small>${sub}</small></span>
+          <bdi dir="ltr">${time(Math.round(duration(x)))}</bdi>${icon('play')}</button>`;
       };
-      $('qSearch').oninput();
-      for(const b of sheet.querySelectorAll('[data-id]')) b.onclick=()=>{
+      field.oninput=()=>{
+        const q=simple(field.value.trim());
+        const pair=/^(\d+)[：:](\d+)$/.exec(q);
+        let rows;
+        if(pair&&f==='all'){
+          const r=reels.find(r=>r.id===pair[1]&&r.first<=+pair[2]&&r.last>=+pair[2]);
+          rows=r?[F.cut(r)]:[];
+        }else rows=tracks.filter((x,i)=>pair?x.id===pair[1]&&x.reel?.first<=+pair[2]&&x.reel.last>=+pair[2]:
+          /^\d+$/.test(q)&&x.kind==='surah'?x.id===q:search[i].includes(q));
+        list.innerHTML=rows.map(row).join('');
+        if(!tracks.length&&f==='saved')list.innerHTML='<p class="q-note">'+tr('Bookmark a clip with the ribbon above the words.','点播放器右上方的书签，收藏想再听的片段。','احفظ مقطعًا من علامة الحفظ أعلى النص.')+'</p>';
+        $('qNoMatch').hidden=!tracks.length||!!rows.length;
+      };
+      field.oninput();
+      list.onclick=e=>{
+        const id=e.target.closest('button[data-id]')?.dataset.id;
+        if(!id)return;
         dismiss();
-        const saved=match||(f==='saved'&&F.byKey.get(b.dataset.id));
+        const saved=F.byKey.get(id);
         if(saved) {
           const mode=feed.mode===item(saved.id).kind?feed.mode:'all';
           feed=newFeed(mode,saved.key);
           choose(F.cut(saved),true);
-        }else choose(item(b.dataset.id),true);
+        }else choose(item(id),true);
         bringPlayer();
       };
     }
@@ -701,7 +717,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   syncTrack();
   showStatus();
   if(!query.has('verse'))syncUrl();
-  if(query.get('mode')==='saved')library('saved');
+  if(['saved','highlights','all'].includes(query.get('mode')))library(query.get('mode'));
   if(query.get('mode')==='times')nowPanel.settings();
   if(query.get('mode')==='tune')nowPanel.tune();
   if(requested||query.has('clip'))remember();

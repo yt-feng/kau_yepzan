@@ -211,8 +211,8 @@ test('search 2:255 and listen to a remote ayah, seek across pages and keep the s
   await click('#qBrowse');
   const field=$('#qSearch');field.value='2:255';
   field.dispatchEvent(new w.Event('input'));
-  assert.equal($('#qLibraryList [data-id]:not([hidden])').dataset.id,'2');
-  await click('[data-id="2"]');
+  assert.equal($('#qLibraryList [data-id]:not([hidden])').dataset.id,'2-255-255');
+  await click('[data-id="2-255-255"]');
   assert.equal(key(),'2-255-255');
   assert.ok(requests.some(r=>r.endsWith('/002255.mp3')));
   assert.equal(audio[0].from,0);
@@ -239,4 +239,18 @@ test('chapter 9 starts at the first verse without an extra opening and streams t
   assert.ok(!requests.some(r=>r.endsWith('001001.mp3')));
   await click('#qPlay');
   assert.match($('#qNumber').textContent,/9:2/);
+});
+
+test('browse the editorial selections and find a particular lamp passage by subject and Arabic numerals',async t=>{
+  const {w,$,all,key,click}=await player(t,'lang=zh&mode=highlights');
+  assert.equal(all('#qLibraryList [data-id]').length,292);
+  const field=$('#qSearch');
+  field.value='灯龛';field.dispatchEvent(new w.Event('input'));
+  assert.ok($('[data-id="24-35-35"]'));
+  field.value='٢٤:٣٥';field.dispatchEvent(new w.Event('input'));
+  assert.equal(all('#qLibraryList [data-id]').length,1);
+  await click('[data-id="24-35-35"]');
+  assert.equal(key(),'24-35-35');
+  assert.ok($('#qScene').src.endsWith('/lantern.mp4'));
+  assert.match($('#qHint').textContent,/灯龛/);
 });

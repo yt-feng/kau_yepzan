@@ -202,3 +202,13 @@ body:has(#qSheet[open]){overflow:hidden}
 #qTip:before{display:inline-block;content:'↑';padding-inline-end:7px}
 @keyframes q-fade{0%{opacity:0}15%,74%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#qTip{display:none}}
+
+#qSheet .q-library-tabs{gap:5px;justify-content:space-between;align-items:stretch}
+#qSheet .q-library-tabs button{line-height:1.25;font-size:clamp(12px,3.4vw,14px)}
+#qLibraryList .q-track{gap:11px;line-height:1.4}
+#qLibraryList .q-track img{flex:none}
+#qLibraryList .q-track small bdi{font-size:inherit}
+@media(max-width:420px){
+  #qLibraryList .q-track .icon{display:none}
+  #qLibraryList .q-track span{font-size:15px}
+}
