@@ -34,7 +34,7 @@ function open(t,route) {
 }
 
 test('every generated route has matching canonical, bilingual siblings, structured data and usable lesson links', () => {
-  assert.equal(pages.size,16);
+  assert.equal(pages.size,28);
   for (const [file,html] of pages) {
     assert.equal(read(file),html);
     const lang = file.split('/')[0];
@@ -55,8 +55,16 @@ test('every generated route has matching canonical, bilingual siblings, structur
     }
     if (graph[1]['@type'] === 'DefinedTerm') {
       assert.equal(d.querySelectorAll('.guide-line').length,2);
-      assert.equal(d.querySelector('audio').preload,'none');
-      assert.ok(d.querySelector('a[data-practice]').search.includes('practice=listen'));
+      if (d.querySelector('.phrase-detail')) {
+        assert.ok(d.querySelector('[data-pronounce]'));
+        const practice = d.querySelector('a[data-practice]');
+        assert.equal(practice.pathname,'/chinese.html');
+        assert.match(practice.hash,/^#[CE]\d\d$/);
+        assert.ok(d.querySelector('.phrase-example a[href*="/translate/#example-"]'));
+      } else {
+        assert.equal(d.querySelector('audio').preload,'none');
+        assert.ok(d.querySelector('a[data-practice]').search.includes('practice=listen'));
+      }
     }
     w.close();
   }

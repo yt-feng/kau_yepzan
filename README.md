@@ -84,6 +84,10 @@ The English and Arabic directories at `/{lang}/dictionary/`, `/{lang}/translate/
 
 Edit tool examples in `scripts/build-tool-pages.cjs`, teaching notes in `scripts/watch-notes.cjs` and cues in `chinese-data.js` or `english-mandarin.js`. Before adding a video, check its source, stable files, captions and first confirmed publication on this site. Rebuild **all** guides, watch pages, tool pages, WebVTT and both sitemaps with `node scripts/build-guides.cjs`. Commit outputs together. Keep both Search Console verification tags on the homepage. Test the live MP4 byte range, poster, caption and time link after deploying. The first result on a tool page emits `tiktalk:tool` with action and interface language. Watch pages emit `tiktalk:watch` for first play, completion and practice click. These events are local only.
 
+### Spoken dictionary entries
+
+Keep the six phrase lessons in `scripts/phrase-lessons.cjs` together with their translations, usage notes and complete dialogue pairs. The audio button plays the matching caption interval from the credited lesson. The dialogue is a separate written example. `scripts/build-phrase-paths.cjs` rejects a headword without an exact full subtitle. Rebuild with `node scripts/build-guides.cjs` and check both directions in the dictionary, translator and video pages. Keep query text out of links and analytics events.
+
 ### Search Console
 
 The private reporting workflow runs on GitHub-hosted runners each Monday at 10:30 Shanghai time. It uses short-lived Google credentials, stores aggregate history privately and never pushes raw queries to this site. The manual export instructions below are an optional fallback.

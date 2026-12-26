@@ -8,9 +8,14 @@
   const study = window.TikStudy;
   const status = $('[role=status]');
   const results = $('#results');
+  const phrases = JSON.parse($('#phrase-data')?.textContent || '[]');
   const words = Object.entries(gloss).map(([zh,[pinyin,en,ar]]) => ({zh,pinyin,en,ar}));
+  // Keep existing notebook identifiers when a course word also has a video entry.
+  for (const {word,pinyin,meaning} of phrases) {
+    if (!gloss[word]) words.push({zh:word,pinyin,...meaning});
+  }
   const wordLine = word => all.find(line => line.parts.some(part =>
-    part.text === word.zh && part.en === word.en));
+    part.text === word.zh && part.en === word.en)) || phrases.find(p => p.word === word.zh)?.example[0];
   const byId = id => turns.find(line => line.id === id);
 
   function node(tag, text, code) {
@@ -71,7 +76,7 @@
   const captions = clips.flatMap(clip => clip.cues
     .filter(([, ,zh]) => !zh.includes('·'))
     .map(([start, ,zh,en,ar]) => ({zh,en,ar,id:clip.id,start})));
-  const lines = [...all,...(window.TikExamples || []),...clips,...captions];
+  const lines = [...all,...(window.TikExamples || []),...clips,...captions,...phrases.flatMap(p => p.example)];
   // Count the first usable result per view without exposing the text or its URL.
   let task, translated, reported = false;
   function success(action) {
@@ -85,9 +90,11 @@
     results.replaceChildren();
     status.textContent = '';
   }
-  function context(parent,line,example) {
+  function context(parent,line,example,headword) {
     if (line && /^[CE]\d+$/.test(line.id)) {
-      const link = node('a',t('Watch this phrase in the video','شاهد العبارة في الفيديو'));
+      const link = node('a',headword ? t('Hear the key phrase','استمع للعبارة الأساسية') :
+        t('Watch this phrase in the video','شاهد العبارة في الفيديو'));
+      if (headword) link.append(' ',node('bdi',headword,'zh'));
       link.className = 'tool-link';
       link.href = '/' + lang + '/watch/' + line.id.toLowerCase() + '/?t=' + line.start;
       parent.append(link);
@@ -114,6 +121,46 @@
   const clean = s => study.normalize(s).replace(/[\u0640\u064B-\u065F\u0670؟…]+/g,'').trim();
   const phonetic = s => clean(s).normalize('NFD').replace(/\s/g,'');
   const unmarked = s => s.replace(/[\u0300\u0301\u0304\u030C]/g,'');
+  // Peel off only complete question patterns. The remaining phrase must match
+  // an edited entry exactly. Never use a visitor's text in a link.
+  function phraseMatch(query, language, dictionary = false) {
+    let key = clean(query);
+    if (language === 'en') {
+      key = key.replace(/^how (?:to|do (?:i|you)) say (.+) in (?:mandarin|chinese)(?: mandarin)?(?: pronunciation| pinyin)?$/, '$1')
+        .replace(/^what does (.+) mean(?: in (?:mandarin|chinese))?$/, '$1')
+        .replace(/ (?:in chinese|in mandarin|in english|meaning|pronunciation|pinyin)$/, '');
+    } else if (language === 'ar') {
+      key = key.replace(/^كيف [أا]قول (?:بالصيني(?:ة)? )?/, '')
+        .replace(/ بالصيني(?:ة)?(?: نطق| صوت| بالصوت| كتابة| ترجمة| بالعربي)?$/, '');
+    }
+    if (!key) return;
+    const inputPinyin = dictionary && phonetic(key);
+    return phrases.find(p => {
+      if (language === 'zh') return key === p.word;
+      const py = phonetic(p.pinyin);
+      if (inputPinyin === py || inputPinyin === unmarked(py)) return true;
+      return [p.meaning[language], ...p.aliases[language]].some(value => clean(value) === key ||
+        (dictionary && language === 'en' && clean(value).replace(/ /g,'') === key));
+    });
+  }
+  function phraseLinks(parent, phrase) {
+    const root = '/' + lang;
+    const source = document.getElementById('example-'+phrase.slug)?.querySelector('[data-pronounce]');
+    if (source) {
+      const play = source.cloneNode(true);
+      play.setAttribute('aria-pressed','false');
+      parent.append(play);
+    }
+    for (const [url,text] of [
+      [root+'/dictionary/'+phrase.slug+'/',t('Usage and examples','الاستخدام والأمثلة')],
+      [root+'/translate/#example-'+phrase.slug,t('See the conversation','شاهد الحوار')]
+    ]) {
+      const link = node('a',text);
+      link.href = url;
+      link.className = 'tool-link';
+      parent.append(link);
+    }
+  }
   // Commas also separate usage notes ("you, politely"). Only offer real
   // alternatives as search terms, keeping the full sense on the result.
   const alternatives = {
@@ -152,7 +199,11 @@
     bindSave(control,word,line);
     actions.append(control);
     const link = [...document.querySelectorAll('[data-word]')].find(a => a.dataset.word === word.zh);
-    if (link) {
+    const phrase = phrases.find(p => p.word === word.zh);
+    if (phrase) {
+      context(actions,phrase.video,false);
+      phraseLinks(actions,phrase);
+    } else if (link) {
       const detail = node('a',t('Usage and examples','الاستخدام والأمثلة'));
       detail.href = link.getAttribute('href');
       detail.className = 'tool-link';
@@ -170,9 +221,10 @@
     const py = phonetic(query);
     const language = study.detect(query);
     const alias = aliases[language]?.get(key);
+    const phrase = phraseMatch(query,language,true);
     const course = words.filter(word => {
       const reading = phonetic(word.pinyin);
-      return key && (key === word.zh || alias === word.zh || py === reading || py === unmarked(reading) ||
+      return key && (phrase?.word === word.zh || key === word.zh || alias === word.zh || py === reading || py === unmarked(reading) ||
         [word.ar,word.en,...(alternatives[word.zh] || [])].some(text => clean(text) === key));
     });
     for (const word of course) showWord(word,wordLine(word));
@@ -224,21 +276,32 @@
     const match = lessonMatch(query,a,b);
     const key = clean(query);
     const alias = aliases[a]?.get(key);
+    const phrase = phraseMatch(query,a);
     const word = key && words.find(row => row.zh === alias || clean(row[a]) === key);
     const display = (text, label, line) => {
       translated = text;
       status.textContent = label;
       const result = node('article');
       result.append(node('strong',text,b));
-      if (line?.pinyin) result.append(node('p',line.pinyin,'zh-Latn'));
+      const entry = line && phrases.find(p => p.word === clean(line.zh) || p.example.includes(line));
+      const pinyin = line?.pinyin || entry?.pinyin;
+      if (pinyin) result.append(node('p',pinyin,'zh-Latn'));
       if (line && a !== 'zh' && b !== 'zh') result.prepend(node('p',line.zh,'zh'));
       // A short alias can resolve to a glossary entry rather than a clip.
       // Replay only an exact Chinese cue, never a longer sentence containing it.
       const replay = line && line === word && captions.find(cue => clean(cue.zh) === word.zh);
-      context(result,replay || line,false);
+      // Preserve a matched cue on the correct track. A glossary fallback or
+      // another teaching language uses the curated timestamp for this page.
+      context(result,entry && line.id !== entry.video.id ? entry.video : replay || line,false,
+        entry?.example.includes(line) && entry.word);
+      if (entry) phraseLinks(result,entry);
       results.replaceChildren(result);
       success('phrase_translated');
     };
+    if (phrase && (!match || (match.zh === '谢谢你' && phrase.word === '谢谢'))) {
+      const term = {zh:phrase.word, pinyin:phrase.pinyin, ...phrase.meaning};
+      return display(term[b],t('Lesson translation','ترجمة الدرس'),term);
+    }
     if (match) return display(match[b],t('Lesson translation','ترجمة الدرس'),match);
     if (word) return display(word[b],t('Lesson word','مفردة من الدرس'),word);
     status.textContent = t('Checking on-device translation…','جارٍ التحقّق من دعم الترجمة على الجهاز…');
@@ -289,6 +352,16 @@
     }
   }
   if (from) {
+    for (const sample of document.querySelectorAll('[data-use-phrase]')) {
+      const phrase = phrases.find(p => p.slug === sample.dataset.usePhrase);
+      if (!phrase) continue;
+      sample.addEventListener('click',() => {
+        input.value = from.value === 'zh' ? phrase.word : phrase.meaning[from.value];
+        form.requestSubmit();
+        results.scrollIntoView?.({block:'nearest'});
+      });
+      sample.hidden = false;
+    }
     updateExamples();
     for (const [changed,other] of [[from,to],[to,from]]) {
       changed.addEventListener('change',() => {

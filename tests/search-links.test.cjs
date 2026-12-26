@@ -12,7 +12,7 @@ const catalog = (target) => build([],target);
 
 test('a single catalog link only changes its own directory with local editorial copy', () => {
   const baseline = catalog(null);
-  for (const target of ['/en/dictionary/naicha/','/ar/watch/c02/','/en/translate/','/ar/dictionary/']) {
+  for (const target of ['/en/dictionary/naicha/','/ar/watch/c02/','/en/translate/','/ar/dictionary/','/en/dictionary/ni-hao/','/ar/dictionary/ni-hao-ma/']) {
     const lang = target.split('/')[1];
     const directory = lang+'/mandarin/index.html';
     const next = catalog(target);

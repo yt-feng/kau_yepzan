@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const guides = require('./mandarin-guides.cjs');
+const paths = require('./build-phrase-paths.cjs');
 const {videosFor} = require('./watch-catalog.cjs');
 const root = path.join(__dirname, '..');
 const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
@@ -11,7 +12,7 @@ for (const name of ['mandarin-data', 'study-data']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, name + '.js'), 'utf8'), {window:catalog});
 }
 const {turns, more, gloss} = catalog.TikStudyData;
-const entries = [
+const scenes = [
   {word:'奶茶', slug:'naicha', scene:'tea',
     en:'奶 means milk and 茶 means tea. To count drinks, put 杯 before the name. Start with 一杯奶茶, then add 少冰 for less ice or 不要糖 for no sugar.',
     ar:'تعني 奶 الحليب و茶 الشاي. نستخدم 杯 لعدّ الأكواب ونضعها قبل اسم المشروب. ابدأ بعبارة 一杯奶茶 ثم أضف 少冰 لقليل من الثلج أو 不要糖 إذا أردت الشاي بلا سكّر.'},
@@ -40,6 +41,7 @@ const entries = [
   }
   return {...entry, pinyin, meaning:{en,ar}, line, variant, videos:videosFor(entry.word)};
 });
+const entries = [...scenes, ...paths.entries];
 const langs = ['ar','en'];
 const route = (lang, tool, entry) => `/${lang}/${tool}/${entry ? entry.slug + '/' : ''}`;
 const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -56,14 +58,16 @@ function render(lang, tool, entry) {
   const here = route(lang, tool, entry);
   const terms = route(lang, 'dictionary');
   const translator = route(lang, 'translate');
-  const title = entry ? `${entry.word} (${entry.pinyin}) · ${entry.meaning[lang]}` : dict
-    ? t('Chinese–English dictionary with pinyin','قاموس صيني إنجليزي مع النطق بالبينين')
-    : t('Chinese, English and Arabic translator','الترجمة بين الصينية والعربية والإنجليزية');
-  const lead = entry ? entry[lang] : dict
+  const title = entry?.phrase ? t(
+    `${entry.word} (${entry.pinyin}) · “${entry.meaning.en}” in Chinese with pronunciation`,
+    `${entry.meaning.ar} بالصينية · ${entry.word} مع النطق ومثال`) : entry ? `${entry.word} (${entry.pinyin}) · ${entry.meaning[lang]}` : dict
+    ? t('Chinese–English dictionary with pinyin and audio','قاموس صيني إنجليزي مع النطق بالبينين')
+    : t('Chinese, English and Arabic translator','ترجمة من العربية إلى الصينية مع النطق');
+  const lead = entry?.phrase ? entry.note[lang] : entry ? entry[lang] : dict
     ? t('Look up Chinese characters, pinyin or English. Search lesson words in Arabic too. Hear the word in a conversation and save it for review.',
       'ابحث بالحروف الصينية أو بالبينين أو بالإنجليزية، وابحث في مفردات الدروس بالعربية أيضًا. استمع إلى الكلمة في حوار واحفظها للمراجعة.')
     : t('Translate a lesson phrase, listen to the Chinese and follow the pinyin. For other sentences, use on-device translation in supported browsers.',
-      'ترجم عبارة من الدروس، واستمع إلى النطق بالصينية وتابع البينين. لترجمة جمل أخرى استخدم الترجمة على جهازك في المتصفحات الداعمة.');
+      'ترجم بين العربية والصينية والإنجليزية. استمع إلى «مرحبًا» و«شكرًا» بالصينية واقرأ الحوار بالبينين. تحتاج النصوص خارج الدروس إلى متصفّح يدعم الترجمة على الجهاز.');
   const crumbs = [['tiktalk','/'],[dict ? dictionary : translate,dict ? terms : translator]];
   if (entry) crumbs.push([entry.word,here]);
   const schema = {'@context':'https://schema.org','@graph':[
@@ -101,10 +105,11 @@ function render(lang, tool, entry) {
         <p>${esc(line[lang])}</p>
         ${turns.includes(line) ? `<audio controls preload="none" aria-label="${esc(line[lang])}" src="/assets/audio/${line.id}.mp3?v=20261212-2"></audio>` : ''}
       </div>`;
+  const pathsView = paths.views(lang,{t,esc,mixed,word,phrase});
   function directory() {
     return `<section class="tool-samples">
       <h2>${t('Words from everyday conversations','كلمات من حوارات يومية')}</h2>
-      <div class="tool-grid">${entries.filter(e => e !== entry).map(e => `
+      <div class="tool-grid">${scenes.filter(e => e !== entry).map(e => `
         <a class="tool-word" data-word="${e.word}" href="${route(lang,tool,e)}">${word(e)}${meaning(e)}</a>`).join('')}
       </div>
     </section>`;
@@ -125,6 +130,7 @@ function render(lang, tool, entry) {
         <p class="guide-caption">${audioNote}</p></div>
       <div><h2>${t('Change the sentence','جرّب صياغة أخرى')}</h2>
         ${phrase(entry.variant)}
+        <a class="tool-link" href="${translator}#example-${entry.slug}">${t('See the translation','شاهد الترجمة')}</a>
         <a class="tool-link" href="${lesson(entry)}">${esc(guides[entry.scene][lang][0])}</a>
       </div>
     </section>
@@ -163,8 +169,8 @@ function render(lang, tool, entry) {
   function examples() {
     return `<section class="tool-samples">
       <h2>${t('Listen and translate','استمع وترجم')}</h2><p class="guide-caption">${audioNote}</p>
-      <div class="tool-grid">${entries.map(e => `
-        <article${e.videos.length ? ` id="example-${e.slug}"` : ''}>${phrase(e.line)}
+      <div class="tool-grid">${scenes.map(e => `
+        <article id="example-${e.slug}">${phrase(e.line)}
           <a class="tool-link" href="${route(lang,'dictionary',e)}">${word(e)}</a>
           <a class="tool-link" data-practice href="${practice(e)}">${t('Practice listening','تدرّب على الاستماع')}</a>
           ${videoLinks(e,true)}
@@ -193,9 +199,11 @@ function render(lang, tool, entry) {
   <link rel="stylesheet" href="/styles.css?v=beta-1">
   <link rel="stylesheet" href="/beta.css?v=beta-1">
   <link rel="stylesheet" href="/guides.css?v=1">
-  <link rel="stylesheet" href="/tool-pages.css?v=1">
+  <link rel="stylesheet" href="/tool-pages.css?v=2">
+  <script type="application/json" id="phrase-data">${json(paths.data(lang))}</script>
+  <script defer src="/phrase-audio.js?v=1"></script>
   <script type="application/ld+json">${json(schema)}</script>
-  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '2' : 'tt-2'}"></script>`).join('\n  ')}
+  ${scripts.map(name => `<script defer src="/${name}.js?v=${name === 'tool-pages' ? '3' : 'tt-2'}"></script>`).join('\n  ')}
 </head>
 <body data-public-tool="${entry ? 'word' : tool}">
   <header class="site-header">
@@ -210,7 +218,7 @@ function render(lang, tool, entry) {
   <main class="guide-wrap">
     <nav class="guide-trail" aria-label="${t('Breadcrumb','مسار التنقل')}">${crumbs.map(([name,url],i) =>
       i === crumbs.length-1 ? `<span aria-current="page">${mixed(name)}</span>` : `<a href="${url}">${esc(name)}</a><span aria-hidden="true">/</span>`).join('')}</nav>
-    ${entry ? detail() : form() + '\n    ' + (dict ? directory() : examples())}
+    ${entry?.phrase ? pathsView.detail(entry) : entry ? detail() : form() + '\n    ' + pathsView.section(dict) + '\n    ' + (dict ? directory() : examples())}
   </main>
   <footer class="footer"><div class="guide-wrap guide-footer">
     <a href="${terms}">${dictionary}</a>

@@ -129,7 +129,9 @@ function render(lang, clip, video) {
   }
   function lesson() {
     const {scene,next} = notes[id];
-    const term = entries.find(e => e.videos.some(v => v.id === id));
+    const related = entries.filter(e => e.videos.some(v => v.id === id));
+    const term = related.find(e => !e.phrase);
+    const spoken = related.filter(e=>e.phrase);
     const guide = guides[scene];
     const date = video.uploadDate.slice(0,10);
     const link = sec => here+'?t='+sec;
@@ -170,6 +172,13 @@ function render(lang, clip, video) {
             </a></li>`).join('')}
           </ol>
         </section>
+        ${spoken.length ? `<section class="watch-terms">
+          <h2>${t('Use the phrases','استعمل العبارات في حوار')}</h2>
+          ${spoken.map(e=>`<div class="watch-actions">
+            <a href="/${lang}/dictionary/${e.slug}/"><bdi lang="zh" dir="ltr">${escape(e.word)}</bdi> · ${escape(e.meaning[lang])}</a>
+            <a href="/${lang}/translate/#example-${e.slug}">${escape(e.situation[lang])}</a>
+          </div>`).join('')}
+        </section>` : ''}
       </div>
     </article>
     <nav class="watch-next" aria-label="${t('Keep learning','تابع التعلّم')}">

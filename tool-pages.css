@@ -42,3 +42,37 @@
   .tool-row select { padding-inline:8px; }
   .tool-tries button { font-size:14px; }
 }
+
+/* Short dictionary entries and practice dialogues share the same audio control. */
+.phrase-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-block-start:23px; }
+.phrase-item { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; scroll-margin-top:5rem; }
+.phrase-item:target { outline:3px solid var(--green); outline-offset:3px; }
+.phrase-label { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.phrase-term { font:650 23px/1.4 var(--sans); flex:1 1 135px; }
+.phrase-term bdi[lang="zh-Latn"] { color:var(--red); font-size:16px; font-weight:500; }
+.phrase-term span { display:block; color:var(--muted); font-size:17px; font-weight:450; }
+.phrase-sound { display:grid; place-items:center; width:46px; height:46px; flex:none; background:#f9e9df; color:var(--red); border-radius:50%; }
+.phrase-sound:hover,.phrase-sound[aria-pressed=true] { color:#fff; background:var(--red); }
+#results .phrase-sound { display:inline-grid; vertical-align:middle; margin-inline-end:12px; }
+.phrase-sound[aria-pressed=false] path:last-child,.phrase-sound[aria-pressed=true] path:first-child { display:none; }
+.phrase-item h3 { font:650 17px/1.5 var(--sans); margin-block:18px 5px; letter-spacing:0; }
+.phrase-item .guide-line { border:0; padding-block:5px; }
+.phrase-item .guide-line strong { font-size:20px; }
+.phrase-item .guide-line span { font-size:15px; }
+.phrase-item summary { width:fit-content; cursor:pointer; padding-block:10px; font-weight:600; color:var(--green); }
+.phrase-item .tool-row { gap:0 12px; }
+.phrase-item .tool-link { margin:0; font-size:15px; line-height:1.6; }
+.phrase-item>.tool-link,.phrase-item>.tool-row { margin-block-end:14px; }
+.phrase-clip { display:flex; align-items:center; gap:13px; border-top:1px solid var(--line); margin-top:auto; padding-block-start:15px; font-weight:650; }
+.phrase-clip img { flex:none; object-fit:cover; border-radius:7px; }
+.phrase-clip small { display:block; font-size:14px; font-weight:450; color:var(--muted); }
+.phrase-example .phrase-clip { margin-block:18px; }
+.phrase-example .guide-line+.guide-line { border-top:1px solid var(--line); }
+.phrase-example h2 { margin-block-end:14px; }
+@media(max-width:1000px) {
+  .phrase-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:675px) {
+  .phrase-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .phrase-item { padding:17px; }
+}
