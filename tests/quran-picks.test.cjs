@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 require('../quran-catalog.js');
 require('../quran-reels.js');
+require('../quran-feed.js');
 require('../quran-topics.js');
 
 // These are artificial clock boundaries, independent of GPS, astronomy and host time zone.
@@ -129,6 +130,78 @@ test('manual focus is temporary and steers selection even without learned prefer
   p.setFocus('unknown');
   assert.equal(p.focus,'');
   assert.deepEqual(store.read(profileKey),{enabled:false});
+});
+
+test('a pinned reel, peeking and rewinding preserve the 16-scene window and separate similar shots',()=>{
+  const {p}=session();
+  p.setFocus('travel');
+  const pin=reel('94-5-6');
+  const feed=globalThis.QuranFeed.create('all',pin.key,steady,p);
+  assert.equal(feed.at(),pin);
+  const seen=[pin.scene];
+  for(let i=0;i<45;i++){
+    const next=feed.at(1);
+    assert.ok(!seen.slice(-16).includes(next.scene),next.key);
+    const group=k=>globalThis.QuranSights[k]?.group||k;
+    assert.notEqual(group(next.scene),group(seen.at(-1)));
+    assert.equal(feed.move(1),next);
+    seen.push(next.scene);
+  }
+  const current=feed.at();
+  assert.equal(feed.move(-1).scene,seen.at(-2));
+  assert.equal(feed.move(1),current);
+});
+
+test('prefer a different shot group, then a fresh scene even if only its group remains',t=>{
+  const {p}=session(at(5));
+  const previous=globalThis.QuranSights;
+  t.after(()=>{if(previous)globalThis.QuranSights=previous;else delete globalThis.QuranSights;});
+  globalThis.QuranSights={
+    a:{group:'kaaba-day',place:'makkah'},b:{group:'kaaba-day',place:'makkah'},
+    c:{group:'nabawi',place:'madinah'}
+  };
+  const a={...reel('94-5-6'),scene:'a'},b={...reel('OD-073'),scene:'b'},c={...reel('OD-211'),scene:'c'};
+  assert.equal(p.pick([b,c],[],steady),b);
+  assert.equal(p.pick([b,c],[a],steady),c);
+  assert.equal(p.pick([b,c],[c,a],steady),b);
+  assert.equal(p.pick([b,c],[b,c,a],steady),c);
+  assert.equal(p.pick([b],[b,c,a],steady),b);
+});
+
+test('a lone fresh scene still wins outside the rotating sample',()=>{
+  const {p}=session();
+  const bag=keys.filter(r=>!r.key.startsWith('OD-')&&!r.featured).slice(0,341)
+    .map((r,i)=>({...r,scene:i===340?'fresh':'seen'}));
+  assert.equal(p.pick(bag,[{...reel('OD-073'),scene:'seen'}],steady),bag.at(-1));
+});
+
+test('previous listens exclude the same scene on return until cleared or disabled',()=>{
+  const {p,open}=session(at(5));
+  const fajr=reel('OD-073'),sibling=keys.find(r=>r.scene===fajr.scene&&r!==fajr);
+  const other=keys.find(r=>r.scene!==fajr.scene),pool=[fajr,other];
+  assert.equal(p.pick(pool,[],steady),fajr);
+  p.note(sibling,'listen',1);
+  const resumed=open();
+  assert.equal(resumed.pick(pool,[],steady),other);
+  resumed.clear();
+  assert.equal(resumed.pick(pool,[],steady),fajr);
+  resumed.note(sibling,'listen',1);
+  resumed.setEnabled(false);
+  assert.equal(resumed.pick(pool,[],steady),fajr);
+});
+
+test('a short deck falls back to older scenes and still exhausts every reel once',()=>{
+  const {p}=session();
+  const [a,b,c]=keys.slice(0,3).map((r,i)=>({...r,scene:'scene-'+i}));
+  assert.equal(p.pick([c,b,a],[a,b,c],steady),a);
+  const feed=globalThis.QuranFeed.create('dua',null,steady,p);
+  const seen=new Set();
+  for(let i=0;i<feed.size;i++){
+    seen.add(feed.at().key);
+    feed.move(1);
+  }
+  assert.equal(seen.size,feed.size);
+  assert.notEqual(feed.at(),feed.at(-1));
 });
 
 test('votes influence related reels, persist once, and reverse on less-like-this',()=>{

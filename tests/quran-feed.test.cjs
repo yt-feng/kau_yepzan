@@ -14,7 +14,7 @@ const locked=require('../scripts/reels/verses.lock.json');
 const points=require('../scripts/reels/breakpoints.json');
 const commons=require('../scripts/reels/audio.json');
 const extended=x=>Number(x.id)>=2&&Number(x.id)<=77;
-const sceneNames='makkah rain madinah night dunes dawn dusk mina courtyard lantern harbor palms terraces peaks forest aurora garden village coast'.split(' ');
+const artNames='makkah rain madinah night dunes dawn dusk mina courtyard lantern harbor palms terraces peaks forest aurora garden village coast'.split(' ');
 
 test('114 surahs and 67 duas cover all 6,236 numbered ayahs and each supplication exactly once',()=>{
   assert.equal(entries.size,catalog.length);
@@ -49,7 +49,21 @@ test('114 surahs and 67 duas cover all 6,236 numbered ayahs and each supplicatio
   assert.ok(F.byKey.has('107-4-7'));
 });
 
-test('all 19 scenes have motion and poster assets and are used by the feed',()=>{
+test('the 19 illustrations and distinct real locations all have motion and poster assets and are used by the feed',()=>{
+  const shots=globalThis.QuranSights;
+  const originals=Object.values(shots);
+  assert.ok(originals.length>=68);
+  assert.equal(new Set(originals.map(x=>x.page)).size,originals.length);
+  for(const x of originals){
+    assert.match(x.page,/^https:\/\/(www\.pexels\.com\/video\/|commons\.wikimedia\.org\/wiki\/File:)/);
+    assert.ok(x.group&&x.author&&x.license&&x.licenseUrl.startsWith('https://')&&x.seconds>3);
+  }
+  assert.equal(F.byKey.get('2-158-158').scene,'px35155729');
+  assert.equal(F.byKey.get('22-26-27').scene,'wm69578526');
+  const filmed=rows.filter(r=>shots[r.scene]);
+  assert.ok(filmed.length>rows.length*.8);
+  assert.equal(new Set(filmed.filter(r=>+r.id).map(r=>r.id)).size,114);
+  const sceneNames=[...artNames,...Object.keys(shots)];
   assert.deepEqual([...new Set(rows.map(r=>r.scene))].sort(),sceneNames.slice().sort());
   for(const scene of sceneNames){
     for(const ext of ['mp4','jpg']){

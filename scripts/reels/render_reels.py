@@ -34,7 +34,7 @@ require('./quran-catalog.js');
 require('./quran-reels.js');
 if (!Array.isArray(globalThis.QuranCatalog) || !Array.isArray(globalThis.QuranReels))
   throw Error('Missing QuranCatalog/QuranReels arrays');
-process.stdout.write(JSON.stringify([globalThis.QuranCatalog, globalThis.QuranReels]));
+process.stdout.write(JSON.stringify([globalThis.QuranCatalog, globalThis.QuranReels, globalThis.QuranSights || {}]));
 """
 OPEN_CREDIT = ("Recitation by Muhammad Jumah for OpenDua. "
     "OpenDua dataset v0.0.5 (https://opendua.org), by Ihsan Labs at the Human Development Fund. "
@@ -45,7 +45,7 @@ OPEN_CREDIT = ("Recitation by Muhammad Jumah for OpenDua. "
     "https://opendua.org/licence/audio https://opendua.org/licence/data")
 TANZIL = ("Recitation by Aaqib Azeez, CC0. https://creativecommons.org/publicdomain/zero/1.0/ "
     "Quran text from https://tanzil.net (Tanzil Project). https://tanzil.net/docs/Text_License")
-NOTICE = ("Selected audio paired with original artwork, source text and study cues by tiktalk.ac. "
+NOTICE = ("Selected audio paired with visual backgrounds, source text and study cues by tiktalk.ac. "
           "Study cues are abbreviated prompts. No endorsement is implied.")
 
 
@@ -94,7 +94,7 @@ def indexed(records: list, field: str) -> dict:
 
 
 def prep(args, root: Path, tmp: Path):
-    cat, feed = json.loads(run(["node", "-e", SOURCE], cwd=root))
+    cat, feed, sights = json.loads(run(["node", "-e", SOURCE], cwd=root))
     tracks = indexed(cat, "id")
     reels = indexed(feed, "key")
     keys = list(reels) if args.all else list(dict.fromkeys(k.strip() for k in args.keys.split(",")))
@@ -158,6 +158,11 @@ def prep(args, root: Path, tmp: Path):
         meta = {"title": label, "artist":artist, "album":"tiktalk.ac · Quran Arabic",
                 "copyright":rights, "comment":f"{NOTICE} Source: {source} {site}",
                 "source":source, "website":site, "subtitle_language":args.lang}
+        shot = sights.get(spec['scene'])
+        if shot:
+            meta['copyright'] += (f" Film: {shot.get('title',spec['scene'])} by {shot['author']}. "
+                f"{shot['page']} · {shot['license']} {shot['licenseUrl']}. "
+                "Excerpted, muted, vertically cropped, color adjusted and captioned.")
         overlays = []
         for c in selected:
             n = c["n"]

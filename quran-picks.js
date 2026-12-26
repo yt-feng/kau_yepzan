@@ -5,6 +5,8 @@
   const profileKey='tiktalk.quran.taste.1', locationKey='tiktalk.quran.place.1';
   const day=86400000, bounded=(n,a,b)=>Math.min(b,Math.max(a,n));
   const records=new Map(root.QuranCatalog.map(x=>[x.id,x]));
+  const sceneWindow=16;
+  const groupOf=scene=>root.QuranSights?.[scene]?.group||scene;
   const clips=new Map(root.QuranReels.map(r=>{
     const x=records.get(r.id), from=x.cues.find(c=>c.n===r.first), to=x.cues.find(c=>c.n===r.last);
     const seconds=to.end-from.start;
@@ -209,26 +211,47 @@
         familiarity:byTopic.reduce((s,e)=>s+Math.abs(e.value),0)/byTopic.length};
     }
     function pick(pool,recent,random=Math.random){
-      const c=context(),prior=recent.at(-1),last=recent.slice(-3).map(r=>clips.get(r.key));
+      // The live trail includes fast swipes. Fill a short trail with earlier listens
+      // (newest first) without counting the same card twice after a resume.
+      const trail=recent.slice(-sceneWindow).reverse();
+      for(const key of data.recent){
+        if(trail.length===sceneWindow)break;
+        if(!trail.some(r=>r.key===key))trail.push(clips.get(key));
+      }
+      const c=context(),prior=trail[0],last=trail.slice(0,3).map(r=>clips.get(r.key));
+      const ages=new Map(),priorGroup=groupOf(prior?.scene);
+      trail.forEach(({scene},i)=>{if(!ages.has(scene))ages.set(scene,i);});
+      // Prefer unseen scenes, then a different shot group. At the end of a
+      // deck reuse the least recently shown scene in the best available group.
+      const tiers=new Map();
+      function tier(scene){
+        if(!tiers.has(scene)){
+          const age=ages.get(scene)??2*sceneWindow;
+          tiers.set(scene,age+(groupOf(scene)!==priorGroup?sceneWindow:0));
+        }
+        return tiers.get(scene);
+      }
       const explore=!focus&&recent.length>0&&recent.length%6===5;
-      let best=-Infinity,chosen;
+      let best=-Infinity,bestTier=-1,chosen;
       // Rank a rotating sample from the entire library plus explicit intent,
       // prayer-specific entries and a share of editor picks. Keep the UI fast on phones.
       const skip=pool.length>340?Math.floor(pool.length/130):1;
       const offset=skip>1?Math.floor(random()*skip):0;
       for(let i=0;i<pool.length;i++){
-        const r=pool[i],x=clips.get(r.key);
-        if(skip>1&&i%skip!==offset && x.kind!=='dua' &&
+        const r=pool[i],level=tier(r.scene);
+        if(level<bestTier)continue;
+        const x=clips.get(r.key);
+        // Even a single suitable scene outside the rotating sample must qualify.
+        if(level===bestTier&&skip>1&&i%skip!==offset && x.kind!=='dua' &&
             !(focus&&x.topics.includes(focus)) && !(x.featured&&i%4===offset%4))continue;
         const info=evaluate(r,c);
         const overlaps=last.filter(y=>x.topics.some(k=>y.topics.includes(k))).length;
         let value=info.value-.75*overlaps+(random()-.5)*1.25;
         if(explore)value-=info.familiarity+overlaps+Math.max(0,info.value)*.65;
         if(last.length===3&&last.every(y=>x.kind===y.kind))value-=3;
-        if(r.scene===prior?.scene)value-=2;
         if(r.id===prior?.id)value-=4;
         if(r.key===prior?.key)value-=100;
-        if(value>best){best=value;chosen=r;}
+        if(level>bestTier||value>best){bestTier=level;best=value;chosen=r;}
       }
       return chosen;
     }

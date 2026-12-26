@@ -254,3 +254,33 @@ test('browse the editorial selections and find a particular lamp passage by subj
   assert.ok($('#qScene').src.endsWith('/lantern.mp4'));
   assert.match($('#qHint').textContent,/灯龛/);
 });
+
+for(const lang of ['zh','ar','en'])test(lang+' • location gallery shows credits, opens the matching clip and returns to the feed',async t=>{
+  const {w,$,all,click,key}=await player(t,'lang='+lang+'&reel=94-5-6&mode=sights&place=hajj');
+  assert.ok($('#qSheet').open);
+  assert.equal($('.q-places button[aria-pressed=true]').dataset.place,'hajj');
+  assert.equal(all('#qFilmsList button').length,10);
+  assert.ok($('#qFilmsList a[href*="Tawaf_Ifadha"]').textContent.includes('Amm Salim'));
+  assert.ok($('#qFilmsList a[href*="creativecommons.org/licenses/by/3.0"]'));
+  await click('[data-shot="px35155729"]');
+  assert.equal(key(),'2-158-158');
+  assert.ok(!$('#qSheet').open);
+  assert.ok($('#qPlayer').classList.contains('on-location'));
+  assert.ok($('#qScene').src.endsWith('/px35155729.mp4'));
+  assert.equal($('#qScene').muted || $('#qScene').hasAttribute('muted'),true);
+  await click('#qLocation');
+  assert.equal($('#qFilmsList button').dataset.shot,'px35155729');
+  await click('[data-place="madinah"]');
+  assert.equal(all('#qFilmsList button').length,31);
+  await click('[data-shot="px13348531"]');
+  assert.equal(key(),'1-5-7');
+  assert.ok($('#qScene').poster.endsWith('px13348531.jpg'));
+  await click('#qNext');
+  assert.notEqual(key(),'1-5-7');
+  await click('#qPrev');
+  assert.equal(key(),'1-5-7');
+  await click('#qFilms');
+  await click('[data-place="makkah"]');
+  assert.equal(all('#qFilmsList button').length,27);
+  assert.ok(all('#qFilmsList a').every(a=>a.href.startsWith('https:')));
+});

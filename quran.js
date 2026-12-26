@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div id="qTip" aria-hidden="true">${tr('Swipe up for the next clip','上滑听下一段','مرّر لأعلى للمقطع التالي')}</div>
       <div id="qVerse"><div id="qText" class="q-ar" lang="ar" dir="rtl"></div><p id="qHint"></p></div>
       <div class="q-base">
-        <div class="q-stream"><button id="qMode"></button><button id="qAuto"></button></div>
+        <div class="q-stream"><button id="qMode"></button><button id="qLocation"></button><button id="qAuto"></button></div>
         <div class="q-caption"><button id="qTitle"></button><small id="qNumber"></small></div>
         <div class="q-range" dir="ltr"><time id="qAt"></time>
           <input type="range" id="qSeek" min="0" step="0.01" value="0" aria-label="${tr('Position','播放位置','موضع التشغيل')}"><time id="qLength"></time>
@@ -158,6 +158,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     url.searchParams.delete(track.reel?'clip':'reel');
     url.searchParams.set(track.reel?'reel':'clip',track.reel?.key||track.id);
     url.searchParams.delete('verse');
+    url.searchParams.delete('place');
     if(tab==='Review')url.searchParams.set('mode','review');
     else url.searchParams.delete('mode');
     history.replaceState(null,'',url);
@@ -169,9 +170,17 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qFav').title=yes?tr('Remove bookmark','取消收藏','إلغاء الحفظ'):tr('Save this clip','收藏这段','احفظ المقطع');
     $('qFav').setAttribute('aria-label',$('qFav').title);
   }
+  const sights=window.openSightBrowser({dialog,svg,select(r){
+    dismiss();
+    feed=newFeed(feed.mode===item(r.id).kind?feed.mode:'all',r.key);
+    choose(F.cut(r),true);
+    bringPlayer();
+  }});
   function syncTrack(){
     $('qTip').hidden=!track.reel||!!prefs?.last;
-    const path='assets/quran/'+(track.reel?.scene||Q.themes[track.id]);
+    const scene=track.reel?.scene||Q.themes[track.id];
+    sights.sync(scene);
+    const path='assets/quran/'+scene;
     if(video.getAttribute('poster')!==path+'.jpg') {
       video.poster=path+'.jpg';
       video.src=path+'.mp4';
@@ -235,7 +244,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qLoop').setAttribute('aria-pressed',looping);
     if(playing)$('qTip').hidden=true;
     if(!playing||motion.matches) video.pause();
-    else video.play().catch(()=>{}); // The illustrated poster stays if motion is unavailable.
+    else video.play().catch(()=>{}); // The poster stays if motion is unavailable.
   }
   function pauseMain(){
     cancelAnimationFrame(frame);
@@ -718,6 +727,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   showStatus();
   if(!query.has('verse'))syncUrl();
   if(['saved','highlights','all'].includes(query.get('mode')))library(query.get('mode'));
+  if(query.get('mode')==='sights')sights.open(query.get('place'));
   if(query.get('mode')==='times')nowPanel.settings();
   if(query.get('mode')==='tune')nowPanel.tune();
   if(requested||query.has('clip'))remember();

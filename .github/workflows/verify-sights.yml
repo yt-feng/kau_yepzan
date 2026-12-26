@@ -1,0 +1,16 @@
+name: Verify live Quran scenes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/locations/verify.py
+      - name: Sample live feed at different times
+        run: node scripts/locations/swipes.cjs
