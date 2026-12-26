@@ -81,9 +81,16 @@ function videoObject(clip, lang) {
     isBasedOn:sourceUrl
   };
   if (notes[id].moments) {
-    video.hasPart = notes[id].moments.map(startOffset => {
-      const cue = cues.find(c => c[0] === startOffset);
-      return {'@type':'Clip', name:cue[tracks[lang][0]], startOffset, endOffset:cue[1],
+    // Google's Clip parser requires integer seconds. Never round the actual
+    // caption or player cue. Use the same precision in the indexed deep link.
+    video.hasPart = notes[id].moments.map((time, i, times) => {
+      const cue = cues.find(c => c[0] === time);
+      const startOffset = Math.round(time);
+      const endOffset = Math.min(Math.round(cue[1]), Math.floor(seconds));
+      if (endOffset <= startOffset || (i && startOffset <= Math.round(times[i-1]))) {
+        throw new Error(id + ' — indistinct key moments at whole-second resolution');
+      }
+      return {'@type':'Clip', name:cue[tracks[lang][0]], startOffset, endOffset,
         url:`${url}?t=${startOffset}`};
     });
   }

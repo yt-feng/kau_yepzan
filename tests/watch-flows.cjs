@@ -146,12 +146,14 @@ test('one visible native video per lesson, stable URLs, matching alternates and 
         let last = -1;
         for (const moment of video.hasPart) {
           assert.equal(moment['@type'],'Clip');
-          assert.ok(moment.startOffset > last && moment.endOffset <= c.seconds);
-          last = moment.startOffset;
-          const line = links.find(a => a.href === moment.url);
-          assert.equal(line.lastElementChild.textContent,moment.name);
-          assert.equal(Number(line.dataset.seek),moment.startOffset);
-          assert.equal(Number(line.dataset.end),moment.endOffset);
+          assert.ok(Number.isInteger(moment.startOffset) && Number.isInteger(moment.endOffset));
+          assert.ok(moment.startOffset >= last && moment.endOffset > moment.startOffset && moment.endOffset <= c.seconds);
+          last = moment.endOffset;
+          assert.equal(moment.url, url+'?t='+moment.startOffset);
+          const line = links.find(a => Math.round(Number(a.dataset.seek))===moment.startOffset &&
+            a.lastElementChild.textContent===moment.name);
+          assert.ok(line, 'Every search moment must match a visible, precisely timed caption');
+          assert.equal(Math.min(Math.round(Number(line.dataset.end)),Math.floor(c.seconds)),moment.endOffset);
         }
       }
     }
