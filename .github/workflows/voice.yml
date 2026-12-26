@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   voice:
-    if: "!contains(github.event.head_commit.message, '[lessons only]')"
+    if: "!contains(github.event.head_commit.message, '[lessons only]') && !contains(github.event.head_commit.message, '[verify]')"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -68,3 +68,34 @@ jobs:
           path: assets/teacher
           retention-days: 4
           compression-level: 0
+  align:
+    if: "contains(github.event.head_commit.message, '[verify]') || github.event_name == 'workflow_dispatch'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg
+      - name: Check deployed WASM on real speech
+        run: node scripts/voice/test-voice.mjs
+      - name: Locate reference words in example recordings
+        if: always()
+        run: |
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-asr==0.0.6
+          python3 scripts/voice/timing.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing
+          path: assets/voice/timing.js
+          retention-days: 4
