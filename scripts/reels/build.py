@@ -84,5 +84,5 @@ def build():
     out+=',\n'.join(map(compact,extra))+'\n  ]);\n  root.QuranReels=[\n'
     out+=',\n'.join(map(compact,reels))+'\n  ];\n})(typeof window==="undefined"?globalThis:window);\n'
     (ROOT/'quran-reels.js').write_text(out,encoding='utf8')
-    print(len(rows),'sources,',len(reels),'reels',collections.Counter(x['scene'] for x in reels))
+    print(len(base)+len(extra),'sources,',len(reels),'reels',collections.Counter(x['scene'] for x in reels))
 if __name__=='__main__': build()

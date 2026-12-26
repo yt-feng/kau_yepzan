@@ -64,7 +64,7 @@ function chapterSample(){
 }
 
 const requested=(process.env.KEYS||'').trim();
-const keys=requested==='chapters'?chapterSample():
+const keys=requested==='featured'?QuranReels.filter(x=>x.featured).map(x=>x.key):requested==='chapters'?chapterSample():
   requested==='all'?QuranReels.map(x=>x.key):[...new Set(requested.split(',').map(x=>x.trim()))];
 const plan=keys.map(key=>{
   if(!QuranFeed.byKey.has(key))throw Error('Unknown reel key: '+key);

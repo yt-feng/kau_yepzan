@@ -9,7 +9,7 @@ on:
         default: en
       keys:
         type: string
-        description: "chapters for 76 featured clips (2–77), all for the collection, or comma-separated keys"
+        description: "featured for 292 films, chapters for one per new surah, all for the collection, or comma-separated keys"
         default: "94-5-6,113-1-5,OD-121"
         required: true
 permissions:
@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 scripts/reels/build.py
-          git diff --exit-code --stat quran-reels.js
+          git diff --exit-code --stat quran-reels.js journey-transfer.js quran-topics.js
           node --test tests/quran*.test.cjs
       - id: partition
         env:

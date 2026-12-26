@@ -31,7 +31,13 @@ async function player(t,query='lang=zh&reel=94-5-6',opts={}){
     constructor(){this.destination={};}
     get currentTime(){return seconds;}
     async resume(){}
-    async decodeAudioData(url){return {url,duration:Math.max(...w.QuranCatalog.filter(x=>x.audio===url).map(x=>x.cues.at(-1).end))};}
+    async decodeAudioData(url){
+      const file=/([0-9]{3})([0-9]{3})\.mp3$/.exec(url);
+      if(file){
+        const c=w.QuranCatalog.find(x=>x.id===String(+file[1])).cues.find(c=>c.n===+file[2]);
+        return {url,duration:file[1]==='001'?6.031:c.end-c.start};
+      }
+      return {url,duration:Math.max(...w.QuranCatalog.filter(x=>x.audio===url).map(x=>x.cues.at(-1).end))};}
     createBufferSource(){return {playbackRate:{},connect(){},disconnect(){},
       start(when,from,length){this.length=length;this.from=from;audio.push(this);},
       stop(){this.stopped=true;}};}
@@ -187,10 +193,45 @@ test('the ranking stays unique, reversible and filter-aware when feedback change
     assert.equal(deck.move(-1),last);assert.equal(deck.move(1),preview);
     assert.ok(!seen.has(last.key));seen.add(last.key);
   }
-  assert.equal(seen.size,213);
+  assert.equal(seen.size,w.QuranReels.length);assert.ok(seen.size>3500);
   for(const mode of ['dua','surah']){
     const filtered=w.QuranFeed.create(mode,null,w.Math.random,model);
     assert.equal(w.QuranFeed.cut(filtered.at()).kind,mode);
     assert.equal(w.QuranFeed.cut(filtered.move(1)).kind,mode);
   }
+});
+
+test('search 2:255 and listen to a remote ayah, seek across pages and keep the same bookmark',async t=>{
+  const {w,$,click,key,requests,profile,audio}=await player(t);
+  await click('#qBrowse');
+  const field=$('#qSearch');field.value='2:255';
+  field.dispatchEvent(new w.Event('input'));
+  assert.equal($('#qLibraryList [data-id]:not([hidden])').dataset.id,'2');
+  await click('[data-id="2"]');
+  assert.equal(key(),'2-255-255');
+  assert.ok(requests.some(r=>r.endsWith('/002255.mp3')));
+  assert.equal(audio[0].from,0);
+  assert.match($('#qNumber').textContent,/2:255/);
+  const text=$('#qText').textContent;
+  const seek=$('#qSeek');seek.value=Number(seek.max)*.82;
+  seek.dispatchEvent(new w.Event('input'));seek.dispatchEvent(new w.Event('change'));await flush();
+  assert.notEqual($('#qText').textContent,text);
+  assert.ok(audio.at(-1).from>15);
+  await click('#qFav');
+  assert.ok(profile().weights['topic:faith']>0);
+  await click('#qWhole');
+  assert.ok(requests.some(r=>r.endsWith('/001001.mp3')));
+  assert.equal($('#qTitle').textContent,'黄牛章');
+});
+
+test('chapter 9 starts at the first verse without an extra opening and streams the next file',async t=>{
+  const {click,requests,finish,$,audio}=await player(t,'lang=zh&clip=9');
+  await click('#qPlay');
+  assert.ok(requests[0].endsWith('009001.mp3'));
+  await finish();
+  assert.ok(audio.at(-1).buffer.url.endsWith('009002.mp3'));
+  assert.equal(audio.at(-1).from,0);
+  assert.ok(!requests.some(r=>r.endsWith('001001.mp3')));
+  await click('#qPlay');
+  assert.match($('#qNumber').textContent,/9:2/);
 });
