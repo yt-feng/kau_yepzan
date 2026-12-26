@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {readFile}=require('node:fs/promises');
-const {pathToFileURL}=require('node:url');
+const {pathToFileURL,fileURLToPath}=require('node:url');
 if(process.env.GITHUB_ACTIONS!=='true')throw Error('Use a hosted runner');
 globalThis.window=globalThis;
 require('../../arabic-shorts-data.js');
@@ -10,8 +10,11 @@ delete globalThis.window;
 globalThis.self=globalThis;
 globalThis.location=pathToFileURL(process.cwd()+'/voice-worker.js');
 globalThis.fetch=async url=>{
-  assert.equal(url,'./assets/voice/features.onnx');
-  return new Response(await readFile(url));
+  const path=fileURLToPath(new URL(url,location));
+  assert.ok(path.startsWith(process.cwd()+'/assets/voice/'));
+  assert.match(path,/\.(onnx|wasm)$/);
+  const type=path.endsWith('.wasm')?'application/wasm':'application/octet-stream';
+  return new Response(await readFile(path),{headers:{'Content-Type':type}});
 };
 globalThis.importScripts=name=>{
   assert.match(name,/^voice-score\.js/);

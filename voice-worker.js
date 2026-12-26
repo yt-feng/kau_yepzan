@@ -44,5 +44,8 @@ async function assess({pcm,reference,variants=[],segments,surah,ayah}){
 }
 self.onmessage=async event=>{
   try{postMessage({result:await assess(event.data)});}
-  catch{postMessage({error:true});}
+  catch(error){
+    if(self.location.protocol==='file:')console.error(error);
+    postMessage({error:true});
+  }
 };
