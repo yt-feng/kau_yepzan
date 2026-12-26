@@ -147,6 +147,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     syncLine();
     renderTab();
   }
+  // Chapters 78–89 use one study topic per editorial group, even in full-chapter mode.
+  function studyHint(c){
+    if(!c.n||!(+track.id>=78&&+track.id<=89))return t(c.hint);
+    return tr('Passage theme','本段主题','موضوع المقطع')+' · '+t(c.hint);
+  }
   function syncLine(){
     range.value=position-start(track);
     range.style.setProperty('--read',100*(position-start(track))/duration(track)+'%');
@@ -156,7 +161,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     current=next;
     $('qText').textContent=current.ar;
     $('qVerse').className=current.ar.length>96?'long':current.ar.length>48?'medium':'';
-    $('qHint').textContent=t(current.hint);
+    $('qHint').textContent=studyHint(current);
     $('qNumber').textContent=track.kind==='surah'?(current.n?track.id+':'+current.n:tr('Opening','开篇词','الافتتاح')):'';
     $('qNumber').dir='ltr';
     for(const el of document.querySelectorAll('.q-line')) el.setAttribute('aria-current',el.dataset.line===String(current.n));
@@ -367,7 +372,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   function library(filter='all') {
     const tabs={all:surah+' · '+totals.surah,daily:dua+' · '+totals.dua,saved:tr('Saved','我的收藏','المحفوظات')};
-    dialog(more,`<div class="q-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, number or occasion','搜索章名、章号或日常场景','ابحث باسم السورة أو رقمها أو المناسبة')}"><div id="qLibraryList"></div>`);
+    dialog(more,`<div class="q-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, number or occasion','搜索章名、章号或日常场景','ابحث باسم السورة أو رقمها أو المناسبة')}"><div id="qLibraryList"></div><p class="q-note" role="status" id="qNoMatch" hidden>${tr('No matches in this tab. Try another title or number.','当前分类没有匹配项，请换个名称或编号。','لا توجد نتائج في هذا القسم. جرّب اسمًا أو رقمًا آخر.')}</p>`);
     function show(f){
       for(const b of sheet.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',b.dataset.filter===f);
       const tracks=f==='saved'?state.saved.map(key=>F.byKey.has(key)?F.cut(F.byKey.get(key)):item(key)):
@@ -381,8 +386,9 @@ document.addEventListener('DOMContentLoaded',()=>{
         const q=simple($('qSearch').value.trim());
         for(const b of sheet.querySelectorAll('[data-id]')){
           const x=item(F.byKey.get(b.dataset.id)?.id||b.dataset.id);
-          b.hidden=!simple([x.id,...x.title,...x.cues.map(c=>c.ar)].join(' ')).includes(q);
+          b.hidden=!simple([b.dataset.id,...x.title,...x.cues.map(c=>c.ar)].join(' ')).includes(q);
         }
+        $('qNoMatch').hidden=!tracks.length||!!sheet.querySelector('[data-id]:not([hidden])');
       };
       $('qSearch').oninput();
       for(const b of sheet.querySelectorAll('[data-id]')) b.onclick=()=>{
@@ -453,7 +459,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         <a href="${address}" target="_blank" rel="noreferrer">${tr('Source','看出处','المصدر')} ↗</a></div>
         <div class="q-text-list">${track.cues.map(c=>`
         <button class="q-line" data-line="${c.n}" aria-current="${current===c}">
-          <span>${c.n||icon('play')}</span><span>${ar(c.ar)}<small>${t(c.hint)}</small></span>
+          <span>${c.n||icon('play')}</span><span>${ar(c.ar)}<small>${studyHint(c)}</small></span>
         </button>`).join('')}</div>`;
       for(const b of body.querySelectorAll('[data-line]')) b.onclick=()=>{
         pauseMain();
