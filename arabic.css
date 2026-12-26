@@ -1,0 +1,140 @@
+/* The scene stays visible while the learner tries a sound. */
+@font-face{font-family:StudyNaskh;src:url(assets/fonts/naskh-arabic.ttf) format("truetype");font-display:swap}
+.ear{max-width:1060px;padding-block:clamp(22px,4vh,52px) 40px}
+.ear :is(button,a,select,input):focus-visible{outline:3px solid #267899;outline-offset:3px}
+.ear h1,.ear h2{font-family:var(--sans);letter-spacing:0;font-weight:740;line-height:1.3}
+.ear-heading{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#earStage{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:center;gap:clamp(32px,6vw,88px)}
+.ear-film{position:relative;isolation:isolate;height:clamp(518px,74svh,710px);border-radius:24px;overflow:hidden;background:#20373e;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:22px}
+.ear-film video,.ear-film:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ear-film:after{content:"";background:linear-gradient(180deg,#09192a96,transparent 28%,#1017226e 50%,#101722cd);z-index:-1}
+.ear-film figcaption,.ear-bar,.ear-pager,.ear-top,#earLibrary header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ear-film button,.ear-film a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;color:white;font-size:14px;text-decoration:none}
+.ear-film button{border-radius:22px;background:#17212885;padding-inline:15px;font-weight:650}
+.ear-film :is(a,button):hover{background:#112232b5;border-radius:22px}
+.ear-film :focus-visible{outline-color:white!important}
+.ear-film .icon{width:20px;height:20px}
+#earStar{width:42px;padding:0}
+#earStar[aria-pressed=true] svg{fill:#ffdf95;color:#ffdf95}
+#earSource{text-shadow:0 1px 5px #142034}
+.ear-words{display:grid;place-items:center;text-align:center;text-shadow:0 2px 18px #06131eee}
+#earLatin{font:650 clamp(44px,5.4vw,74px)/1.18 var(--sans);letter-spacing:-.032em;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 .13em}
+#earLatin.is-verse{font-size:clamp(26px,3vw,40px);line-height:1.45;gap:.08em .42em;letter-spacing:0}
+.ear-word{display:inline-flex;white-space:nowrap;gap:.05em}
+#earLatin i{font-weight:400;font-style:normal;opacity:.66}
+#earLatin .sounding{color:#ffe39e;text-decoration:underline;text-underline-offset:.13em;text-decoration-thickness:.05em}
+#earMeaning{font-size:21px;font-weight:650;margin-top:16px;line-height:1.45;text-wrap:balance}
+#earOriginal{font:400 29px/1.45 StudyNaskh,serif;margin-top:10px}
+.ear-bar{position:relative;padding-top:16px;flex-wrap:wrap}
+#earMeter{position:absolute;top:0;left:0;width:100%;height:3px;background:#ffffff50;border-radius:5px;overflow:hidden}
+#earMeter i{display:block;background:#ffdf95;height:100%;transform-origin:left;transform:scaleX(0)}
+#earState{font-size:14px;font-weight:600}
+#earDemo{border:1px solid #ffffff55}
+#earDesk{min-width:0}
+.ear-top{font-size:15px;color:var(--muted);font-weight:600}
+.ear-top button,.ear-pager button{display:inline-flex;align-items:center;gap:6px;min-height:42px;font-weight:600}
+.ear-top button:hover,.ear-pager button:not(:disabled):hover,#earLevel{color:var(--red)}
+.ear-top .icon{width:15px;height:15px}
+#earDesk h2{font-size:clamp(26px,2.75vw,37px);margin-top:14px}
+.ear-lead,.ear-tip,.ear-footnote,#credits,.ear-pager span{color:var(--muted)}
+.ear-lead{margin-top:10px;line-height:1.7}
+.ear-choices{padding:0;margin:22px 0;border:0;display:grid;gap:10px;min-width:0}
+.ear-choices legend{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+.ear-choices label{cursor:pointer;border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:flex;gap:13px;align-items:center}
+.ear-choices label:has(:checked){border-color:var(--red);background:#fff5ec;box-shadow:inset 0 0 0 1px var(--red)}
+.ear-choices b{display:block;font-size:17px}
+.ear-choices small{display:block;font-size:14px;color:var(--muted)}
+.ear input{accent-color:var(--red);margin:0;flex-shrink:0;width:18px;height:18px}
+.ear-primary,.ear-extra{min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:660;border-radius:32px;font-size:16px;padding-inline:16px}
+.ear-primary{flex:1;background:var(--red);color:white}
+.ear-primary:hover{background:#932916}
+.ear-primary .icon{width:20px;height:20px}
+#earBegin{width:100%}
+.ear-footnote{margin-top:12px;text-align:center;font-size:13px}
+.ear-tiles{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.ear-tiles button{border-radius:16px;display:flex;align-items:center;justify-content:center;gap:9px;flex:1 1 75px;padding:12px 8px;border:1px solid #d8d5c9;box-shadow:0 3px #dfdcd2;background:#fffdf9}
+.ear-tiles b{white-space:nowrap;font-size:clamp(25px,2.6vw,34px);font-weight:650}
+.ear-tiles .icon{width:16px;height:16px;color:var(--red)}
+.ear-tiles button:hover,.ear-tiles button.sounding{border-color:var(--red);box-shadow:0 3px var(--red);background:#fff1e6;color:var(--red)}
+.ear-tiles button.sounding{transform:translateY(2px);box-shadow:0 1px var(--red)}
+.ear-tiles.is-full button{padding:7px 9px;flex:1 0 60px;min-height:44px}
+.ear-tiles.is-full b{font-size:20px}
+.ear-tiles.is-full .icon{display:none}
+.ear-tip{font-size:15px;line-height:1.7;margin:18px 0 22px}
+.ear-config,.ear-checks,.ear-actions{display:flex;gap:14px}
+.ear-config label{flex:1;min-width:0;color:var(--muted);font-size:14px}
+.ear-config select{margin-top:4px;display:block;width:100%;min-height:44px;border:1px solid #d7d6ca;border-radius:10px;padding:0 8px;background:var(--paper);font-weight:590;font-size:16px;color:var(--ink);cursor:pointer}
+.ear-checks{margin:10px 0 15px;gap:0 18px;flex-wrap:wrap}
+.ear-checks label,#earLibrary label{display:flex;align-items:center;gap:7px;min-height:42px;font-size:14px;cursor:pointer}
+.ear-extra{background:var(--soft)}
+.ear-extra:hover{background:#e4e1d5}
+.ear-pager{border-top:1px solid var(--line);margin-top:20px;padding-top:10px;font-size:15px}
+.ear-pager button:disabled{opacity:.41}
+.ear-pager span{font-size:14px}
+#credits{padding-top:14px;margin-top:26px;border-top:1px solid var(--line);font-size:14px}
+#credits summary{cursor:pointer;width:fit-content}
+#credits p{margin-top:12px;max-width:80ch;line-height:1.65}
+#credits a,#earError :is(a,button){text-decoration:underline;color:var(--red)}
+#earLibrary{color:var(--ink);background:var(--paper);border:0;border-radius:22px;margin:auto;width:min(94vw,540px);max-height:85svh;padding:20px 24px}
+#earLibrary::backdrop{background:#14202788}
+#earLibrary h2{font-size:23px}
+#earClose{height:44px;width:44px;font-size:28px}
+#earRows{overflow-y:auto;max-height:58svh;overscroll-behavior:contain;margin-top:10px}
+#earRows button{display:grid;text-align:left;align-items:center;gap:10px;grid-template-columns:25px minmax(0,1.25fr) 1fr 34px;border-top:1px solid var(--line);padding:14px 4px;width:100%}
+#earRows button:hover{background:var(--soft)}
+#earRows [aria-current]{color:var(--red)}
+#earRows b{font-size:20px;overflow-wrap:anywhere}
+#earRows span,#earRows small{font-size:14px}
+#earRows small{color:var(--green)}
+#earError,#earLocal{margin-top:15px}
+@media(max-width:800px){
+  .ear{width:92%}
+  #earStage{grid-template-columns:42fr 58fr;gap:22px}
+  .ear-film{padding:15px}
+  .ear-checks{gap:0 10px}
+  .ear-actions{gap:8px}
+  .ear-primary,.ear-extra{font-size:15px;padding-inline:11px}
+}
+@media(max-width:700px){
+  .ear{width:100%;padding:0 0 28px}
+  #earStage{display:block}
+  #earStage{overflow-anchor:none}
+  .ear-film{height:clamp(230px,33svh,295px);min-height:min-content;border-radius:0;padding:9px 5% 12px}
+  .ear-film video{object-position:center 46%}
+  .ear-film:after{background:linear-gradient(#101a268c,#101a2652 36%,#101a2694 65%,#101a26e6)}
+  #earDesk,.ear>p,#credits{width:91%;margin-inline:auto;max-width:525px}
+  #earDesk{padding-top:9px}
+  #earDesk h2{font-size:23px;margin-top:3px}
+  .is-choosing #earDesk{padding-top:17px}
+  .ear-lead{font-size:14px;margin-top:5px}
+  .ear-choices{margin:14px 0 16px;gap:8px}
+  .ear-choices label{padding:10px 13px;border-radius:12px}
+  .ear-choices b{font-size:16px}
+  .ear-choices small{font-size:13px}
+  .ear-footnote{font-size:12px}
+  #earLatin{font-size:47px}
+  #earLatin.is-verse{font-size:23px;line-height:1.25}
+  #earMeaning{font-size:16px;margin-top:5px}
+  #earOriginal{font-size:22px;margin-top:4px}
+  .ear-film:has(#earOriginal:not([hidden])){height:auto;min-height:280px;gap:6px}
+  .ear-bar{padding-top:8px}
+  #earState,.ear-top{font-size:14px}
+  .ear-tiles{gap:8px;margin-top:11px}
+  .ear-tiles button{padding:6px 4px;gap:6px}
+  .ear-tip{font-size:14px;margin:14px 0 10px;line-height:1.55}
+  .ear-config{gap:11px}
+  .ear-config select{margin:2px 0 0}
+  .ear-checks{margin:4px 0 7px;justify-content:space-between;gap:0 4px}
+  .ear-checks label{font-size:13px;gap:5px}
+  .ear-checks input{width:16px;height:16px}
+  .ear-pager{margin-top:13px;padding-top:4px}
+  .ear-primary,.ear-extra{min-height:48px}
+  #earLibrary{padding:12px 16px}
+}
+@media(max-width:360px){
+  .ear-primary,.ear-extra{font-size:14px;gap:4px;padding-inline:9px}
+  .ear-checks label{font-size:12px}
+  .ear-film{height:222px}
+  #earLatin.is-verse{font-size:20px}
+  #earLatin:not(.is-verse){font-size:40px}
+}

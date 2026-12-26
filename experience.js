@@ -4,7 +4,7 @@ window.tiktalk = (() => {
   const query = new URLSearchParams(location.search);
   let saved;
   try { saved = localStorage.getItem('lang'); } catch { /* use the browser language */ }
-  const lang = [query.get('lang'), saved, navigator.language?.slice(0, 2), 'en'].find(l => languages.includes(l));
+  const lang = document.body.dataset.page==='arabic'?'zh':[query.get('lang'), saved, navigator.language?.slice(0, 2), 'en'].find(l => languages.includes(l));
   const tr = (...choices) => choices[languages.indexOf(lang)];
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

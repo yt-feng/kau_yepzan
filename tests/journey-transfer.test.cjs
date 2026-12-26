@@ -235,3 +235,50 @@ test('transfer rejects cross-course clip IDs and invalid subtitle or teaching ch
   assert.throws(()=>T.restore(target,packet({teach:'en',chineseCC:'ar',chineseEn:{activeId:'E04'}})),/quota/);
   assert.deepEqual(target.store,original);
 });
+
+test('all Arabic listening lessons round-trip independently of Quran and Mandarin progress',()=>{
+  const A=require('../arabic-core.js'),window={};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../arabic-data.js'),'utf8'),{window});
+  const ids=Array.from(window.ArabicLessons,l=>l.id);
+  assert.equal(new Set(ids).size,16);
+  const source=memory({quran:{last:'114',saved:['114-1-6'],cards:{}},chinese:{activeId:'C02'}});
+  const learner=A.read(source,window.ArabicLessons);
+  Object.assign(learner,{level:'word',last:ids.at(-1),rate:.75,repeat:5,gap:true,
+    original:false,advance:true,saved:[...ids].reverse(),heard:ids});
+  assert.ok(A.write(source,learner));
+  const raw=T.snapshot(source);
+  assert.deepEqual(T.parse(raw).records.arabic,learner);
+  const target=memory();
+  T.restore(target,raw);
+  assert.deepEqual(A.read(target,window.ArabicLessons),learner);
+  assert.deepEqual(target.read('quran'),source.read('quran'));
+  assert.equal(P.read(target,'zh').activeId,'C02');
+  assert.equal(target.getItem(J.KEY),null);
+});
+
+test('Arabic merge keeps the local stage, resume position and playback settings while uniting both lists',()=>{
+  const local={level:'verse',last:'1-4',rate:1,repeat:0,gap:false,original:true,advance:false,
+    saved:['114-2','1-4'],heard:['109-1']};
+  const target=memory({arabic:local});
+  const raw=packet({arabic:{level:'sound',last:'93-3',rate:.75,repeat:3,gap:true,original:false,advance:true,
+    saved:['1-4','93-3','93-3'],heard:['109-1','113-2','108-2']}});
+  T.restore(target,raw);
+  T.restore(target,raw);
+  assert.deepEqual(target.read('arabic'),{...local,saved:['114-2','1-4','93-3'],heard:['109-1','113-2','108-2']});
+  assert.equal(target.getItem(key('quran')),null);
+  assert.equal(J.stats(J.read(target),now).xp,0);
+});
+
+test('Arabic imports reject invalid lesson IDs, stages, playback options and extra fields before any writes',()=>{
+  const target=memory({arabic:{level:'word',last:'1-4'}});
+  const before=new Map(target.store);
+  for(const change of [
+    {level:null},{level:'advanced'},{last:'114-4'},{last:'114-1-6'},{saved:['1-4','1-1']},
+    {saved:'1-4'},{heard:['<img>']},{heard:['C02']},{rate:.5},{repeat:2},{advance:'true'},
+    {original:1},{gap:null},{notes:'private'},{['__proto__']:{}}
+  ]){
+    const raw=packet({music:['lake-ear-1'],arabic:{level:'sound',last:'114-2',...change}});
+    assert.throws(()=>T.restore(target,raw),/invalid/);
+    assert.deepEqual(target.store,before);
+  }
+});

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>学阿拉伯语 · 古兰经听读 | tiktalk</title>
+  <meta name="description" content="用古兰经短视频里的原声，从一个音节开始学阿拉伯语。配拉丁注音、中文提示和慢速循环，听熟了再连成词和整句。">
+  <meta property="og:site_name" content="tiktalk">
+  <meta property="og:image" content="https://tiktalk.ac/assets/quran/px18776008.jpg">
+  <link rel="canonical" href="https://tiktalk.ac/arabic.html">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=paths-1">
+  <link rel="stylesheet" href="./styles.css?v=beta-1">
+  <link rel="stylesheet" href="./beta.css?v=ear1">
+  <link rel="stylesheet" href="./arabic.css?v=ear1">
+  <script defer src="./arabic-data.js?v=ear1"></script>
+  <script defer src="./arabic-core.js?v=ear1"></script>
+  <script defer src="./arabic.js?v=ear1"></script>
+  <script defer src="./experience.js?v=ear1"></script>
+  <script defer src="./main.js?v=ear1"></script>
+</head>
+<body data-page="arabic">
+  <header class="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="index.html" dir="ltr" aria-label="tiktalk"><img src="./logo.svg?v=paths-1" width="40" height="40" alt="">tiktalk</a>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a id="navHome" href="chinese.html">Chinese</a>
+        <a id="navLearn" href="learn.html">English</a>
+        <a id="navMusic" href="music.html">Music</a>
+        <a id="navQuran" href="quran.html">Quran</a>
+        <a id="navDict" href="tools.html?mode=dictionary">Dictionary</a>
+        <a id="navTranslate" href="tools.html?mode=translate">Translate</a>
+        <a id="navProducts" href="products.html">Courses</a>
+        <a id="navJournal" href="journal.html">Journal</a>
+        <a id="navServices" href="services.html">Services</a>
+      </nav>
+      <div class="tools">
+        <a id="quickLookup" href="tools.html?mode=dictionary" aria-label="Dictionary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+        <a id="phrasebook" href="mandarin.html?saved">Phrasebook</a>
+        <label class="language"><span id="localeIcon"></span><b id="locale"></b>
+          <select id="langSelect" aria-label="Language">
+            <option value="en" lang="en">English</option><option value="zh" lang="zh">中文</option><option value="ar" lang="ar">العربية</option>
+          </select>
+        </label>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container ear" id="arabicApp">
+    <h1 class="ear-heading">学阿拉伯语</h1>
+    <div id="earStage">
+      <figure class="ear-film">
+        <video muted playsinline loop preload="none" id="earScene" poster="assets/quran/px18776008.jpg" aria-hidden="true"></video>
+        <figcaption>
+          <a id="earSource" href="quran.html?lang=zh&amp;clip=114&amp;verse=2">古兰经 · 114:2</a>
+          <button type="button" id="earStar" hidden aria-label="收藏本课"></button>
+        </figcaption>
+        <div class="ear-words">
+          <div id="earLatin" translate="no" lang="ar-Latn" dir="ltr">ma · li · ki</div>
+          <div id="earMeaning">君王</div>
+          <p id="earOriginal" hidden lang="ar" dir="rtl"></p>
+        </div>
+        <div class="ear-bar">
+          <div id="earMeter" aria-hidden="true"><i></i></div>
+          <button id="earDemo" type="button">试听原声</button>
+          <span id="earState" role="status" aria-live="polite"></span>
+        </div>
+      </figure>
+      <section id="earDesk" aria-label="听读练习">
+        <noscript><p>打开 JavaScript 可以选择阶段、逐音节循环。也可以先听这一节。</p>
+        <audio controls preload="none" src="assets/arabic/114-2.mp3"></audio></noscript>
+      </section>
+    </div>
+    <p id="earError" role="alert" hidden></p>
+    <p id="earLocal" role="status" hidden>本次练习可以继续，浏览器未能保存进度。</p>
+    <dialog id="earLibrary" aria-labelledby="earLibTitle"></dialog>
+    <details id="credits"><summary>注音说明与音视频来源</summary>
+      <p>拉丁字母帮助跟读。ā、ī、ū 表示长元音，连字符和圆点提示分段。音节按这版诵读划分，连读处可能听到前后音的过渡。中文是学习提示与节意，原文可按需打开。</p>
+      <p>每课使用站内古兰经短片的场景和诵读。点画面上方的章节可回看完整上下文。慢速音轨保留音调，原速音轨取自同一录音。读音参考 <a href="https://corpus.quran.com/wordbyword.jsp?chapter=114&amp;verse=2">Quranic Arabic Corpus</a>。</p>
+      <p lang="en" dir="ltr">Chapters 1 and 78–111 • <a href="https://commons.wikimedia.org/wiki/Category:Recitations_of_the_Qur%27an_by_Aaqib_Azeez">Aaqib Azeez</a>, Murattal, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Audio transcoded and indexed by verse. Arabic text © 2007–2026 <a href="https://tanzil.net/">Tanzil Project</a>, Simple 1.1. <a href="assets/quran/Tanzil.txt">Unchanged text and copyright notice</a>.</p>
+      <p lang="en" dir="ltr">Chapters 112–114 and supplications • Recitation by Muhammad Jumah for OpenDua.</p>
+      <p lang="en" dir="ltr">OpenDua dataset v0.0.5 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text, dataset structure and the recitation by Muhammad Jumah are licensed CC BY 4.0. OpenDua makes no ownership claim over the underlying religious texts.</p>
+      <p dir="ltr" lang="en">OpenDua audio v0.0.3 paired with original illustrations, verse timings and study prompts by tiktalk. No endorsement by the authors is implied.</p>
+      <p dir="ltr" lang="en"><a href="https://opendua.org/licence/audio">Audio licence</a> · <a href="https://opendua.org/licence/data">Data licence</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://sunnah.com/bukhari:5017">Ṣaḥīḥ al-Bukhārī 5017</a> · <a href="./assets/fonts/naskh-LICENSE.txt">Noto Naskh Arabic</a></p>
+      <p>原片摄影 · <a href="https://www.pexels.com/video/masjid-al-nabvi-18776008/">Aamir Somewhere</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/pilgrims-at-kaaba-during-sunset-in-mecca-38255864/">Yusuf Khan Afridi</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/majestic-view-of-mecca-at-sunrise-36503838/">Mohammed</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/iconic-green-dome-and-minarets-of-medina-mosque-35940331/">Asad Ansari</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/masjid-e-nabvi-madina-city-saudi-arabia-28531333/">Aamir Somewhere</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/people-walking-near-the-mosque-3688117/">Md Amir Umar</a>（<a href="https://www.pexels.com/license/">Pexels</a>）、<a href="https://www.pexels.com/video/masjid-nabawi-courtyard-in-medina-28580870/">Aamir Somewhere</a>（<a href="https://www.pexels.com/license/">Pexels</a>）</p>
+    </details>
+  </main>
+  <footer class="footer" id="site-footer">
+    <div class="container footer-inner">
+      <small dir="ltr">© <span id="year"></span> tiktalk</small>
+      <div class="policy-links"><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="privacy.html">Privacy</a></div>
+      <div class="contact-links"><a href="mailto:info@tiktalk.ac">info@tiktalk.ac</a><a href="https://wa.me/8618717802869" target="_blank" rel="noreferrer">WhatsApp</a></div>
+    </div>
+  </footer>
+</body>
+</html>

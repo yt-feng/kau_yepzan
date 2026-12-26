@@ -6,6 +6,7 @@ window.startToday=function(root,signal){
   const c=window.LEARNING_COPY[lang], goals=window.practiceLabels();
   const titles={zh:tr('Chinese','学中文','الصينية'),en:tr('English','学英语','الإنجليزية'),
     music:tr('Piano','钢琴','البيانو'),quran:tr('Quran Arabic','古兰经阿语','لغة القرآن')};
+  if(lang==='zh')titles.arabic='学阿拉伯语';
   const topics=id=>c.topics[C.TOPICS.indexOf(id)];
   const captions={ar:'العربية',en:'English',both:'العربية + English',zh:'中文',off:tr('Off','关闭','إيقاف')};
   const modes={melody:tr('Melody','弹旋律','اللحن'),ear:tr('By ear','听辨','بالسمع'),rhythm:tr('Rhythm','打节奏','الإيقاع')};
@@ -32,7 +33,8 @@ window.startToday=function(root,signal){
     zh:'<path d="M5 8h14v8H5zM12 4v16"/>',
     en:'<path d="M4 12v-1m4 6V7m4 14V3m4 14V7m4 6v-2"/>',
     music:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/><path d="M9 5v8m6-8v8" stroke-width="3.8"/>',
-    quran:'<path d="M12 8Q7 5 2 6v12q5-1 10 2 5-3 10-2V6q-5-1-10 2v12"/>'
+    quran:'<path d="M12 8Q7 5 2 6v12q5-1 10 2 5-3 10-2V6q-5-1-10 2v12"/>',
+    arabic:'<path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/><path d="M11 13v4m2-6v8"/>'
   };
   const symbol=x=>`<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">${paths[x]}</svg>`;
   const q=sel=>root.querySelector(sel);
@@ -128,15 +130,38 @@ window.startToday=function(root,signal){
     }
     return {rows,due};
   }
+  function arabicPlan(){
+    // An old cached shell can still open the first lesson before the catalogue reloads.
+    const lessons=window.ArabicLessons?.length?window.ArabicLessons:[
+      {id:'114-2',focus:'ma-li-ki',meaning:'君王',gloss:'世人的君王',scene:'dusk'}
+    ];
+    const levels={sound:'音节跟读',word:'单词跟读',verse:'整句跟读'};
+    let saved;
+    try{saved=JSON.parse(get('arabic.v1'));}catch{ /* Start with the first lesson. */ }
+    const level=typeof saved?.level==='string'&&Object.hasOwn(levels,saved.level)?levels[saved.level]:null;
+    const position=level?Math.max(0,lessons.findIndex(item=>item.id===saved.last)):0;
+    const base='arabic.html?lang=zh';
+    const ordered=lessons.slice(position).concat(lessons.slice(0,position));
+    const rows=ordered.slice(0,4).map((item,i)=>({
+      url:i?base+'&lesson='+encodeURIComponent(item.id):base,
+      pic:'quran/'+item.scene+'.jpg',
+      title:item.focus.split('-').join(' · '),target:'ar-Latn',
+      subtitle:item.meaning,meaning:'先听「'+item.gloss.replace(/。$/,'')+'」，再跟着音节读。',
+      meta:level?level+' · 第 '+(position+1)+' 课':'拉丁注音 · 循环跟读',reason:item.meaning+' · '+item.gloss,
+      action:level?'继续练习':'先听，再选阶段'
+    }));
+    return {rows,status:level?'继续'+level:lessons.length>1?'零基础 · '+lessons.length+' 课':'零基础跟读'};
+  }
   function load(){
     catalog.zh=Z.items(teach);
     zh=temporary[Z.keyFor(teach)]||Z.read(storage,lang,teach);
     if(preview)zh={...zh,captions:preview};
     english=temporary.en||C.read(storage);
     const pianoPlan=piano(), scripturePlan=scripture();
+    const arabic=lang==='zh'?arabicPlan():null;
     state=course==='zh'?zh:english;
     plan=catalog[course]?C.plan(catalog[course],state,course==='zh'?Z.starter(teach):'A010').map(languageLesson):
-      course==='music'?pianoPlan.rows:scripturePlan.rows;
+      course==='music'?pianoPlan.rows:course==='arabic'?arabic.rows:scripturePlan.rows;
     current=plan[0]||{url:'chinese.html?teach='+teach+(preview?'&cc='+preview:''),
       title:titles.zh,meta:'',target:lang,pic:'city.webp',action:playLesson};
     // Opening a course from the header should lead to the same lesson as the cover.
@@ -150,6 +175,7 @@ window.startToday=function(root,signal){
     const status=(x,empty)=>counts[x].due?c.due+' · '+counts[x].due:
       counts[x].recognized?total(counts[x].recognized,catalog[x].length)+' '+tr('learned','已学习','تمّ تعلّمها'):empty;
     return {zh:status('zh',teach==='en'?tr('Taught in English','英语讲解','بشرح إنجليزي'):tr('Taught in Arabic','阿语讲解','بشرح عربي')),
+      arabic:arabic?.status,
       en:status('en',tr('Listening games','听力游戏','ألعاب الاستماع')),
       music:pianoPlan.count?total(pianoPlan.count,pianoPlan.total)+' '+tr('exercises','练习','تمرينًا'):tr('Two pieces','两首曲子','مقطوعتان'),
       quran:scripturePlan.due?c.due+' · '+scripturePlan.due:tr('Recitations & duas','诵读与祈求','تلاوات وأدعية')};
@@ -197,7 +223,7 @@ window.startToday=function(root,signal){
         <h2>${tr('Your courses','我的课程','دوراتك')}</h2>
         ${isLanguage?`<button class="tt-preferences">${settings} ${tune}</button>`:''}
       </div>
-      <div class="tt-courses" role="group" aria-label="${tr('Choose a course','选择课程','اختر دورة')}">
+      <div class="tt-courses${lang==='zh'?' tt-five':''}" role="group" aria-label="${tr('Choose a course','选择课程','اختر دورة')}">
         ${Object.entries(titles).map(([x,title])=>`<button data-course="${x}" aria-pressed="${x===course}">
           ${symbol(x)}<span><strong>${title}</strong><small>${status[x]}</small></span></button>`).join('')}
       </div>
@@ -328,12 +354,13 @@ window.startToday=function(root,signal){
   window.addEventListener('hashchange',stop,{signal});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)stop();
-    else if(course==='quran'&&!q('dialog[open]'))render();
+    else if((course==='quran'||course==='arabic')&&!q('dialog[open]'))render();
     else if(catalog[course]&&!q('dialog[open]')&&plan.some(row=>row.kind==='review')!==catalog[course].some(item=>C.due(item,state)))render();
   },{signal});
   document.addEventListener('studyopen',stop,{signal});
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
+    if(lang==='zh'&&e.key==='tiktalk.arabic.v1'&&!q('dialog[open]'))render();
     if(!q('dialog[open]') && [Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();

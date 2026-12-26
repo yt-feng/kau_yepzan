@@ -44,6 +44,9 @@
   const scene=one('noodles','tea','metro','market','friends','photo');
   const line=matches(/^(?:noodles|tea|metro|market|friends|photo)-[0-3]$/);
   const piano=matches(/^(?:lake-(?:melody|rhythm|ear)-[1-5]|path-(?:melody|rhythm|ear)-[1-7])$/);
+  // These learning units are separate from whole chapters and Quran feed clips.
+  const arabicLesson=one('114-2','1-4','109-2','93-3','109-1','113-1','94-4','114-3',
+    '114-1','112-3','109-6','93-2','113-2','108-2','112-1','94-6');
   // A compact allowlist lets any course import a backup without loading Quran audio or verse text.
   // tests/journey-transfer.test.cjs verifies every key against the published catalogue.
   const oldSura=one(...('112 113 114 OD-121 OD-139 OD-001 OD-017 OD-180 OD-193 OD-097 1 78 79 80 81 82 83 84 85 86 87 88 '+
@@ -91,6 +94,8 @@
     mandarin:shape({saved:list(line),done:list(scene),last:x=>x===''||scene(x),pinyin:flag,meaning:flag,slow:flag}),
     routine:shape({lesson:scene,practice:one('listen','words','speak'),word:count,line:count},'lesson','practice','word','line'),
     quran:shape({saved:list(x=>sura(x)||reel(x)),last:sura,cards:map(reviewKey,card)}),
+    arabic:shape({level:one('sound','word','verse'),last:arabicLesson,rate:one(.75,1),repeat:one(0,1,3,5),
+      gap:flag,original:flag,advance:flag,saved:list(arabicLesson),heard:list(arabicLesson)},'level','last'),
     vocabulary:list(x=>word(x)&&x.zh.trim()&&x.meaning.trim())
   };
   const format='tiktalk-progress';
@@ -163,9 +168,10 @@
     if(name==='journey'){
       next.days={...a.days};
       for(const [d,ids] of Object.entries(b.days))next.days[d]=union(next.days[d],ids);
-    }else if(name==='quran'||name==='mandarin'){
+    }else if(name==='quran'||name==='mandarin'||name==='arabic'){
       next.saved=union(a.saved,b.saved);
       if(name==='quran')next.cards=latest(a.cards,b.cards,v=>Date.parse(v.last_review));
+      else if(name==='arabic')next.heard=union(a.heard,b.heard);
       else next.done=union(a.done,b.done);
     }else{
       for(const field of ['loops','feedback','likes','favorites','completed'])next[field]={...b[field],...a[field]};

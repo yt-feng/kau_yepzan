@@ -102,7 +102,8 @@ const chineseLabel=teach=>teach==='en'?tr('Chinese in English','英语学中文'
   tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
 Object.assign(window.tiktalk,{mandarinPath,chineseLabel});
 const pageTitles = {
-  home: tr('Chinese, English, music & Quran Arabic','中文、英语、音乐与古兰经阿语','الصينية والإنجليزية والموسيقى ولغة القرآن'),
+  home: tr('Chinese, English, music & Quran Arabic','中文、英语、钢琴、古兰经与阿拉伯语','الصينية والإنجليزية والموسيقى ولغة القرآن'),
+  arabic: '学阿拉伯语',
   chinese: pageKey==='chinese'?chineseLabel(mandarinPath().teach):t.navHome,
   learn: t.navLearn, products: t.productsPageTitle, services: t.servicesPageTitle,
   enrollment: t.checkoutTitle, success: tr('Checkout','结账','الدفع')
@@ -250,6 +251,10 @@ if(content){
 document.querySelector('.brand').translate=false;
 const todayLink = document.createElement('a');
 todayLink.href = 'index.html';
+if(pageKey==='arabic'){
+  todayLink.href='index.html?lang=zh&course=arabic';
+  document.querySelector('.brand').href=todayLink.href;
+}
 todayLink.textContent = tr('Today','今天','اليوم');
 if (pageKey==='home') todayLink.setAttribute('aria-current','page');
 siteNav.prepend(todayLink);
@@ -258,6 +263,13 @@ navMore.className = 'nav-more';
 navMore.innerHTML = `<summary>${tr('More','更多','المزيد')} ${icon('down')}</summary><div></div>`;
 siteNav.append(navMore);
 const navExtras = navMore.querySelector('div');
+if(currentLang==='zh'||pageKey==='arabic'){
+  const navArabic=document.createElement('a');
+  navArabic.id='navArabic';
+  navArabic.href='arabic.html?lang=zh';
+  navArabic.textContent=pageTitles.arabic;
+  navExtras.append(navArabic);
+}
 for (const id of ['navDict','navTranslate','navProducts','navJournal','navServices']) navExtras.append($(id));
 const feedbackLink = document.createElement('a');
 feedbackLink.textContent = tr('Send feedback','提交反馈','أرسل ملاحظاتك');
@@ -294,13 +306,13 @@ navToggle.addEventListener('click',()=>{
   if(siteNav.classList.contains('is-open'))todayLink.focus({preventScroll:true});
   else navMore.open=false;
 });
-const pathCode = {chinese:'zh',learn:'en',music:'music',quran:'quran'}[pageKey];
+const pathCode = {chinese:'zh',learn:'en',music:'music',quran:'quran',arabic:'arabic'}[pageKey];
 if(pathCode){
   const rememberPath=()=>{ try{ localStorage.setItem('tiktalk.lastPath',pathCode); }catch{} };
   rememberPath();
   window.addEventListener('pageshow', rememberPath);
 }
-const active = { chinese:'navHome', music:'navMusic', quran:'navQuran', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
+const active = { chinese:'navHome', music:'navMusic', quran:'navQuran', arabic:'navArabic', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
   products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn', journal:'navJournal' };
 $(active[pageKey])?.setAttribute('aria-current', 'page');
 setText('navJournal',tr('Journal','学习手记','المدوّنة'));
@@ -329,6 +341,10 @@ $('phrasebook').addEventListener('click',event=>{
     ['mandarin.html?saved',tr('Mandarin phrases','中文对话','العبارات الصينية'),get('mandarin').saved?.length],
     ['quran.html?mode=saved',tr('Quran Arabic','古兰经阿语','لغة القرآن'),get('quran').saved?.length]
   ];
+  if(currentLang==='zh'){
+    const saved=get('arabic').saved;
+    courses.push(['arabic.html?lang=zh&mode=saved',pageTitles.arabic,Array.isArray(saved)?new Set(saved).size:0]);
+  }
   const dialog=document.createElement('dialog');
   dialog.className='beta-dialog beta-saved';
   dialog.setAttribute('aria-labelledby','savedTitle');
@@ -345,11 +361,13 @@ selectLanguage.setAttribute('aria-label', tr('Language','界面语言','اللغ
 $('localeIcon').innerHTML = icon('globe');
 $('locale').innerHTML = tr('EN','中','ع') + icon('down');
 selectLanguage.addEventListener('change', () => {
-  const next = new URL(location.href);
+  const leaveArabic=pageKey==='arabic' && selectLanguage.value!=='zh';
+  const next = leaveArabic?new URL('quran.html',location.href):new URL(location.href);
   try {
     localStorage.setItem('lang',selectLanguage.value);
     next.searchParams.delete('lang');
   } catch { next.searchParams.set('lang',selectLanguage.value); }
+  if(leaveArabic)next.searchParams.set('lang',selectLanguage.value);
   if (next.href === location.href) location.reload();
   else location.assign(next);
 });

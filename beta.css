@@ -170,3 +170,26 @@ body>main:focus{outline:none}
 .tt-teaching button:focus-visible{outline-offset:1px}
 @media(max-width:740px){.tt-teaching{margin-bottom:12px}}
 @media(max-width:365px){.tt-teaching{gap:8px}.tt-teaching button{padding-inline:10px}}
+
+/* The Mandarin interface has a separate listening course for Arabic learners. */
+.tt-five [data-course=arabic]{--tint:#dbe9fa;--dye:#274f8d}
+.tt-five{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
+.tt-five button{gap:clamp(8px,1vw,14px);padding-inline:5%}
+.tt-five strong{font-size:clamp(16px,1.45vw,19px)}
+.tt-say h1[lang="ar-Latn"]{font:720 clamp(40px,4.6vw,68px)/1.14 var(--sans);letter-spacing:-.035em;text-wrap:balance}
+@media(max-width:920px){
+  .tt-five{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tt-five button{grid-column:span 2;justify-content:center}
+  .tt-five :is([data-course=quran],[data-course=arabic]){grid-column:span 3}
+}
+@media(max-width:740px){
+  .tt-five button{min-height:70px;gap:8px;padding:10px 6px}
+  .tt-five button:nth-child(-n+3){flex-direction:column;text-align:center;gap:6px}
+  .tt-five button:nth-child(-n+3) .tt-icon{width:32px;height:32px}
+  .tt-five small{font-size:12px}
+  .tt-say h1[lang="ar-Latn"]{font-size:clamp(34px,10vw,52px)}
+}
+@media(max-width:380px){
+  .tt-five strong{font-size:15px}
+  .tt-five button{gap:6px}
+}

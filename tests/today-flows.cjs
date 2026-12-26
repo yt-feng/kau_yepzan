@@ -13,12 +13,12 @@ const Z = require('../chinese-core.js');
 const J = require('../journey.js');
 const M = require('../music-core.js');
 
-async function home(t, query, {records={}, blocked=false, failSound=false}={}) {
+async function launch(t, query, {records={}, blocked=false, failSound=false, page='index'}={}) {
   const errors=[], played=[], paused=[];
   const virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError', error=>errors.push(error));
-  const dom=new JSDOM(file('index.html'),{
-    url:'https://localhost/index.html?'+query, runScripts:'outside-only',
+  const dom=new JSDOM(file(page+'.html'),{
+    url:'https://localhost/'+page+'.html?'+query, runScripts:'outside-only',
     pretendToBeVisual:true, virtualConsole
   });
   const w=dom.window, d=w.document;
@@ -60,6 +60,7 @@ async function home(t, query, {records={}, blocked=false, failSound=false}={}) {
   }
   return {w,d,$,all,click,select,course,entry,played,paused};
 }
+const home=(t,query,options)=>launch(t,query,options);
 
 for(const [lang,heading] of [['ar','دوراتك'],['en','Your courses'],['zh','我的课程']]){
   test(lang+' • localized home opens on Arabic-led Mandarin, plays C02 and honors subtitle choices',async t=>{
@@ -74,7 +75,8 @@ for(const [lang,heading] of [['ar','دوراتك'],['en','Your courses'],['zh','
     assert.ok(!$('#today').hidden&&$('#conversationLibrary').hidden);
     assert.equal($('#today .tt-subhead h2').textContent,heading);
     assert.equal($('.tt-courses [aria-pressed=true]').dataset.course,'zh');
-    assert.equal(all('.tt-courses button').length,4);
+    assert.equal(all('.tt-courses button').length,lang==='zh'?5:4);
+    assert.equal(!!$('#navArabic'),lang==='zh');
     assert.equal(all('.tt-next-row').length,3);
     assert.equal(entry().pathname,'/chinese.html');
     assert.equal(entry().hash,'#C02');
@@ -366,5 +368,100 @@ test('each Mandarin course resumes its own lesson and respects a shared subtitle
     assert.equal(entry().hash,'#'+id);
     assert.equal(entry().searchParams.get('cc'),'both');
     assert.equal(new URL($('#navHome').href).searchParams.get('teach'),teach);
+  }
+});
+
+test('Mandarin users can start Arabic by ear and still choose the original Quran player',async t=>{
+  const {w,$,all,entry,course,played}=await home(t,'lang=zh');
+  assert.equal($('.tt-five [data-course=arabic] strong').textContent,'学阿拉伯语');
+  assert.equal($('.tt-five [data-course=quran] strong').textContent,'古兰经阿语');
+  assert.equal($('.nav-more #navArabic').getAttribute('href'),'arabic.html?lang=zh');
+  course('arabic');
+  assert.equal(w.localStorage.getItem('tiktalk.lastPath'),'arabic');
+  assert.equal(w.localStorage.getItem('tiktalk.arabic.v1'),null);
+  assert.equal(entry().pathname,'/arabic.html');
+  assert.equal(entry().search,'?lang=zh');
+  assert.equal($('#tt-title').textContent,'ma · li · ki');
+  assert.equal($('.tt-reading').textContent,'君王');
+  assert.ok($('.tt-meaning').textContent.includes(w.ArabicLessons[0].gloss));
+  assert.match($('.tt-start').textContent,/先听.*选阶段/);
+  assert.ok($('.tt-visual img').src.endsWith('/assets/quran/'+w.ArabicLessons[0].scene+'.jpg'));
+  assert.doesNotMatch($('#today').textContent,/\p{Script=Arabic}/u);
+  assert.equal($('.tt-cc'),null);
+  assert.equal($('.tt-teaching'),null);
+  assert.equal(played.length,0);
+  assert.equal(w.ArabicLessons.length,16);
+  const upcoming=all('.tt-next-row');
+  assert.equal(upcoming.length,Math.min(w.ArabicLessons.length-1,3));
+  for(const [i,link] of upcoming.entries()){
+    const url=new URL(link.href);
+    assert.equal(url.pathname,'/arabic.html');
+    assert.equal(url.searchParams.get('lang'),'zh');
+    assert.equal(url.searchParams.get('lesson'),w.ArabicLessons[i+1].id);
+  }
+  course('quran');
+  assert.equal(entry().pathname,'/quran.html');
+  assert.equal(w.localStorage.getItem('tiktalk.arabic.v1'),null);
+  course('arabic');
+  assert.equal(entry().pathname,'/arabic.html');
+});
+
+test('Arabic continuation uses validated stages and matching lessons even after another tab updates progress',async t=>{
+  const key='tiktalk.arabic.v1';
+  const {w,$,entry}=await home(t,'lang=zh',{records:{'tiktalk.lastPath':'arabic',[key]:{level:'sound',last:'114-2'}}});
+  assert.equal($('.tt-courses [aria-pressed=true]').dataset.course,'arabic');
+  assert.match($('.tt-start').textContent,/继续/);
+  const stages=[['sound','音节跟读'],['word','单词跟读'],['verse','整句跟读']];
+  for(const [index,lesson] of w.ArabicLessons.entries()){
+    const [level,copy]=stages[index%stages.length];
+    const next=JSON.stringify({level,last:lesson.id});
+    w.localStorage.setItem(key,next);
+    w.dispatchEvent(new w.StorageEvent('storage',{key,newValue:next}));
+    assert.equal($('#tt-title').textContent,lesson.focus.split('-').join(' · '));
+    assert.equal($('.tt-reading').textContent,lesson.meaning);
+    assert.ok($('.tt-context').textContent.includes(copy));
+    assert.ok($('.tt-context').textContent.includes('第 '+(index+1)+' 课'));
+    assert.ok($('.tt-visual img').src.endsWith('/assets/quran/'+lesson.scene+'.jpg'));
+    assert.equal(new URL($('.tt-next-row').href).searchParams.get('lesson'),w.ArabicLessons[(index+1)%16].id);
+    assert.doesNotMatch($('#today').textContent,/\p{Script=Arabic}/u);
+    assert.equal(entry().pathname,'/arabic.html');
+    assert.equal(w.localStorage.getItem(key),next);
+  }
+  const bad=JSON.stringify({level:'__proto__',last:'<img src=x>'});
+  w.localStorage.setItem(key,bad);
+  w.dispatchEvent(new w.StorageEvent('storage',{key,newValue:bad}));
+  assert.equal($('#tt-title').textContent,'ma · li · ki');
+  assert.match($('.tt-start').textContent,/选阶段/);
+  assert.equal($('#today img[src=x]'),null);
+});
+
+test('a direct Arabic course link works without storage and remains specific to the Mandarin interface',async t=>{
+  const blocked=await home(t,'lang=zh&course=arabic',{blocked:true});
+  assert.equal(blocked.entry().pathname,'/arabic.html');
+  assert.equal(blocked.$('#tt-title').textContent,'ma · li · ki');
+  for(const lang of ['ar','en']){
+    const {all,$,entry}=await home(t,'lang='+lang+'&course=arabic',{records:{'tiktalk.lastPath':'arabic'}});
+    assert.equal(all('.tt-courses button').length,4);
+    assert.equal($('#navArabic'),null);
+    assert.equal(entry().pathname,'/chinese.html');
+  }
+});
+
+test('the Chinese Quran page offers a separate listening course outside the existing playback controls',async t=>{
+  for(const lang of ['zh','en','ar']){
+    const {w,$}=await launch(t,'lang='+lang+'&clip=114&verse=2',{page:'quran'});
+    assert.ok($('#qPlayer #qPlay')&&$('#qPlayer #qLoop')&&$('#qPlayer #qSwipe'));
+    assert.equal(w.localStorage.getItem('tiktalk.lastPath'),'quran');
+    const link=$('.q-ear-link');
+    if(lang==='zh'){
+      assert.ok(link&&!$('#qPlayer').contains(link));
+      assert.equal(link.getAttribute('href'),'arabic.html?lang=zh');
+      assert.match(link.textContent,/零基础学阿语/);
+      assert.match(link.textContent,/拉丁注音 · 循环跟读/);
+      assert.equal($('#navArabic').href,link.href);
+    }else{
+      assert.equal(link,null);
+      assert.equal($('#navArabic'),null);
+    }
   }
 });
