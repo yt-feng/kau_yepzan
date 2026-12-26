@@ -61,17 +61,15 @@
       ['bless','بَارَكَ اللَّهُ','bāraka llāhu','May Allah grant blessings','愿真主赐福','دعاء بالبركة من الله'],
       ['mercy','بِرَحْمَتِكَ','bi-raḥmatika','By Your mercy','凭你的慈悯','بفضل رحمتك']
     ];
+    // Strip vowel marks once per verse rather than once per candidate word.
+    const searchLines=root.QuranCatalog.flatMap(({id,cues})=>cues.filter(c=>c.n>0)
+      .map(c=>[id,c.n,' '+plain(c.ar)+' ']));
     const extend = m => {
       // Keep the original pairs first, including the 113/114 endings quiz.
       const seen = new Set(m.refs.map(([id,n]) => id + ':' + n));
-      for (const {id,cues} of root.QuranCatalog) {
-        for (const {n,ar} of cues) {
-          const k = id + ':' + n;
-          if (n > 0 && !seen.has(k) && locate(ar,m.ar)) {
-            seen.add(k);
-            m.refs.push([id,n]);
-          }
-        }
+      const needle=' '+plain(m.ar)+' ';
+      for(const [id,n,text] of searchLines){
+        if(text.includes(needle)&&!seen.has(id+':'+n))m.refs.push([id,n]);
       }
     };
     motifs.forEach(extend);

@@ -58,7 +58,7 @@
     const i=topics.findIndex(k=>x.topics.includes(k));
     let value=i<0?0:[2.8,2.35,1.95,1.65][i];
     let tag=topics[i];
-    if(c.window==='before'&&x.topics.includes('prayer')&&!x.topics.includes('afterPrayer')){
+    if(c.window==='before'&&x.kind==='dua'&&x.topics.includes('prayer')&&!x.topics.includes('afterPrayer')){
       value=3.4;tag='prayer';
     }
     if(c.window==='after'&&c.prayer==='fajr'&&x.topics.includes('fajr')){value=4.8;tag='fajr';}
@@ -201,7 +201,9 @@
       const personal=preference+.5*w('kind:'+x.kind)+.4*w('length:'+x.band)+.5*w('scene:'+x.scene)+.7*w('chapter:'+x.id);
       const selected=focus&&x.topics.includes(focus);
       const penalty=(data.recent.includes(x.key)?4:0)+(data.votes[x.key]===-1?8:0);
-      const value=(selected?6:0)+timed.value+bounded(personal,-4,4)-penalty;
+      // A few long ayahs exceed a minute. Keep them whole and favor shorter ones near a prayer.
+      const pace=x.seconds>60?(c.window==='before'?2.4:.65):0;
+      const value=(selected?7:0)+timed.value+bounded(personal,-4,4)-penalty+(x.featured ? .55 : 0)-pace;
       return {value,tag:selected?focus:preference>1&&preference>=timed.value?byTopic[0].k:timed.tag||x.topics[0],
         reason:selected?'focus':preference>1&&preference>=timed.value?'taste':timed.tag&&timed.value>0?'time':'explore',
         familiarity:byTopic.reduce((s,e)=>s+Math.abs(e.value),0)/byTopic.length};
@@ -210,8 +212,15 @@
       const c=context(),prior=recent.at(-1),last=recent.slice(-3).map(r=>clips.get(r.key));
       const explore=!focus&&recent.length>0&&recent.length%6===5;
       let best=-Infinity,chosen;
-      for(const r of pool){
-        const x=clips.get(r.key),info=evaluate(r,c);
+      // Rank a rotating sample from the entire library plus explicit intent,
+      // prayer-specific entries and a share of editor picks. Keep the UI fast on phones.
+      const skip=pool.length>340?Math.floor(pool.length/130):1;
+      const offset=skip>1?Math.floor(random()*skip):0;
+      for(let i=0;i<pool.length;i++){
+        const r=pool[i],x=clips.get(r.key);
+        if(skip>1&&i%skip!==offset && x.kind!=='dua' &&
+            !(focus&&x.topics.includes(focus)) && !(x.featured&&i%4===offset%4))continue;
+        const info=evaluate(r,c);
         const overlaps=last.filter(y=>x.topics.some(k=>y.topics.includes(k))).length;
         let value=info.value-.75*overlaps+(random()-.5)*1.25;
         if(explore)value-=info.familiarity+overlaps+Math.max(0,info.value)*.65;

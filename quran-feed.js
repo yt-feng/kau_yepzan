@@ -28,11 +28,12 @@
       if(![-1,0,1].includes(delta))throw new RangeError('Step one card at a time');
       if(index+delta<0){
         // Allow a downward swipe even at the very beginning, without consuming the next deck.
-        const earlier=[],options=pool.slice();
-        while(options.length){
-          const r=randomPick(options,earlier[0]||trail[0]);
-          earlier.unshift(r);options.splice(options.indexOf(r),1);
+        const earlier=pool.slice();
+        for(let i=earlier.length-1;i>0;i--){
+          const j=Math.floor(random()*(i+1));
+          [earlier[i],earlier[j]]=[earlier[j],earlier[i]];
         }
+        if(earlier.at(-1)===trail[0])earlier.reverse();
         trail.unshift(...earlier);index+=earlier.length;
       }
       if(index+delta<trail.length)return trail[index+delta];

@@ -3,7 +3,8 @@
 
 Linux uses Pillow with libraqm, Noto CJK and DejaVu Sans. On macOS, install the Apple command line tools, Node, FFmpeg (libx264) and Python 3.
 The website's reader, feed and exported films all share the same original audio
-and cue times. Nothing is downloaded. Run from any folder, e.g.
+and cue times. Chapters 2–77 fetch only their selected, hash-pinned verse files.
+Run on GitHub-hosted runners, e.g.
   python3 scripts/reels/render_reels.py --lang en --keys 94-5-6 --output /tmp/clips
   python3 scripts/reels/render_reels.py --lang zh --all --output /tmp/clips --jobs 3
 """
@@ -21,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 from urllib.parse import urlencode
+
+import verse_export
 
 HERE = Path(__file__).resolve().parent
 FPS = 24
@@ -100,6 +103,8 @@ def prep(args, root: Path, tmp: Path):
     font = validated(root / "assets/fonts/naskh-arabic.ttf")
     labels, parts = {}, []
     durations = {}
+    lock = None
+    tanzil_notice = "\n# PLEASE DO NOT REMOVE" + (root/"assets/quran/Tanzil.txt").read_text().split("# PLEASE DO NOT REMOVE",1)[1]
     for key in keys:
         clean(key)
         spec = reels[key]
@@ -117,19 +122,30 @@ def prep(args, root: Path, tmp: Path):
         cliplen = finish - begin
         nframes = max(1, math.ceil(cliplen * FPS - 1e-7))
         video = validated(root / "assets/quran" / (clean(spec["scene"]) + ".mp4"))
-        audio = validated(root / x["audio"])
-        if audio not in durations:
-            durations[audio] = float(probe(audio)["format"]["duration"])
-        if finish > durations[audio] + .08:
-            raise ValueError(f"{key}: audio ends before {finish}")
+        sources = []
+        if x.get("verseFiles"):
+            if lock is None:
+                lock = json.loads((root/"scripts/reels/verses.lock.json").read_text())
+            audio, sources = verse_export.assemble(tmp, sid, selected, key, lock, AUDIO_HZ)
+        else:
+            audio = validated(root / x["audio"])
+            if audio not in durations:
+                durations[audio] = float(probe(audio)["format"]["duration"])
+            if finish > durations[audio] + .08:
+                raise ValueError(f"{key}: audio ends before {finish}")
         chap = specific(x["title"], args.lang)
         is_sura = x["kind"] == "surah"
         commons = x.get("commons")
-        if commons:
+        if sources:
+            credit = "Mishary Rashid Alafasy · Tanzil.net · cpfair/quran-align"
+            artist = verse_export.RECITER
+            source = " ".join(a["url"] for a in sources)
+            rights = verse_export.RIGHTS + tanzil_notice
+        elif commons:
             credit = "Aaqib Azeez · CC0 · Tanzil.net"
             artist = "Aaqib Azeez"
             source = str(commons) if isinstance(commons, str) else x.get("source", "")
-            rights = TANZIL + "\n# PLEASE DO NOT REMOVE" + (root/"assets/quran/Tanzil.txt").read_text().split("# PLEASE DO NOT REMOVE",1)[1]
+            rights = TANZIL + tanzil_notice
         else:
             credit = "Muhammad Jumah · OpenDua · CC BY 4.0"
             artist = "Muhammad Jumah"
@@ -143,30 +159,31 @@ def prep(args, root: Path, tmp: Path):
                 "copyright":rights, "comment":f"{NOTICE} Source: {source} {site}",
                 "source":source, "website":site, "subtitle_language":args.lang}
         overlays = []
-        for j, c in enumerate(selected):
+        for c in selected:
             n = c["n"]
             label = f"{chap} · {sid}:{n}" if is_sura and n else chap
             if not is_sura and x.get("source"): label += " · " + x["source"]
-            image_key = (sid,n)
-            if image_key not in labels:
-                png = tmp / f"subtitle-{len(labels):06}.png"
-                labels[image_key] = {
-                    "file": str(png), "font": str(font), "ar": c["ar"], "label": label,
-                    "hint": specific(c["hint"], args.lang), "credit": credit + " / tiktalk.ac"
-                }
-            # Switch at the nearest output frame. Always derive the frame from
-            # the original absolute timestamp so round-off never accumulates.
-            first_frame = math.floor((c["start"] - begin)*FPS + .500000001)
-            if j+1 == len(selected):
-                next_frame = nframes
-            else:
-                next_frame = math.floor((selected[j+1]["start"]-begin)*FPS+.500000001)
-            if next_frame <= first_frame:
-                raise ValueError(f"{key}: cue {n} is too short for {FPS} fps")
-            overlays.append({"n": n, "file":labels[image_key]["file"], "start":c["start"],
-                             "end":c["end"], "firstFrame":first_frame, "endFrame":next_frame})
+            pages = list(verse_export.pages(c))
+            for i, (at, until, text) in enumerate(pages):
+                image_key = (sid,n,i)
+                if image_key not in labels:
+                    png = tmp / f"subtitle-{len(labels):06}.png"
+                    page = f" · {i+1}/{len(pages)}" if len(pages)>1 else ""
+                    labels[image_key] = {
+                        "file": str(png), "font": str(font), "ar": text, "label": label + page,
+                        "hint": specific(c["hint"], args.lang), "credit": credit + " / tiktalk.ac"
+                    }
+                # Use absolute cue times for each boundary to avoid cumulative drift.
+                first_frame = math.floor((at - begin)*FPS + .500000001)
+                next_frame = nframes if until == finish else math.floor((until-begin)*FPS+.500000001)
+                if next_frame <= first_frame or first_frame != (overlays[-1]["endFrame"] if overlays else 0):
+                    raise ValueError(f"{key}: invalid frame range at cue {n} page {i+1}")
+                overlays.append({"n": n, "file":labels[image_key]["file"], "start":at,
+                                 "end":until, "firstFrame":first_frame, "endFrame":next_frame,
+                                 "page":i+1, "pages":len(pages)})
         parts.append({"key":key,"id":sid,"video":video,"audio":audio,"start":begin,"end":finish,
-                      "frames":nframes,"meta":meta,"cues":overlays,"asset":x["audio"]})
+                      "frames":nframes,"meta":meta,"cues":overlays,
+                      "asset":sources[0]["url"] if sources else x["audio"], "verseFiles":sources})
     return list(labels.values()), parts
 
 
@@ -186,6 +203,9 @@ def render(args, work: Path, film: dict) -> dict:
     # Decode from the beginning to retain MP3 gapless / AAC priming behavior.
     # Cut in samples after resampling and allow for tiny container padding only.
     start, end = (round(film[k]*AUDIO_HZ) for k in ("start","end"))
+    if film["verseFiles"]:
+        # This short waveform starts at the first selected ayah, not at the chapter origin.
+        start, end = 0, end-start
     filters.append(f"[1:a]aresample={AUDIO_HZ},asetpts=N/SR/TB,atrim=start_sample={start}:"
                    f"end_sample={end},asetpts=N/SR/TB,apad=whole_len={end-start}[voice]")
     cmd += ["-filter_complex",";".join(filters),"-map",f"[v{len(film['cues'])}]","-map","[voice]",
@@ -210,6 +230,8 @@ def render(args, work: Path, film: dict) -> dict:
         run(["ffmpeg","-loglevel","error","-xerror","-threads","2","-i",partial,
              "-map","0:v","-map","0:a","-f","null","-"])
     out = {k:film[k] for k in ("key","id","start","end","frames","meta","asset")}
+    if film["verseFiles"]:
+        out["verseFiles"] = film["verseFiles"]
     out["scene"] = film["video"].stem
     out["cues"] = [{k:v for k,v in c.items() if k!="file"} for c in film["cues"]]
     out.update(file=dst.name, bytes=partial.stat().st_size,

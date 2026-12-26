@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const err=tr('Audio unavailable. Try again or open the recording.','暂时无法播放，请重试或打开原录音。','تعذّر التشغيل. حاول مجددًا أو افتح التسجيل.');
   const close=tr('Close','关闭','إغلاق');
   const review=tr('Review','复习','مراجعة');
-  const original=x=>'<a href="'+x.audio+'">'+icon('sound')+' '+tr('Recording','原录音','التسجيل')+'</a>';
+  const original=(x,c=current)=>'<a rel="noreferrer" href="'+window.quranFile(x,c)+'">'+icon('sound')+' '+tr('Recording','原录音','التسجيل')+'</a>';
   document.title=langTitle+' | tiktalk';
   let store;
   try {store=localStorage;} catch {}
@@ -147,9 +147,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     picks.note(track.reel,'listen',seconds/duration(track),heard.slot);
   }
   $('qSources').textContent=tr('Recordings, sources & credits','录音、出处与署名','التسجيلات والمصادر والحقوق');
-  const credit=x=>x.commons?'Aaqib Azeez · Tanzil':'Muhammad Jumah · OpenDua';
+  const credit=x=>x.verseFiles?'Mishary Alafasy · Tanzil':x.commons?'Aaqib Azeez · Tanzil':'Muhammad Jumah · OpenDua';
   $('qNotes').innerHTML=`<p>${tr('Short study cues may refer to a group of verses. OD-001 and OD-124 include a repeated phrase in the audio.','简短提示用于助记，有些提示概括连续几节。OD-001 和 OD-124 的诵读包含短语复读，原文只列一次。','العبارات الموجزة تعين على التعلّم وقد تتعلق بعدة آيات. يكرّر القارئ عبارة في التسجيلين OD-001 وOD-124.')}</p>
-    <div>${catalog.map(x=>'<a href="'+(x.commons||'https://opendua.org/dua/'+x.slug)+'">'+t(x.title)+' · <bdi>'+x.source+'</bdi></a>').join('')}</div>`;
+    <p>${tr('Surahs 2–77 use streamed verse recordings. Study cues are not translations. Long verses have timed pages, with approximate breaks when alignment is unavailable.','第 2–77 章按节在线播放。文字提示供学习参考，长节分屏显示，未对齐的部分按词数估算换页时间。','تُبثّ السور ٢–٧٧ آيةً آيةً. العناوين للتعلّم، وتوقيت الانتقال داخل الآية الطويلة تقريبي عند غياب المحاذاة.')}</p>
+    <p><a href="https://everyayah.com/data/Alafasy_128kbps/">Mishary Rashid Alafasy · EveryAyah</a> · <a href="https://quran.com/">Quran.com</a> · <a href="https://tanzil.net/">Tanzil</a> · <a href="https://github.com/cpfair/quran-align">Caption timing adapted from cpfair/quran-align</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <div>${catalog.map(x=>'<a rel="noreferrer" href="'+(x.verseFiles?x.audio:x.commons||'https://opendua.org/dua/'+x.slug)+'">'+t(x.title)+' · <bdi>'+x.source+'</bdi></a>').join('')}</div>`;
   for(const el of document.querySelectorAll('#qPlayer button[aria-label]')) el.title=el.ariaLabel||el.getAttribute('aria-label');
   function syncUrl() {
     const url=new URL(location.href);
@@ -197,21 +199,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   // Chapters 78–89 use one study topic per editorial group, even in full-chapter mode.
   function studyHint(c){
-    if(!c.n||!(+track.id>=78&&+track.id<=89))return t(c.hint);
+    if(!c.theme&&(!c.n||!(+track.id>=78&&+track.id<=89)))return t(c.hint);
     return tr('Passage theme','本段主题','موضوع المقطع')+' · '+t(c.hint);
   }
+  let pageIndex=-1;
   function syncLine(){
     range.value=position-start(track);
     range.style.setProperty('--read',100*(position-start(track))/duration(track)+'%');
     $('qAt').textContent=position>=end(track)-.001?$('qLength').textContent:time(position-start(track));
     const next=Q.cueAt(track,position);
-    if(next===current) return;
+    const page=next.pages?Math.max(0,next.pages.findLastIndex(p=>p[0]<=position)):-1;
+    if(next===current&&pageIndex===page) return;
+    pageIndex=page;
     current=next;
     if(state.last!==track.id){state.last=track.id;save();}
-    $('qText').textContent=current.ar;
-    $('qVerse').className=current.ar.length>96?'long':current.ar.length>48?'medium':'';
+    const text=page<0?current.ar:current.pages[page][1];
+    $('qText').textContent=text;
+    $('qVerse').className=text.length>70?'long':text.length>43?'medium':'';
     $('qHint').textContent=studyHint(current);
     $('qNumber').textContent=track.kind==='surah'?(current.n?track.id+':'+current.n:tr('Opening','开篇词','الافتتاح')):'';
+    if(page>=0)$('qNumber').textContent+='  ·  '+(page+1)+'/'+current.pages.length;
     $('qNumber').dir='ltr';
     for(const el of document.querySelectorAll('.q-line')) el.setAttribute('aria-current',el.dataset.line===String(current.n));
   }
@@ -284,7 +291,10 @@ document.addEventListener('DOMContentLoaded',()=>{
           const next=feed.at(1);
           const poster=new Image();
           poster.src='assets/quran/'+next.scene+'.jpg';
-          if(auto) voice.warm(item(next.id).audio);
+          if(auto&&!(track.verseFiles&&track.cues.length>1)){
+            const source=item(next.id);
+            voice.warm(source.audio,source.cues.find(c=>c.n===next.first)?.start||0);
+          }
         }
       },
       end(){
@@ -337,7 +347,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   $('qAuto').onclick=()=>{auto=!auto;remember();showAuto();};
-  $('qWhole').onclick=()=>choose(track.reel?item(track.id):F.cut(feed.at()),true);
+  $('qWhole').onclick=()=>{
+    if(track.reel)return choose(item(track.id),true);
+    const r=reels.find(r=>r.id===track.id&&r.first<=Math.max(1,current.n)&&r.last>=Math.max(1,current.n));
+    if(r&&feed.at().key!==r.key)feed=newFeed(feed.mode===track.kind?feed.mode:'all',r.key);
+    choose(F.cut(feed.at()),true);
+  };
   $('qMode').onclick=()=>{
     if(!track.reel){$('qWhole').click();return;}
     dialog(tr('Choose a feed','选择播放内容','اختر المقاطع'),Object.entries(types).map(([key,label])=>
@@ -438,7 +453,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   function library(filter='all') {
     const tabs={all:surah+' · '+totals.surah,daily:dua+' · '+totals.dua,saved:tr('Saved','我的收藏','المحفوظات')};
-    dialog(more,`<div class="q-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, number or occasion','搜索章名、章号或日常场景','ابحث باسم السورة أو رقمها أو المناسبة')}"><div id="qLibraryList"></div><p class="q-note" role="status" id="qNoMatch" hidden>${tr('No matches in this tab. Try another title or number.','当前分类没有匹配项，请换个名称或编号。','لا توجد نتائج في هذا القسم. جرّب اسمًا أو رقمًا آخر.')}</p>`);
+    dialog(more,`<div class="q-tabs">${Object.entries(tabs).map(([k,title])=>`<button data-filter="${k}">${title}</button>`).join('')}</div><input id="qSearch" type="search" aria-label="${more}" placeholder="${tr('Find a surah, verse (2:255) or occasion','搜索章名、节号（2:255）或场景','ابحث بالسورة أو الآية (2:255) أو المناسبة')}"><div id="qLibraryList"></div><p class="q-note" role="status" id="qNoMatch" hidden>${tr('No matches in this tab. Try another title or number.','当前分类没有匹配项，请换个名称或编号。','لا توجد نتائج في هذا القسم. جرّب اسمًا أو رقمًا آخر.')}</p>`);
     function show(f){
       for(const b of sheet.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',b.dataset.filter===f);
       const tracks=f==='saved'?state.saved.map(key=>F.byKey.has(key)?F.cut(F.byKey.get(key)):item(key)):
@@ -448,18 +463,21 @@ document.addEventListener('DOMContentLoaded',()=>{
         <img src="assets/quran/${x.reel?.scene||Q.themes[x.id]}.jpg" alt=""><span>${t(x.title)}<small>${x.kind==='surah'?surah+' · '+x.id+(x.reel?':'+x.reel.first+'–'+x.reel.last:''):dua}</small></span>
         <bdi>${time(Math.round(duration(x)))}</bdi>${icon('play')}</button>`).join('')||'<p class="q-note">'+tr('Bookmark a clip with the ribbon above the words.','点播放器右上方的书签，收藏想再听的片段。','احفظ مقطعًا من علامة الحفظ أعلى النص.')+'</p>';
       const simple=s=>Q.plain(s).normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase();
+      const search=new Map(tracks.map(x=>[x.reel?.key||x.id,simple([x.reel?.key||x.id,...x.title,...x.cues.map(c=>c.ar)].join(' '))]));
+      let match;
       $('qSearch').oninput=()=>{
         const q=simple($('qSearch').value.trim());
+        const pair=/^(\d+)[：:](\d+)$/.exec(q.replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632));
+        match=f==='all'&&pair&&reels.find(r=>r.id===pair[1]&&r.first<=+pair[2]&&r.last>=+pair[2]);
         for(const b of sheet.querySelectorAll('[data-id]')){
-          const x=item(F.byKey.get(b.dataset.id)?.id||b.dataset.id);
-          b.hidden=!simple([b.dataset.id,...x.title,...x.cues.map(c=>c.ar)].join(' ')).includes(q);
+          b.hidden=pair&&f==='all'?b.dataset.id!==match?.id:!search.get(b.dataset.id).includes(q);
         }
         $('qNoMatch').hidden=!tracks.length||!!sheet.querySelector('[data-id]:not([hidden])');
       };
       $('qSearch').oninput();
       for(const b of sheet.querySelectorAll('[data-id]')) b.onclick=()=>{
         dismiss();
-        const saved=f==='saved'&&F.byKey.get(b.dataset.id);
+        const saved=match||(f==='saved'&&F.byKey.get(b.dataset.id));
         if(saved) {
           const mode=feed.mode===item(saved.id).kind?feed.mode:'all';
           feed=newFeed(mode,saved.key);
@@ -501,7 +519,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const x=item(r[0]),c=cue(r);
     voice.play(x.audio,c.start,c.end,1,{
       end(){stopAux();complete?.();},
-      error(){stopAux(); warning.innerHTML=err+' '+original(x);}
+      error(){stopAux(); warning.innerHTML=err+' '+original(x,c);}
     });
   }
   const format=d=>new Date(d).toLocaleString(lang,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
