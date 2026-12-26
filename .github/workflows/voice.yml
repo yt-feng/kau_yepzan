@@ -1,0 +1,48 @@
+name: Prepare speech assets
+on:
+  push:
+    branches: ['speech-pack-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    if: "!contains(github.event.head_commit.message, '[lessons only]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg
+          npm ci --prefix scripts/voice --ignore-scripts --no-fund --no-audit
+          dist=scripts/voice/node_modules/onnxruntime-web/dist
+          mkdir -p assets/voice/ort
+          cp "$dist"/ort-wasm-simd-threaded.{mjs,wasm} "$dist"/ort.wasm.min.mjs assets/voice/ort/
+          curl --retry 3 -fsSL https://raw.githubusercontent.com/microsoft/onnxruntime/main/LICENSE -o assets/voice/ort/LICENSE.txt
+      - name: Prepare the recitation engine and test recognized positions
+        run: |
+          node scripts/voice/pack-tilawa.mjs
+          node scripts/voice/test-tilawa.mjs
+      - name: Export multilingual frame embeddings and check their numerical agreement
+        if: always()
+        run: |
+          pip -q install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip -q install numpy==1.26.4 onnx==1.17.0 onnxruntime==1.22.1
+          python scripts/voice/encoder.py
+          if test -f scripts/voice/test-voice.mjs; then node scripts/voice/test-voice.mjs; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice
+          path: assets/voice
+          retention-days: 4
+          compression-level: 0
