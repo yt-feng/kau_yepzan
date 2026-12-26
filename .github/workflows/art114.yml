@@ -1,0 +1,52 @@
+name: Paint twelve vertical landscapes
+on:
+  push:
+    branches: [quran-art-114]
+    paths: ['scripts/art114/**','.github/workflows/art114.yml']
+permissions:
+  contents: read
+jobs:
+  paint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y -qq libcairo2-dev ffmpeg
+          bash scripts/art114/render.sh ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: art114-${{ matrix.group }}
+          path: art114-media
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+  verify:
+    needs: paint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: art114-*
+          merge-multiple: true
+          path: art
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y -qq imagemagick
+          test "$(ls art/*.mp4 | wc -l)" = 12
+          test "$(ls art/*.jpg | wc -l)" = 12
+          montage art/*.jpg -tile 4x3 -geometry 270x480+0+0 -quality 92 proof.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof
+          path: proof.jpg
+          retention-days: 7
+          overwrite: true
