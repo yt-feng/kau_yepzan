@@ -131,26 +131,42 @@ window.startToday=function(root,signal){
     return {rows,due};
   }
   function arabicPlan(){
-    // An old cached shell can still open the first lesson before the catalogue reloads.
-    const lessons=window.ArabicLessons?.length?window.ArabicLessons:[
-      {id:'114-2',focus:'ma-li-ki',meaning:'君王',gloss:'世人的君王',scene:'dusk'}
-    ];
+    const base='arabic.html?lang=zh';
+    // Keep the learner's Quran bookmark separate from the short video queue.
+    const lessons=window.ArabicLessons||[];
     const levels={sound:'音节跟读',word:'单词跟读',verse:'整句跟读'};
     let saved;
-    try{saved=JSON.parse(get('arabic.v1'));}catch{ /* Start with the first lesson. */ }
+    try{saved=JSON.parse(get('arabic.v1'));}catch{}
     const level=typeof saved?.level==='string'&&Object.hasOwn(levels,saved.level)?levels[saved.level]:null;
     const position=level?Math.max(0,lessons.findIndex(item=>item.id===saved.last)):0;
-    const base='arabic.html?lang=zh';
-    const ordered=lessons.slice(position).concat(lessons.slice(0,position));
-    const rows=ordered.slice(0,4).map((item,i)=>({
-      url:i?base+'&lesson='+encodeURIComponent(item.id):base,
-      pic:'quran/'+item.scene+'.jpg',
-      title:item.focus.split('-').join(' · '),target:'ar-Latn',
-      subtitle:item.meaning,meaning:'先听「'+item.gloss.replace(/。$/,'')+'」，再跟着音节读。',
-      meta:level?level+' · 第 '+(position+1)+' 课':'拉丁注音 · 循环跟读',reason:item.meaning+' · '+item.gloss,
-      action:level?'继续练习':'先听，再选阶段'
+    const last=lessons[position], lesson=base+'&lesson='+(last?.id||'114-2');
+    const resume={url:lesson,label:'古兰经听读'+(level?' · 第 '+(position+1)+' 课':''),
+      detail:(level||'音节跟读')+' · '+(last?.focus||'ma-li-ki')};
+    const R=window.ArabicReview, items=window.ArabicShorts||[];
+    let preference;
+    try{preference=JSON.parse(get('arabic.shorts.v1'));}catch{}
+    const stage=['sound','word','verse'].includes(preference?.level)?preference.level:'sound';
+    const progress=R?.read(storage,items);
+    const queue=R?R.plan(items,progress,stage):items.filter(item=>item.level==='sound').map(item=>({item,reason:'new'}));
+    const rows=queue.slice(0,4).map(({item,reason},i)=>({
+      url:i?base+'&short='+encodeURIComponent(item.id):base,
+      pic:'arabic/shorts/'+item.id+'.jpg',title:item.latin,target:'ar-Latn',
+      subtitle:item.zh,meaning:item.scene,reason:item.zh+' · '+item.scene,
+      meta:reason==='new'?'中文示范':'再听一次',action:'刷短片',resume
     }));
-    return {rows,status:level?'继续'+level:lessons.length>1?'零基础 · '+lessons.length+' 课':'零基础跟读'};
+    // A cached or partially loaded page still has a playable lesson.
+    if(!rows.length)rows.push({url:lesson,pic:'quran/'+(last?.scene||'dusk')+'.jpg',
+      title:(last?.focus||'ma-li-ki').split('-').join(' · '),target:'ar-Latn',
+      subtitle:last?.meaning||'君王',meta:'古兰经听读',action:level?'继续听读':'开始听读'});
+    return {rows,status:!queue.length?'音节跟读':progress?.step?'接着刷短片':stage==='sound'?'零基础短片':'中文讲解'};
+  }
+  function shortCovers(){
+    return `<div class="tt-shorts" role="group" aria-label="阿语短片">
+      ${plan.slice(0,3).map((row,i)=>`<a class="tt-visual" href="${row.url}" aria-label="看短片 · ${row.subtitle}">
+        <img src="assets/${row.pic}" width="360" height="640" alt="" fetchpriority="${i?'auto':'high'}">
+        <span>${icon('play')}${i?`<b>${row.subtitle}</b>`:''}</span>
+      </a>`).join('')}
+    </div>`;
   }
   function load(){
     catalog.zh=Z.items(teach);
@@ -208,15 +224,16 @@ window.startToday=function(root,signal){
           ${lesson.meaning?`<p class="tt-meaning">${lesson.meaning}</p>`:''}
           <div class="tt-context"><span>${pre}</span>${!lesson.meta||pre===lesson.meta?'':' · <bdi>'+lesson.meta+'</bdi>'}</div>
           <div class="tt-actions">${heroLink}
+            ${lesson.resume?`<a class="text-link tt-resume" href="${lesson.resume.url}" title="${lesson.resume.detail}">${lesson.resume.label} ${icon('arrow')}</a>`:''}
             ${isLanguage?`<label class="tt-cc"><span>${course==='zh'?label:c.translation}</span>
               <bdi>${translation[selected]||translation[lang]}</bdi>${icon('down')}
               <select aria-label="${course==='zh'?label:c.translation}">${options(Object.keys(translation),v=>translation[v],selected)}</select></label>`:''}
           </div>
         </div>
-        <a class="tt-visual" href="${lesson.url}" aria-label="${lesson.action}" tabindex="-1">
+        ${lesson.resume?shortCovers():`<a class="tt-visual" href="${lesson.url}" aria-label="${lesson.action}" tabindex="-1">
           <img src="assets/${lesson.pic}" fetchpriority="high" width="1536" height="1024" alt="">
           ${lesson.seconds?`<span dir="ltr">${icon('play')} 0:${String(lesson.seconds).padStart(2,'0')}</span>`:''}
-        </a>
+        </a>`}
       </section>
       <div role="status" id="tt-status">${temporary[track()]?c.storageError:''}</div>
       <div class="tt-subhead">
@@ -227,8 +244,8 @@ window.startToday=function(root,signal){
         ${Object.entries(titles).map(([x,title])=>`<button data-course="${x}" aria-pressed="${x===course}">
           ${symbol(x)}<span><strong>${title}</strong><small>${status[x]}</small></span></button>`).join('')}
       </div>
-      <section class="tt-next">
-        <div class="tt-subhead"><h2>${st.today>=st.goal?tr('Extra practice','加练','تدريب إضافي'):tr('Up next','接下来','التالي')}</h2>
+      <section class="tt-next"${course==='arabic'&&plan.length<2?' hidden':''}>
+        <div class="tt-subhead"><h2>${lesson.resume?'接着看':st.today>=st.goal?tr('Extra practice','加练','تدريب إضافي'):tr('Up next','接下来','التالي')}</h2>
           <button class="tt-progress">${greeting} <bdi dir="ltr">${st.today} / ${st.goal}</bdi> ${icon('arrow')}</button>
         </div>
         ${plan.slice(1,4).map(row=>`<a class="tt-next-row" href="${row.url}">
@@ -360,7 +377,7 @@ window.startToday=function(root,signal){
   document.addEventListener('studyopen',stop,{signal});
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
-    if(lang==='zh'&&e.key==='tiktalk.arabic.v1'&&!q('dialog[open]'))render();
+    if(lang==='zh'&&['tiktalk.arabic.v1','tiktalk.arabic.shorts.v1',window.ArabicReview?.key].includes(e.key)&&!q('dialog[open]'))render();
     if(!q('dialog[open]') && [Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();

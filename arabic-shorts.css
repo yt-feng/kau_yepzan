@@ -1,0 +1,92 @@
+#earSwitch{margin-bottom:14px;font-size:15px;font-weight:650;color:var(--red)}
+.ear.is-feed{width:min(90%,980px);max-width:none;padding:24px 0 36px}
+#shorts{display:grid;grid-template-columns:minmax(280px,42fr) minmax(330px,53fr);align-items:center;gap:clamp(28px,5.7vw,94px)}
+.short-media{isolation:isolate;position:relative;width:100%;height:clamp(500px,calc(100svh - 121px),740px);overflow:hidden;background:#121312;border-radius:24px;color:#fff}
+.short-media:before,.short-media:after{content:'';position:absolute;inset:0;pointer-events:none}
+.short-media:before{background:var(--scene) center / cover;filter:blur(28px);transform:scale(1.12);opacity:.54;z-index:-1}
+.short-media:after{background:linear-gradient(#1014165e,transparent 20%,transparent 78%,#101416be)}
+#shortVideo{display:block;width:100%;height:100%;object-fit:contain}
+#shortPlay{position:absolute;inset:0;display:grid;place-items:center;touch-action:pan-x pinch-zoom;z-index:1;width:100%;height:100%}
+#shortPlay span{position:absolute;top:62%;display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:#171d21a6;backdrop-filter:blur(8px);border:1px solid #ffffff9e;box-shadow:0 6px 22px #191c1e28}
+#shortPlay:hover span{background:#1e2125c9}
+#shortPlay .icon{width:36px;height:36px;margin-inline-start:4px}
+#shortPlay:focus-visible{outline-offset:-4px}
+.short-hud,.short-info{position:absolute;left:14px;right:14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.short-hud{top:14px;font-size:14px}
+.short-hud button,.short-media a{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;color:white;min-height:40px;font-weight:600}
+.short-hud>*{padding-inline:13px;border:1px solid #ffffff33;border-radius:30px;background:#10151894;backdrop-filter:blur(12px)}
+.short-info{bottom:9px;font-size:14px;text-shadow:0 1px 4px #030a0c}
+.short-info a{max-width:68%;overflow-wrap:anywhere}
+#shortStatus{font-size:13px;font-weight:580;white-space:nowrap}
+#shortMeter{height:4px;background:#ffffff33;position:absolute;bottom:0;width:100%;z-index:2}
+#shortMeter i{display:block;height:100%;background:#ffd47b;transform-origin:left}
+.short-panel{min-width:0}
+.short-line,.short-tools,.short-mini,#shortSettings header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.short-line{font-size:16px;font-weight:600;color:var(--muted)}
+#shortWhy{font-size:14px;color:var(--green);white-space:nowrap}
+#shortMeaning{font:740 clamp(28px,3.1vw,43px)/1.32 var(--sans);margin-top:20px}
+#shortLatin{font:690 clamp(34px,4.6vw,64px)/1.13 var(--sans);letter-spacing:-.035em;text-wrap:balance;color:var(--red);margin:10px 0}
+.in-phrase #shortLatin{text-decoration:underline;text-underline-offset:.11em;text-decoration-thickness:.065em;text-decoration-color:#e5a24d}
+#shortScript{font:400 30px/1.3 StudyNaskh,serif;text-align:left;margin-top:12px}
+#shortTip{margin:22px 0 30px;line-height:1.7;color:var(--muted);text-wrap:pretty}
+.short-tools button,.short-mini button,#shortApply{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:30px;font-weight:650}
+.short-tools button{background:var(--soft);padding-inline:12px}
+.short-tools button:hover{background:#e5e1d6}
+#shortNext,#shortApply{color:white;background:var(--red)}
+#shortNext:hover,#shortApply:hover{background:#992e1a}
+#shortNext,#shortAgain{flex:1}
+#shortBack{width:52px}
+#shortBack:disabled{opacity:.45}
+.short-mini{margin-top:22px;padding-top:9px;border-top:1px solid var(--line);gap:0}
+.short-mini button{min-height:44px;font-size:15px;flex:1;color:var(--muted);white-space:nowrap}
+.short-mini button:hover,.short-mini button[aria-pressed=true]{color:var(--red)}
+#shortSettings{width:min(92vw,420px);padding:20px 26px 26px;max-height:90svh;border:0;border-radius:24px;background:var(--paper);color:var(--ink);margin:auto}
+#shortSettings::backdrop{background:#11161595}
+#shortTitle{font-size:26px}
+#shortClose{font-size:28px;width:44px;height:44px}
+#shortSettings fieldset{border:none;border-bottom:1px solid var(--line);padding:4px 0 12px;margin:2px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;min-width:0}
+#shortSettings label{display:flex;align-items:center;min-height:44px;gap:9px;font-size:15px}
+#shortSettings select{margin-inline-start:auto;width:58%;padding:0 6px;min-height:40px;background:transparent;border:1px solid #c4c3bb;border-radius:9px;font-size:16px}
+#shortSettings legend,#shortSettings p{font-size:14px;color:var(--muted)}
+#shortSettings p{margin:10px 0 16px}
+#shortApply{width:100%}
+#shortError{margin-top:8px;color:var(--red);font-size:14px}
+#shortError button{text-decoration:underline}
+@media(max-width:800px){
+  .ear.is-feed{width:95%}
+  #shorts{gap:20px}
+  .short-tools button{font-size:15px;gap:6px;padding-inline:8px}
+}
+@media(max-width:720px){
+  .ear.is-feed{width:100%;padding:0}
+  #shorts{display:block}
+  .short-media{height:clamp(282px,calc(100svh - 317px),720px);border-radius:0}
+  #shorts:has(#shortScript:not([hidden])) .short-media{height:clamp(260px,calc(100svh - 351px),686px)}
+  .short-hud{top:9px;font-size:13px}
+  .short-info{bottom:5px;font-size:13px}
+  .short-hud,.short-info{left:12px;right:12px}
+  .short-hud>*{padding-inline:10px}
+  .short-panel{width:min(91%,510px);margin:auto;padding:12px 0 max(7px,env(safe-area-inset-bottom))}
+  .short-line,#shortWhy{font-size:13px}
+  #shortMeaning{font-size:23px;margin-top:2px}
+  #shortLatin{margin:1px 0 0;font-size:clamp(27px,8.7vw,36px);line-height:1.18}
+  #shortScript{font-size:23px;margin-top:4px}
+  #shortTip{margin:6px 0 10px;font-size:14px;line-height:1.48}
+  .short-tools{gap:8px}
+  .short-tools button{min-height:46px}
+  #shortBack{width:46px}
+  .short-mini{padding-top:0;margin-top:1px;border:0}
+  .short-mini button{font-size:14px}
+  #shortPlay span{height:60px;width:60px}
+  #shortSettings{padding:12px 18px 18px}
+  #shortSettings label{font-size:14px}
+  #earSwitch{padding:8px 5%;margin:0}
+}
+@media(max-width:365px){
+  #shortSettings fieldset{grid-template-columns:1fr;gap:0}
+  .short-tools button{font-size:14px}
+  .short-tools .icon{width:17px}
+}
+
+#shortMute{position:absolute;z-index:2;right:12px;bottom:58px;padding:0 10px;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:30px;border:1px solid #ffffff36;background:#161a1fc4;color:white;font-weight:600;font-size:13px}
+.ear.is-feed .short-hud :focus-visible,#shortMute:focus-visible{outline-color:white}

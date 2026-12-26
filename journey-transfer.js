@@ -47,6 +47,28 @@
   // These learning units are separate from whole chapters and Quran feed clips.
   const arabicLesson=one('114-2','1-4','109-2','93-3','109-1','113-1','94-4','114-3',
     '114-1','112-3','109-6','93-2','113-2','108-2','112-1','94-6');
+  const arabicLevel=one('sound','word','verse');
+  const shortClip=matches(/^D(?:0[1-9]|[1-9]\d)$/);
+  const shortWord=k=>k.length<=48&&/^[a-z]+(?:-[a-z]+)*$/.test(k)&&!Object.hasOwn(Object.prototype,k);
+  const shortReviewShape=shape({
+    count,streak:count,rating:one('again','ok','known','heard'),lastId:nullable(shortClip),
+    lastAt:stamp,lastStep:count,dueAt:stamp,dueStep:nullable(count)
+  },'count','streak','rating','lastId','lastAt','lastStep','dueAt','dueStep');
+  function shortReview(p){
+    if(!shortReviewShape(p)||!p.count||p.count>p.lastStep||p.lastAt>8e15||
+      p.dueAt<p.lastAt||p.dueAt-p.lastAt>30*86400000)return false;
+    const limit=p.rating==='known'?5:p.rating==='heard'?7:0;
+    if(p.streak>Math.min(limit,p.count)||Boolean(p.streak)!==Boolean(limit))return false;
+    if(p.rating==='known'||p.streak>=3)return p.dueStep===null;
+    const distance=p.rating==='again'?1:p.streak===2?5:2;
+    return p.dueStep===p.lastStep+distance;
+  }
+  const shortState=shape({
+    topics:list(one('social','city','business','culture')),step:count,
+    history:list(shortClip),words:map(shortWord,shortReview)
+  },'topics','step','history','words');
+  const shortProgress=s=>shortState(s)&&s.step<=1e9&&s.history.length<=Math.min(20,s.step)&&
+    new Set(s.topics).size===s.topics.length&&Object.values(s.words).every(p=>p.lastStep<=s.step);
   // A compact allowlist lets any course import a backup without loading Quran audio or verse text.
   // tests/journey-transfer.test.cjs verifies every key against the published catalogue.
   const oldSura=one(...('112 113 114 OD-121 OD-139 OD-001 OD-017 OD-180 OD-193 OD-097 1 78 79 80 81 82 83 84 85 86 87 88 '+
@@ -94,8 +116,11 @@
     mandarin:shape({saved:list(line),done:list(scene),last:x=>x===''||scene(x),pinyin:flag,meaning:flag,slow:flag}),
     routine:shape({lesson:scene,practice:one('listen','words','speak'),word:count,line:count},'lesson','practice','word','line'),
     quran:shape({saved:list(x=>sura(x)||reel(x)),last:sura,cards:map(reviewKey,card)}),
-    arabic:shape({level:one('sound','word','verse'),last:arabicLesson,rate:one(.75,1),repeat:one(0,1,3,5),
+    arabic:shape({level:arabicLevel,last:arabicLesson,rate:one(.75,1),repeat:one(0,1,3,5),
       gap:flag,original:flag,advance:flag,saved:list(arabicLesson),heard:list(arabicLesson)},'level','last'),
+    'arabic.review':shortProgress,
+    'arabic.shorts':shape({level:arabicLevel,times:one(1,3,5),auto:flag,original:flag,slow:flag},
+      'level','times','auto','original','slow'),
     vocabulary:list(x=>word(x)&&x.zh.trim()&&x.meaning.trim())
   };
   const format='tiktalk-progress';
@@ -156,13 +181,30 @@
     try{captions=JSON.parse(legacy)?.captions;}catch{return;}
     if(preferences.chineseCC(captions))return captions;
   }
+  function mergeShorts(a,b){
+    if(!a)return b;
+    const step=Math.max(a.step,b.step);
+    // A learner's two devices can have very different step counters. Preserve
+    // each word's remaining interval, including overdue steps and early replays.
+    const words={};
+    for(const word of union(Object.keys(a.words),Object.keys(b.words))){
+      const left=a.words[word],right=b.words[word];
+      const source=!left||right&&right.lastAt>left.lastAt?b:a;
+      const p=source.words[word],shift=step-source.step;
+      words[word]={...p,lastStep:p.lastStep+shift,dueStep:p.dueStep===null?null:p.dueStep+shift};
+    }
+    // Keep one actual sequence of recent clips. Repeated IDs are meaningful.
+    const last=s=>Object.values(s.words).reduce((t,p)=>Math.max(t,p.lastAt),-1);
+    return {topics:a.topics,step,history:last(b)>last(a)?b.history:a.history,words};
+  }
   function merge(name,a,b){
     if(name==='music')return union(a,b);
     if(name==='vocabulary'){
       const byWord=items=>Object.fromEntries(items.map(v=>[JSON.stringify([v.zh,v.sense||'',v.lang||'en']),v]));
       return Object.values(latest(byWord(a||[]),byWord(b),v=>Date.parse(v.card?.last_review)||0));
     }
-    if(name==='routine')return a||b;
+    if(name==='routine'||name==='arabic.shorts')return a||b;
+    if(name==='arabic.review')return mergeShorts(a,b);
     a=a||{};
     const next={...b,...a};
     if(name==='journey'){

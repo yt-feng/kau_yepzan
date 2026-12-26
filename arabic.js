@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded',()=>{
   'use strict';
+  if(window.startArabicShorts?.())return;
   const lessons=window.ArabicLessons, A=window.ArabicEar;
   const $=id=>document.getElementById(id);
   const desk=$('earDesk'),app=$('arabicApp'),scene=$('earScene'),lib=$('earLibrary');

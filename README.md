@@ -5,6 +5,7 @@ Learning paths for [Chinese](https://tiktalk.ac/chinese.html), [English](https:/
 This repository contains the multilingual website for:
 
 - 20 short Mandarin lessons taught in English and 20 taught in Arabic with timed study subtitles, audio excerpts and practice
+- 30 short clips from 14 original videos for Chinese-speaking learners of Arabic, with repeatable expressions and interest-based recommendations
 - 16 Arabic listening lessons for Chinese speakers with syllable, word and verse practice from eight surahs
 - 213 short recitations and supplications from 38 surahs and 67 daily duas, with word recognition and review
 - two piano pieces with 36 melody, rhythm and ear-training exercises
@@ -21,6 +22,10 @@ This repository contains the multilingual website for:
 The first visit opens a playable example. The next visit uses local learning records to suggest a due review, an unfinished lesson or a new exercise. Open Progress to change the daily goal or transfer records using a local JSON file.
 
 ## Arabic listening
+
+[Browse short clips](https://tiktalk.ac/arabic.html?lang=zh) or [open silently](https://tiktalk.ac/arabic.html?lang=zh&mute=1). Playback starts with a tap. The first pass shows the entire scene. Two short replays focus on the spoken expression. The default level is beginner and all four interests are selected. Each author link leads to the source video. The on-screen tips and Latin prompts follow the recording, including regional speech.
+
+The queue in `arabic-review.js` groups variants by expression. It prioritizes a new encounter after two intervening clips, then five, then on a later day. A quick swipe or a muted preview earns no listening credit. The learner can request earlier repetition. Stage, interests, playback preferences and phrase history stay on the device and support manual progress transfer.
 
 [Start with ma · li · ki](https://tiktalk.ac/arabic.html?lang=zh&lesson=114-2). Learners can preview all three stages before choosing. Beginner practice plays each sound three times at 0.75×, with a pause to imitate, then plays the connected word. Select a sound to repeat it alone or enable continuous lessons to advance through the collection. The browser saves the stage, settings, last lesson, listening history and bookmarks.
 

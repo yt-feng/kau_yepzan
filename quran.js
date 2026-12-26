@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const sheet=$('qSheet');
   $('qDesk').innerHTML=`
-    ${lang==='zh'?`<a class="q-ear-link" href="arabic.html?lang=zh">${icon('audio')}<strong>零基础学阿语</strong>
+    ${lang==='zh'?`<a class="q-ear-link" href="arabic.html?lang=zh&amp;mode=listen">${icon('audio')}<strong>零基础学阿语</strong>
       <span>拉丁注音 · 循环跟读</span>${icon('arrow')}</a>`:''}
     <section id="qPlayer" aria-label="${langTitle}">
       <div id="qBehind"></div><video muted loop playsinline preload="none" aria-hidden="true" id="qScene"></video>

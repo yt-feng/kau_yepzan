@@ -91,7 +91,7 @@ function virtualAudio(w) {
 
 async function launch(t,{query='',seed,blocked=false}={}){
   const dom=new JSDOM(read('arabic.html'),{
-    url:'https://tiktalk.ac/arabic.html?'+query,runScripts:'outside-only',pretendToBeVisual:true
+    url:'https://tiktalk.ac/arabic.html?'+(query.includes('mode=')?'':'mode=listen&')+query,runScripts:'outside-only',pretendToBeVisual:true
   });
   const w=dom.window,d=w.document,audio=virtualAudio(w),errors=[];
   const $=s=>d.querySelector(s), all=s=>Array.from(d.querySelectorAll(s));
@@ -152,11 +152,11 @@ test('first visit • preview all three stages without saving a level or marking
   await click('#earDemo');
   assert.ok(sample.stopped);
   audio.idle();
-  await click('[value=word]');
+  await click('[name=stage][value=word]');
   await click('#earDemo');
   expectSpan(audio,first,'word',.75);
   audio.end();audio.gap(.28);audio.idle();
-  await click('[value=verse]');
+  await click('[name=stage][value=verse]');
   assert.equal($('#earMeaning').textContent,first.gloss);
   assert.deepEqual(all('#earLatin .ear-word').map(x=>x.textContent),['ma·li·ki','n-nās']);
   await click('#earDemo');
@@ -257,11 +257,11 @@ test('original text, full-speed preview, changing stage and listening outside th
   await click('#earJoin');
   expectSpan(audio,l,'word',.75);
   await click('#earLevel');
-  await click('[value=verse]');
+  await click('[name=stage][value=verse]');
   await click('#earCancel');
   assert.equal(state().level,'sound');
   assert.equal($('#earOriginal').hidden,false);
-  await click('#earLevel');await click('[value=verse]');await click('#earBegin');
+  await click('#earLevel');await click('[name=stage][value=verse]');await click('#earBegin');
   assert.equal(state().level,'verse');
   assert.equal(state().repeat,1);
   assert.equal(all('[data-sound]').length,l.parts.length);
@@ -365,7 +365,7 @@ test('saved library opens from its link, filters, keeps the current lesson, and 
 test('storage • malformed JSON, invalid values and disabled localStorage still allow a new session',async t=>{
   const malformed=await launch(t,{query:'lesson=unknown',seed:'{"level":'});
   assert.ok(malformed.$('#earBegin'));
-  await malformed.click('[value=word]');await malformed.click('#earBegin');
+  await malformed.click('[name=stage][value=word]');await malformed.click('#earBegin');
   assert.equal(malformed.state().level,'word');
   assert.equal(malformed.lesson().id,malformed.lessons[0].id);
   const bad=await launch(t,{seed:{level:'verse',last:'invalid',heard:['114-2',null,'114-2','bogus'],saved:{},repeat:-2,rate:5}});

@@ -193,3 +193,20 @@ body>main:focus{outline:none}
   .tt-five strong{font-size:15px}
   .tt-five button{gap:6px}
 }
+
+/* Keep portrait clips in frame beside the larger first recommendation. */
+.tt-shorts{display:flex;align-items:center;justify-content:center;gap:2%;min-width:0}
+.tt-shorts .tt-visual{flex:0 1 29%;aspect-ratio:9/16;min-width:0;border-radius:14px}
+.tt-shorts .tt-visual:first-child{flex-basis:38%}
+.tt-shorts .tt-visual span{inset-inline-start:8px;inset-inline-end:auto;bottom:8px;max-width:calc(100% - 16px);padding:6px 9px;gap:4px}
+.tt-shorts .tt-visual b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tt-shorts .tt-visual svg{flex:none}
+.tt-shorts .tt-visual:first-child span{padding:10px}
+.tt-shorts .tt-visual:first-child svg{width:20px;height:20px}
+.tt-actions .tt-resume{font-size:14px;gap:5px;line-height:1.5}
+@media(max-width:740px){
+  .tt-shorts{grid-row:1}
+  .tt-shorts .tt-visual{grid-row:auto;border-radius:11px}
+  .tt-shorts .tt-visual span{inset-inline-start:5px;bottom:5px;max-width:calc(100% - 10px);padding:5px 6px;gap:2px;font-size:12px}
+  .tt-shorts .tt-visual:first-child span{padding:7px}
+}

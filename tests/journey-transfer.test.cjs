@@ -282,3 +282,85 @@ test('Arabic imports reject invalid lesson IDs, stages, playback options and ext
     assert.deepEqual(target.store,before);
   }
 });
+
+const review=require('../arabic-review.js');
+const teacher=(id,word)=>({id,word,level:'sound',topics:['social']});
+const greet=teacher('D01','salam'),coffee=teacher('D02','gah-wa'),hello=teacher('D03','salam');
+const teacherClips=[greet,coffee,hello];
+const shortSettings={level:'sound',times:3,auto:false,original:false,slow:true};
+test('teacher clips preserve repetitions, dates and interests without altering Arabic listening or other courses',()=>{
+  let state={...review.read(null,teacherClips),topics:['city','business','culture','social']};
+  for(let i=0;i<24;i++)state=review.record(state,coffee,'heard',now+i);
+  for(const [i,rating] of ['again','ok','known','known'].entries()){
+    state=review.record(state,greet,rating,now+30+i);
+    const probe=memory();
+    T.restore(probe,T.snapshot(memory({'arabic.review':state})));
+    assert.deepEqual(review.read(probe,teacherClips),state);
+  }
+  assert.equal(state.history.length,20);
+  assert.equal(state.words.salam.dueAt,now+32+86400000);
+  const source=memory({'arabic.review':state,'arabic.shorts':shortSettings});
+  const backup=T.snapshot(source);
+  const target=memory({arabic:{level:'verse',last:'1-4'},quran:{last:'114'},chinese:{activeId:'C01'}});
+  const old=T.snapshot(target);
+  T.restore(target,backup);
+  T.restore(target,backup);
+  T.restore(target,old);
+  assert.equal(target.getItem(review.key),source.getItem(review.key));
+  assert.deepEqual(target.read('arabic.shorts'),shortSettings);
+  assert.deepEqual(target.read('arabic'),{level:'verse',last:'1-4',saved:[],heard:[]});
+  assert.equal(target.read('quran').last,'114');
+  assert.equal(target.read('chinese').activeId,'C01');
+  assert.equal(target.getItem(J.KEY),null);
+});
+test('Arabic word reviews use the latest rating and preserve due intervals across devices with different step counts',()=>{
+  let a={...review.read(null,teacherClips),topics:['city']};
+  for(let i=0;i<12;i++)a=review.record(a,coffee,'heard',now+i);
+  a=review.record(a,greet,'known',now+12);
+  let b={...review.read(null,teacherClips),topics:['social']};
+  b=review.record(b,greet,'ok',now+20);
+  b=review.record(b,hello,'again',now+21);
+  const local=memory({'arabic.shorts':shortSettings,'arabic.review':a});
+  const incoming=packet({'arabic.shorts':{level:'verse',times:1,auto:true,original:true,slow:false},'arabic.review':b});
+  T.restore(local,incoming);
+  const after=new Map(local.store);
+  T.restore(local,incoming);
+  assert.deepEqual(local.store,after);
+  const merged=review.read(local,teacherClips);
+  assert.deepEqual(local.read('arabic.shorts'),shortSettings);
+  assert.deepEqual(merged.topics,a.topics);
+  assert.deepEqual(merged.history,b.history);
+  assert.equal(merged.step,a.step);
+  assert.deepEqual(merged.words[coffee.word],a.words[coffee.word]);
+  assert.deepEqual(merged.words.salam,{...b.words.salam,lastStep:a.step,dueStep:a.step+1});
+  assert.deepEqual(local.read('arabic.review'),merged);
+  const reverse=memory({'arabic.review':b});
+  T.restore(reverse,packet({'arabic.review':a}));
+  assert.deepEqual(reverse.read('arabic.review'),{...merged,topics:b.topics});
+  assert.equal(local.getItem(key('arabic')),null);
+  assert.equal(local.getItem(J.KEY),null);
+});
+test('Arabic teacher transfer rejects invalid playback, untrusted word keys, clip IDs and malformed review counters',()=>{
+  const state=review.record(review.read(null,teacherClips),greet,'heard',now);
+  const entry=state.words.salam;
+  const target=memory({music:['lake-ear-1']});
+  const before=new Map(target.store);
+  const badShorts=[{level:'native'},{level:null},{times:0},{times:2},{auto:'false'},{slow:1},{original:null},{name:'private'}];
+  const badWords=[{count:0},{count:2},{streak:2},{streak:0},{dueAt:now-1},{dueStep:0},{dueStep:null},
+    {lastStep:2},{lastId:'C01'},{lastId:'D00'},{lastAt:false},{rating:'skip'},{text:'private'}];
+  const badState=[{topics:['other']},{topics:['social','social']},{step:0},{step:1.1},{step:1e9+1},{history:['E01']},
+    {history:['D01','D02']},{history:Array(21).fill('D01'),step:21},{words:[]},{name:'private'},
+    ...['constructor','__proto__','<img>','A','a1','-a','x'.repeat(49)].map(k=>({words:{[k]:entry}})),
+    ...badWords.map(p=>({words:{salam:{...entry,...p}}}))];
+  for(const data of [
+    ...badShorts.map(x=>({'arabic.shorts':{...shortSettings,...x}})),
+    ...badState.map(x=>({'arabic.review':{...state,...x}}))
+  ]){
+    assert.throws(()=>T.restore(target,packet({music:['path-ear-1'],...data})),/invalid/);
+    assert.deepEqual(target.store,before);
+  }
+  const write=target.setItem;
+  target.setItem=(k,v)=>{if(k===review.key)throw Error('quota');write(k,v);};
+  assert.throws(()=>T.restore(target,packet({'arabic.shorts':shortSettings,'arabic.review':state})),/quota/);
+  assert.deepEqual(target.store,before);
+});

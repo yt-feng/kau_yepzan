@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>学阿拉伯语 · 古兰经听读 | tiktalk</title>
-  <meta name="description" content="用古兰经短视频里的原声，从一个音节开始学阿拉伯语。配拉丁注音、中文提示和慢速循环，听熟了再连成词和整句。">
+  <title>学阿拉伯语 · 中文讲解短视频与古兰经听读 | tiktalk</title>
+  <meta name="description" content="刷中文老师示范的阿语口头语，跟着原声重复听。零基础从一句开始，配拉丁注音，还能逐音跟读古兰经。">
   <meta property="og:site_name" content="tiktalk">
-  <meta property="og:image" content="https://tiktalk.ac/assets/quran/px18776008.jpg">
+  <meta property="og:image" content="https://tiktalk.ac/assets/arabic/shorts/D01.jpg">
   <link rel="canonical" href="https://tiktalk.ac/arabic.html">
   <link rel="icon" type="image/svg+xml" href="./logo.svg?v=paths-1">
   <link rel="stylesheet" href="./styles.css?v=beta-1">
@@ -14,7 +14,11 @@
   <link rel="stylesheet" href="./arabic.css?v=ear1">
   <script defer src="./arabic-data.js?v=ear1"></script>
   <script defer src="./arabic-core.js?v=ear1"></script>
-  <script defer src="./arabic.js?v=ear1"></script>
+  <link rel="stylesheet" href="./arabic-shorts.css?v=reels1">
+  <script defer src="./arabic-shorts-data.js?v=reels1"></script>
+  <script defer src="./arabic-review.js?v=reels1"></script>
+  <script defer src="./arabic-shorts.js?v=reels1"></script>
+  <script defer src="./arabic.js?v=reels1"></script>
   <script defer src="./experience.js?v=ear1"></script>
   <script defer src="./main.js?v=ear1"></script>
 </head>
@@ -48,6 +52,53 @@
 
   <main class="container ear" id="arabicApp">
     <h1 class="ear-heading">学阿拉伯语</h1>
+    <section id="shorts" hidden aria-label="刷短视频学阿语">
+      <div class="short-media">
+        <video id="shortVideo" muted playsinline preload="metadata" disablepictureinpicture></video>
+        <button id="shortPlay" aria-label="播放短片"></button>
+        <div class="short-hud">
+          <button id="shortTune" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>兴趣与播放</button>
+          <a href="arabic.html?lang=zh&amp;mode=listen">古兰经跟读 ↗</a>
+        </div>
+        <button id="shortMute" type="button" aria-label="静音"></button>
+        <div class="short-info"><a id="shortCreator" target="_blank" rel="noopener noreferrer"></a><span id="shortStatus" role="status"></span></div>
+        <div id="shortMeter" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="short-panel">
+        <div class="short-line"><span id="shortScene"></span><span id="shortWhy"></span></div>
+        <h2 id="shortMeaning"></h2>
+        <div id="shortLatin" dir="ltr" lang="ar-Latn" translate="no"></div>
+        <div id="shortScript" hidden dir="rtl" lang="ar"></div>
+        <p id="shortTip"></p>
+        <div class="short-tools">
+          <button id="shortBack" aria-label="上一条" title="上一条"></button>
+          <button id="shortAgain">再听这句</button>
+          <button id="shortNext">下一条</button>
+        </div>
+        <div class="short-mini">
+          <button id="shortSpeed" aria-pressed="false">慢一点</button>
+          <button id="shortLoop" aria-pressed="false">单句循环</button>
+          <button id="shortMore" aria-pressed="false">多刷这句</button>
+        </div>
+        <p id="shortError" role="alert" hidden>短片暂时没加载出来。<button id="shortRetry">重试</button>，或点作者名字看原片。</p>
+      </div>
+      <dialog id="shortSettings" aria-labelledby="shortTitle">
+        <header><h2 id="shortTitle">想刷什么？</h2><button aria-label="关闭设置" id="shortClose">×</button></header>
+        <fieldset><legend>感兴趣的都可以选</legend>
+          <label><input name="interest" type="checkbox" value="social">打招呼和聊天</label>
+          <label><input name="interest" type="checkbox" value="city">迪拜出行和点单</label>
+          <label><input name="interest" type="checkbox" value="business">买卖和商务</label>
+          <label><input name="interest" type="checkbox" value="culture">阿拉伯文化</label>
+        </fieldset>
+        <label>我的阶段<select id="shortLevel"><option value="sound">零基础 · 一次一句</option><option value="word">能听懂几个词</option><option value="verse">能跟上短对话</option></select></label>
+        <label>播放轮数<select id="shortTimes"><option value="1">1 遍</option><option value="3">3 遍</option><option value="5">5 遍</option></select></label>
+        <label><input id="shortAuto" type="checkbox">听完自动换下一条</label>
+        <label><input id="shortShow" type="checkbox">在注音下显示阿文</label>
+        <p>看完后，熟悉的话会隔几条再出现。想早点听到，就点「多刷这句」。</p>
+        <button id="shortApply">接着刷</button>
+      </dialog>
+    </section>
+    <nav id="earSwitch" aria-label="切换听读方式"><a href="arabic.html?lang=zh">← 刷中文讲解短片</a></nav>
     <div id="earStage">
       <figure class="ear-film">
         <video muted playsinline loop preload="none" id="earScene" poster="assets/quran/px18776008.jpg" aria-hidden="true"></video>
