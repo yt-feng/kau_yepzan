@@ -219,6 +219,15 @@ window.startMandarin = function () {
     </div>`;
   }
   const back = `<a class="text-link return" href="index.html#lessons">${icon('back')} ${allLabel}</a>`;
+  function recallButton(count) {
+    if (!window.startPhraseRecall || !window.HTMLDialogElement?.prototype.showModal) return '';
+    const label = tr('Say it from memory', '看译文说中文', 'قلها من الذاكرة');
+    const amount = tr(count + (count === 1 ? ' phrase' : ' phrases'), count + ' 句',
+      count === 1 ? 'عبارة واحدة' : count === 2 ? 'عبارتان' : count + (count > 10 ? ' عبارة' : ' عبارات'));
+    return `<button type="button" data-recall aria-haspopup="dialog" class="recall-start">
+      <strong>${label}</strong><span>${amount}</span>${icon('arrow')}
+    </button>`;
+  }
   function book() {
     document.title = phrasebook + ' | tiktalk';
     root.innerHTML = `<div class="container book">${back}<h1>${phrasebook}</h1>
@@ -227,7 +236,7 @@ window.startMandarin = function () {
         <a class="text-link" href="learn.html?mode=review">${tr('Review English phrases','复习英语表达','راجع عبارات الإنجليزية')} ${icon('arrow')}</a>
       </div><p>${local}</p>
       <a href="tools.html?mode=review" class="book-review" data-tool="review">${icon('book')} ${tr('My words','生词本','كلماتي')}<span data-word-count></span><small data-word-due hidden></small>${icon('arrow')}</a>
-      ${state.saved.length ? controls()+state.saved.map(row).join('') : `<div class="empty">${icon('bookmark')}<p>${tr('Tap the bookmark beside a line to practice it here.','点击对话旁的书签，就可以在这里复习那句话。','اضغط على علامة الحفظ بجانب أي جملة للتدرّب عليها هنا.')}</p><a class="button button-primary" href="${url(nextUp() || catalog[0])}">${tr('Open a lesson','去练习','افتح درسًا')} ${icon('arrow')}</a></div>`}
+      ${state.saved.length ? recallButton(state.saved.length)+controls()+state.saved.map(row).join('') : `<div class="empty">${icon('bookmark')}<p>${tr('Tap the bookmark beside a line to practice it here.','点击对话旁的书签，就可以在这里复习那句话。','اضغط على علامة الحفظ بجانب أي جملة للتدرّب عليها هنا.')}</p><a class="button button-primary" href="${url(nextUp() || catalog[0])}">${tr('Open a lesson','去练习','افتح درسًا')} ${icon('arrow')}</a></div>`}
     </div>`;
   }
   function lessonPage() {
@@ -261,6 +270,7 @@ window.startMandarin = function () {
           <div class="dialogue-guide"><span>${tr('Tap a word for its meaning.','点中文词语查释义。','اضغط على الكلمة لمعرفة معناها.')}</span>
           <button class="text-link" data-coach>${icon('audio')} ${tr('Role-play','角色对练','تبادل الأدوار')}</button></div>
           ${lesson.lines.map((line,index) => row(lesson.id + '-' + index)).join('')}
+          ${guided() ? '' : recallButton(lesson.lines.length)}
         </div>
         <section class="check">
           <h2>${tr('Your turn','换你来说','دورك الآن')}</h2>
@@ -391,6 +401,11 @@ window.startMandarin = function () {
       root.querySelectorAll('[data-group]').forEach(el => { el.hidden = category!=='0' && el.dataset.group!==category; });
     }
     if (b.hasAttribute('data-coach')) {stop();window.TikCoach.open(lesson,lang);}
+    if (b.hasAttribute('data-recall')) {
+      stop();
+      const ids = savedView ? state.saved.slice() : lesson.lines.map((_, n) => lesson.id + '-' + n);
+      window.startPhraseRecall({ source: b, ids, lines, slow: state.slow, trackUrl });
+    }
     if (play) listen(b);
     if (choice !== undefined) answer(b);
     if (save) {
