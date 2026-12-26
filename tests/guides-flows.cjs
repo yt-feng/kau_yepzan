@@ -25,6 +25,16 @@ test('all published guides and sitemap match their current lesson sources', () =
     assert.doesNotMatch(read(fileFor(u)),/name="robots" content="noindex/);
   }
   assert.ok(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'));
+  assert.ok(read('robots.txt').includes('Sitemap: '+base+'/video-sitemap.xml'));
+  for(const lang of ['ar','en']){
+    for(const section of ['mandarin','dictionary','translate','watch']){
+      const folder = lang+'/'+section+'/';
+      const urls = ['', ...fs.readdirSync(path.join(root,folder),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name+'/')];
+      for(const tail of urls) assert.ok(locations.includes(base+'/'+folder+tail),folder+tail);
+      if(section==='mandarin') continue;
+      for(const shell of ['index.html','tools.html','chinese.html']) assert.ok(read(shell).includes('href="/'+folder+'"'),shell);
+    }
+  }
   for (const file of pages) assert.ok(locations.includes(base+'/'+file.replace('index.html','')));
   xml.window.close();
 });

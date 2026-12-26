@@ -419,6 +419,8 @@ aside .summary-box { padding:0; }
 .site-header .nav-toggle span {background:currentColor}
 .site-header :focus-visible,.site-header .language:focus-within,.footer :focus-visible {outline-color:var(--apricot)}
 .footer-inner {color:#e0ded6}
+.learning-links {display:flex;align-items:center;flex-wrap:wrap;gap:0 26px;padding-block:16px;border-bottom:1px solid #ffffff38}
+.learning-links a {display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600}
 .routine-link {color:var(--ochre);display:flex;justify-content:flex-start;margin-top:16px}
 .routine-link+.lesson-english {margin-top:0}
 .usage .text-link {margin-top:9px;color:var(--ochre);justify-content:start}

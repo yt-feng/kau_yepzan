@@ -193,6 +193,16 @@ function productCard(key) {
 Object.entries(t).forEach(([key, value]) => setText(key, value));
 setText('emailOrderLink', t.courseRequestButton);
 setText('year', new Date().getFullYear());
+// Primary lesson views are dynamic. Keep the study library in the static shell too.
+for (const links of document.querySelectorAll('.learning-links')) {
+  links.hidden = links.lang !== (currentLang === 'ar' ? 'ar' : 'en');
+  if (currentLang === 'zh' && !links.hidden) {
+    links.lang = 'zh';
+    links.setAttribute('aria-label', '中文学习资源（英文版）');
+    const labels = ['汉语词典（英文版）','句子翻译（英文版）','中文字幕视频（英文版）'];
+    links.querySelectorAll('a').forEach((a,i) => { a.textContent = labels[i]; });
+  }
+}
 const policyLabels = tr(['Terms','Refunds','Privacy'],['使用条款','退款政策','隐私政策'],['الشروط','الاسترداد','الخصوصية']);
 document.querySelectorAll('.policy-links a').forEach((link, i) => {
   link.textContent = policyLabels[i];

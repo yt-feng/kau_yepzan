@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const notes = require('./mandarin-guides.cjs');
+const tools = require('./build-tool-pages.cjs');
+const watch = require('./build-watch.cjs');
+const videoNotes = require('./watch-notes.cjs');
 const root = path.join(__dirname, '..');
 const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
 const catalog = {};
@@ -37,7 +40,11 @@ function render(lang, scene) {
     itemListElement:crumbs.map(([name, url], i) => ({'@type':'ListItem', position:i+1, name, item:origin+url})) };
   const art = key => `<div class="scene-art art-${key}" aria-hidden="true"></div>`;
   function directory() {
-    return `<section class="guide-intro"><h1>${escape(title)}</h1><p>${escape(lead)}</p></section>
+    return `<section class="guide-intro"><h1>${escape(title)}</h1><p>${escape(lead)}</p>
+      <p><a class="text-link" href="/${lang}/watch/">${t('Watch a short lesson','شاهد درسًا قصيرًا')}</a> ·
+        <a class="text-link" href="/${lang}/dictionary/">${t('Look up a word','ابحث عن كلمة')}</a> ·
+        <a class="text-link" href="/${lang}/translate/">${t('Translate a phrase','ترجم عبارة')}</a></p>
+    </section>
     <div class="guide-cards">${scenes.map((s, i) => `
       <a class="guide-card" href="${route(lang,s.id)}"><div class="scene-cover">${art(s.id)}</div>
         <span class="scene-meta">${String(i+1).padStart(2,'0')} · ${escape(s.title[lang])}</span>
@@ -49,6 +56,9 @@ function render(lang, scene) {
     const story = catalog.tiktalkStories.find(item => item.scene === id);
     const next = notes[id].next;
     const q = scene.quiz;
+    const term = tools.entries.find(entry => entry.scene === id);
+    const matching = Object.keys(videoNotes).filter(key => videoNotes[key].scene === id);
+    const clip = matching.find(key => key.startsWith(ar ? 'C' : 'E')) || matching[0];
     const reader = `/mandarin.html?lesson=${id}&amp;lang=${lang}`;
     return `<section class="guide-hero">
       <div><h1>${escape(title)}</h1>
@@ -69,7 +79,8 @@ function render(lang, scene) {
       <div>
         <section class="guide-note"><h2>${t('In conversation','في سياق الحوار')}</h2>
           <p>${mixed(scene.note[lang])}</p><p>${mixed(tip)}</p>
-          ${id === 'market' ? `<a class="text-link" href="/chinese.html?lang=${lang}&amp;teach=${lang}#${lang==="en"?"E02":"C02"}">${t('Watch the clip on asking prices','شاهد مقطع السؤال عن السعر')}</a>` : ''}
+          ${term ? `<p><a class="text-link" href="/${lang}/dictionary/${term.slug}/">${t('Word study','دراسة الكلمة')} · ${mixed(term.word)}</a></p>` : ''}
+          ${clip ? `<a class="text-link" href="/${lang}/watch/${clip.toLowerCase()}/">${t('Video','فيديو')} · ${mixed(videoNotes[clip][lang][0])}</a>` : ''}
         </section>
         <section class="guide-quiz" data-answer="${q.correct}" data-retry="${t('Try again','حاول مرة أخرى')}" data-solved="${t('That’s right!','إجابة صحيحة!')}">
           <h2>${t('Your turn','دورك الآن')}</h2><p>${mixed(q.prompt[lang])}</p>
@@ -123,8 +134,9 @@ function render(lang, scene) {
     ${id ? lesson() : directory()}
   </main>
   <footer class="footer"><div class="guide-wrap guide-footer">
-    <a href="${hub}">${library}</a><a href="/chinese.html?lang=${lang}&amp;teach=${lang}">${t('Chinese videos','فيديوهات الصينية')}</a>
-    <a href="/tools.html?mode=dictionary&amp;lang=${lang}">${t('Dictionary','القاموس')}</a>
+    <a href="${hub}">${library}</a><a href="/${lang}/watch/">${t('Chinese videos','فيديوهات الصينية')}</a>
+    <a href="/${lang}/dictionary/">${t('Dictionary','القاموس')}</a>
+    <a href="/${lang}/translate/">${t('Translator','الترجمة')}</a>
     <a href="/privacy.html">${t('Privacy','الخصوصية')}</a>
   </div></footer>
 </body>
@@ -132,7 +144,7 @@ function render(lang, scene) {
 `;
 }
 
-function build() {
+function build(libraries = [tools.build(), watch.build()]) {
   const files = new Map();
   const locations = [...routes];
   for (const lang of langs) {
@@ -143,6 +155,14 @@ function build() {
       files.set(url.slice(1)+'index.html', render(lang,scene).replace(/^[ \t]+\n/gm,''));
     }
   }
+  for (const library of libraries) {
+    for (const file of library.keys()) {
+      if (!file.endsWith('/index.html')) continue;
+      const url = '/' + file.slice(0,-'index.html'.length);
+      if (locations.includes(url)) throw new Error('Duplicate library URL ' + url);
+      locations.push(url);
+    }
+  }
   files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/">
 ${locations.map(url=>`  <url><loc>${origin+url}</loc></url>`).join('\n')}
@@ -151,7 +171,10 @@ ${locations.map(url=>`  <url><loc>${origin+url}</loc></url>`).join('\n')}
   return files;
 }
 if (require.main === module) {
-  for (const [file, html] of build()) {
+  // Rebuild all three libraries and both sitemaps together.
+  const libraries = [tools.build(), watch.build()];
+  const all = [...libraries, build(libraries)];
+  for (const [file, html] of all.flatMap(files => [...files])) {
     fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true});
     fs.writeFileSync(path.join(root,file), html);
   }

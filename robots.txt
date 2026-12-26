@@ -1,1 +1,2 @@
 Sitemap: https://tiktalk.ac/sitemap.xml
+Sitemap: https://tiktalk.ac/video-sitemap.xml

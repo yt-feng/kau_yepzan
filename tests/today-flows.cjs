@@ -66,6 +66,9 @@ for(const [lang,heading] of [['ar','دوراتك'],['en','Your courses'],['zh','
     const {w,d,$,all,entry,click,select,played,paused}=await home(t,'lang='+lang+'&teach=ar');
     const clip=w.CHINESE_CLIPS.find(x=>x.id==='C02');
     const initial=lang==='ar'?'ar':'en';
+    const resources=all('.learning-links:not([hidden]) a');
+    assert.deepEqual(resources.map(a=>a.pathname),['dictionary','translate','watch'].map(key=>'/'+initial+'/'+key+'/'));
+    assert.ok(resources.every(a=>a.hreflang===initial && !a.search));
     assert.equal(d.documentElement.lang,lang);
     assert.equal(d.documentElement.dir,lang==='ar'?'rtl':'ltr');
     assert.ok(!$('#today').hidden&&$('#conversationLibrary').hidden);

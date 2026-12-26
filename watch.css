@@ -1,0 +1,65 @@
+.watch-wrap { width:min(91%,1080px); margin-inline:auto; }
+.watch-header,.watch-trail,.watch-footer,.watch-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.watch-header { min-height:64px; justify-content:space-between; }
+.watch-language { font-weight:650; border:1px solid var(--line); border-radius:30px; padding:8px 18px; }
+.watch-language:lang(ar) { font-family:"Noto Sans Arabic",sans-serif; }
+.watch-trail { font-size:14px; color:var(--muted); padding-block:20px; gap:9px; }
+.watch-trail [aria-current] { color:var(--ink); font-weight:600; }
+.watch-footer { padding-block:28px; gap:12px 30px; font-size:15px; }
+.watch-trail a,.watch-player a,.watch-actions a:not(.button) { text-decoration:underline; text-underline-offset:4px; }
+.watch-wrap h1 { font-size:clamp(34px,4vw,52px); }
+.watch-wrap h2 { font-size:clamp(25px,2.5vw,32px); }
+.watch-wrap p { line-height:1.7; }
+.watch-wrap:lang(ar) p { line-height:1.9; }
+.watch-intro { padding-block:20px 30px; border-bottom:1px solid var(--line); }
+.watch-intro p { margin-top:14px; font-size:18px; max-width:64ch; }
+.watch-intro nav { display:flex; flex-wrap:wrap; gap:10px 24px; margin-block-start:14px; }
+.watch-intro a,.watch-course-link { display:inline-block; color:var(--green); text-decoration:underline; text-underline-offset:4px; font-weight:650; padding-block:8px; }
+.watch-course-link { margin-block-end:12px; font-size:15px; }
+.watch-course { padding-block-start:32px; }
+.watch-course+.watch-course { border-block-start:1px solid var(--line); }
+.watch-grid { display:grid; gap:32px 24px; padding-block:34px 60px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.watch-card div { position:relative; background:var(--soft); border-radius:16px; overflow:hidden; }
+.watch-card div span { position:absolute; bottom:10px; right:10px; background:#181810d9; color:#fff; padding:2px 9px; border-radius:5px; font-size:14px; font-variant-numeric:tabular-nums; }
+.watch-card img { width:100%; height:auto; aspect-ratio:9/14; object-fit:cover; display:block; }
+.watch-card strong { display:block; text-align:match-parent; margin-block:12px 3px; color:var(--red); font-size:18px; font-weight:650; }
+.watch-card h3 { font:650 clamp(16px,1.5vw,20px)/1.4 var(--sans); letter-spacing:normal; }
+.watch-card:hover h3,.watch-next a:hover,.watch-footer a:hover { color:var(--red); }
+.watch-lesson { display:grid; grid-template-columns: minmax(0,41%) minmax(0,1fr); align-items:start; gap:clamp(26px,5vw,70px); margin-block-end:40px; }
+.watch-player { position:sticky; top:18px; text-align:center; color:var(--muted); display:grid; justify-items:center; }
+.watch-player video { display:block; width:min(100%,44vh); width:min(100%,44svh); height:auto; aspect-ratio:9/16; object-fit:contain; background:#151713; border-radius:16px; }
+.watch-player p { margin-block-start:10px; font-size:14px; }
+.watch-player a { color:var(--ink); font-weight:600; display:inline-block; }
+.watch-player time { display:inline-block; }
+.watch-phrase { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:16px; padding-block:18px; font-size:18px; }
+.watch-phrase strong { font-size:clamp(24px,3vw,32px); }
+.watch-phrase [lang="zh-Latn"] { color:var(--red); font-weight:600; }
+.watch-text>p { font-size:18px; }
+.watch-actions { margin-block:22px 38px; gap:18px; }
+.watch-actions .button { display:inline-flex; align-items:center; gap:10px; }
+.watch-actions a:not(.button) { font-weight:600; color:var(--green); }
+.watch-text section p { color:var(--muted); font-size:15px; padding-block:6px 14px; }
+.watch-cues { list-style:none; padding:0; margin:0; }
+.watch-cues a { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 14px; align-items:baseline; border-block-start:1px solid var(--line); padding:14px 12px; }
+.watch-cues a:hover { background:var(--soft); }
+.watch-cues a[aria-current=time] { background:#e7eee5; border-inline-start:3px solid var(--green); padding-inline-start:9px; }
+.watch-cues strong { font-size:18px; font-weight:600; text-align:match-parent; }
+.watch-cues span[dir=ltr] { grid-row:span 2; font-size:14px; font-variant-numeric:tabular-nums; color:var(--green); font-weight:700; }
+.watch-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-block-start:1px solid var(--line); gap:30px; padding-block:30px 44px; }
+.watch-next a { font-size:19px; font-weight:650; }
+.watch-next span { display:block; font-size:14px; color:var(--muted); margin-bottom:5px; font-weight:500; }
+@media (max-width:920px) {
+  .watch-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .watch-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 14px; }
+  .watch-lesson,.watch-next { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .watch-player { position:static; }
+  .watch-player video { width:min(100%,38vh); width:min(100%,38svh); }
+  .watch-player p { margin-block-start:8px; }
+  .watch-actions { gap:14px; }
+  .watch-trail { padding-block:13px; }
+  .watch-phrase { padding-block:12px; }
+  .watch-cues a { column-gap:10px; padding-inline:8px; }
+  .watch-cues a[aria-current=time] { padding-inline-start:5px; }
+}

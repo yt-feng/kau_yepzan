@@ -66,6 +66,27 @@ Edit the task introductions in `scripts/mandarin-guides.cjs`, the dialogue in `m
 
 The quiz gives immediate feedback without awarding credit in the original course. The document emits a local `tiktalk:guide` event for the first occurrence of each action per page load. Actions are `audio_started`, `question_answered`, `question_solved` and `practice_clicked`. Completion after displaying the answer is marked separately. Practice clicks indicate intent only. These events have no network destination or persistent identifier.
 
+## Public tools, videos and search review
+
+The English and Arabic directories at `/{lang}/dictionary/`, `/{lang}/translate/` and `/{lang}/watch/` work alongside the existing study panel. Dictionary pages explain six expressions in their original lessons. The full dictionary loads only on demand. Translation first checks lesson text and timed captions, then offers device translation when available. The separate full translator has an explicit online option. Never add visitor input to public page URLs or sitemaps.
+
+Edit tool examples in `scripts/build-tool-pages.cjs`, teaching notes in `scripts/watch-notes.cjs` and cues in `chinese-data.js` or `english-mandarin.js`. Before adding a video, check its source, stable files, captions and first confirmed publication on this site. Rebuild **all** guides, watch pages, tool pages, WebVTT and both sitemaps with `node scripts/build-guides.cjs`. Commit outputs together. Keep the verification meta tag on the homepage. Test the live MP4 byte range, poster, caption and time link after deploying. The first result on a tool page emits `tiktalk:tool` with action and interface language. Watch pages emit `tiktalk:watch` for first play, completion and practice click. These events are local only.
+
+### Search Console
+
+1. Select the verified URL prefix `https://tiktalk.ac/`. Check the [sitemap report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Ftiktalk.ac%2F) for `sitemap.xml` and `video-sitemap.xml`. Verify representative URLs through URL Inspection. Record indexing and video indexing separately. A successful live fetch establishes crawlability at test time. It cannot establish inclusion in search results.
+2. In [Search results](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Ftiktalk.ac%2F), use Web, final Pacific dates and identical filters. Export each period separately as CSV. Keep downloads and reports private under ignored `.artifacts/search-console/YYYY-MM-DD/` or outside the repository. Never commit credentials, private reports or query data. Use an existing authorized read-only API client when available.
+3. Run the command below with actual dates and downloaded files. It accepts a Google CSV ZIP or a page-only CSV. A ZIP contributes only the Pages table. Verify the property, filter and date selections before importing. Omit both previous options until a comparable window exists. The optional `--ai` file covers the same current dates. Its data overlaps Web.
+
+```sh
+python3 scripts/search-review.py --current "$CURRENT" --window "$START" "$END" \
+  --previous "$PREVIOUS" --previous-window "$PREV_START" "$PREV_END" \
+  --output ".artifacts/search-console/$END/review.md"
+```
+
+4. Start with a baseline or equal seven-day windows, then compare adjacent 28-day windows. Retain the first indexed date observed and first observed impression for new pages. Investigate CTR candidates in Search Console by page, query intent, country, device and position. Treat missing or suppressed rows as unknown. Separate impressions, clicks and actual tool use.
+5. Record one supported change, a comparison group, release date, expected result and rollback in the private run log. Revisit the prior change before doing more. If the reports are still processing, check technical health and preserve the baseline without guessing performance.
+
 ## English listening games
 
 All 28 English clips support [a listening round](https://tiktalk.ac/learn.html?play=round&lang=en#A010) with local example audio, word tiles or dictation, an applied question and a collectible phrase postcard. The video player also supports saving an A/B loop. See [listening rounds and research references](docs/rounds.md) for course pairings and review rules.
