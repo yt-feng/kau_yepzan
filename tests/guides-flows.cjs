@@ -15,6 +15,19 @@ test('all published guides and sitemap match their current lesson sources', () =
   assert.equal(pages.length,14);
   for (const [file,expected] of output) assert.ok(read(file) === expected, 'Run node scripts/build-guides.cjs for ' + file);
   const xml = new JSDOM(read('sitemap.xml'), {contentType:'application/xml'});
+  const namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+  const video = new JSDOM(read('video-sitemap.xml'), {contentType:'application/xml'});
+  for(const map of [xml,video]){
+    const root = map.window.document.documentElement;
+    assert.equal(root.namespaceURI,namespace);
+    assert.equal(root.localName,'urlset');
+    assert.ok(root.children.length > 0);
+    for(const row of root.children){
+      assert.equal(row.namespaceURI,namespace);
+      assert.equal(row.getElementsByTagNameNS(namespace,'loc').length,1);
+    }
+  }
+  video.window.close();
   const locations = Array.from(xml.window.document.querySelectorAll('loc'), el=>el.textContent);
   assert.equal(new Set(locations).size,locations.length);
   for (const url of locations) {
