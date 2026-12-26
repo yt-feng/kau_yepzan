@@ -1,0 +1,159 @@
+// Generate the public, script-independent reading views from the course catalog.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const notes = require('./mandarin-guides.cjs');
+const root = path.join(__dirname, '..');
+const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
+const catalog = {};
+for (const name of ['mandarin-data', 'journal-data']) {
+  vm.runInNewContext(fs.readFileSync(path.join(root, name + '.js'), 'utf8'), {window:catalog});
+}
+const scenes = catalog.MANDARIN;
+const langs = ['ar', 'en'];
+const routes = ['/', ...['chinese','learn','mandarin','journal','quran','music','tools','products','services',
+  'privacy','terms','refund'].map(name => '/' + name + '.html')];
+const route = (lang, id) => `/${lang}/mandarin/${id ? notes[id].slug + '/' : ''}`;
+const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const mixed = value => escape(value).replace(/[\p{Script=Han}][\p{Script=Han}。，？！…]*/gu,
+  text => `<bdi dir="ltr" lang="zh">${text}</bdi>`);
+
+function render(lang, scene) {
+  const ar = lang === 'ar';
+  const t = (en, arabic) => ar ? arabic : en;
+  const id = scene?.id;
+  const other = t('ar', 'en');
+  const here = route(lang, id);
+  const hub = route(lang);
+  const library = t('Everyday Mandarin', 'الصينية في الحياة اليومية');
+  const [title, lead, tip] = id ? notes[id][lang] : [
+    t('Six Mandarin conversations for beginners', 'ست محادثات صينية للمبتدئين'),
+    t('Listen to a short exchange, follow the pinyin and try a different reply. Each conversation has four lines and a question you can answer by ear or by reading.',
+      'استمع إلى أربع جمل قصيرة في كل محادثة، وتابع النطق بالحروف اللاتينية والترجمة العربية، ثم جرّب ما تعلّمته في موقف جديد.')
+  ];
+  const crumbs = [['tiktalk', '/'], [library, hub]];
+  if (scene) crumbs.push([scene.title[lang], here]);
+  const schema = { '@context':'https://schema.org', '@type':'BreadcrumbList',
+    itemListElement:crumbs.map(([name, url], i) => ({'@type':'ListItem', position:i+1, name, item:origin+url})) };
+  const art = key => `<div class="scene-art art-${key}" aria-hidden="true"></div>`;
+  function directory() {
+    return `<section class="guide-intro"><h1>${escape(title)}</h1><p>${escape(lead)}</p></section>
+    <div class="guide-cards">${scenes.map((s, i) => `
+      <a class="guide-card" href="${route(lang,s.id)}"><div class="scene-cover">${art(s.id)}</div>
+        <span class="scene-meta">${String(i+1).padStart(2,'0')} · ${escape(s.title[lang])}</span>
+        <h2>${escape(notes[s.id][lang][0])}</h2><span lang="zh" dir="ltr">${escape(s.lines[s.focus].zh)}</span>
+      </a>`).join('')}
+    </div>`;
+  }
+  function lesson() {
+    const story = catalog.tiktalkStories.find(item => item.scene === id);
+    const next = notes[id].next;
+    const q = scene.quiz;
+    const reader = `/mandarin.html?lesson=${id}&amp;lang=${lang}`;
+    return `<section class="guide-hero">
+      <div><h1>${escape(title)}</h1>
+        <p>${mixed(lead)}</p>
+        <a class="button button-primary" data-practice href="${reader}&amp;practice=listen">${t('Practice listening','تدرّب على الاستماع')}</a>
+      </div>
+      ${art(id)}
+    </section>
+    <div class="guide-layout">
+      <section class="guide-lines">
+        <h2>${t('Listen line by line','استمع جملةً جملة')}</h2>
+        <p class="guide-caption">${t('Mandarin audio · Two synthetic voices','الصوت بالصينية · صوتان مولّدان آليًا')}</p>
+        ${scene.lines.map((line, i) => `<div class="guide-line">
+          <div><strong dir="ltr" lang="zh">${escape(line.zh)}</strong><span dir="ltr" lang="zh-Latn">${escape(line.pinyin)}</span><p>${escape(line[lang])}</p></div>
+          <audio controls preload="none" aria-label="${escape(line[lang])}" src="/assets/audio/${id}-${i}.mp3?v=20261212-2"></audio>
+        </div>`).join('\n        ')}
+      </section>
+      <div>
+        <section class="guide-note"><h2>${t('In conversation','في سياق الحوار')}</h2>
+          <p>${mixed(scene.note[lang])}</p><p>${mixed(tip)}</p>
+          ${id === 'market' ? `<a class="text-link" href="/chinese.html?lang=${lang}#C02">${t('Watch the clip on asking prices','شاهد مقطع السؤال عن السعر')}</a>` : ''}
+        </section>
+        <section class="guide-quiz" data-answer="${q.correct}" data-retry="${t('Try again','حاول مرة أخرى')}" data-solved="${t('That’s right!','إجابة صحيحة!')}">
+          <h2>${t('Your turn','دورك الآن')}</h2><p>${mixed(q.prompt[lang])}</p>
+          <ol>${q.choices.map((zh,i) => `<li><span lang="zh" dir="ltr">${escape(zh)}</span><small lang="zh-Latn" dir="ltr">${escape(q.pinyin[i])}</small></li>`).join('')}</ol>
+          <p role="status"></p>
+          <details><summary>${t('Show the answer','اعرض الإجابة')}</summary>
+            <p dir="ltr" lang="zh">${escape(q.choices[q.correct])}</p><p>${mixed(q.why[lang])}</p>
+          </details>
+        </section>
+      </div>
+    </div>
+    <nav class="guide-related" aria-label="${t('Keep learning','تابع التعلّم')}">
+      <a href="${reader}&amp;practice=speak" data-practice><span>${t('Speaking practice','تدريب المحادثة')}</span>${escape(scene.title[lang])}</a>
+      <a href="/journal.html?story=${story.id}&amp;lang=${lang}"><span>${t('Read the story','اقرأ القصة')}</span>${escape(story[lang].title)}</a>
+      <a href="${route(lang,next)}"><span>${t('Try another scene','موقف آخر')}</span>${escape(notes[next][lang][0])}</a>
+    </nav>`;
+  }
+  return `<!doctype html>
+<!-- Generated by scripts/build-guides.cjs. Edit the lesson sources. -->
+<html lang="${lang}" dir="${t('ltr','rtl')}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escape(title)} | tiktalk</title>
+  <meta name="description" content="${escape(lead)}">
+  <link rel="canonical" href="${origin+here}">
+  ${langs.map(code=>`<link rel="alternate" hreflang="${code}" href="${origin+route(code,id)}">`).join('\n  ')}
+  <meta property="og:site_name" content="tiktalk">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escape(title)}">
+  <meta property="og:description" content="${escape(lead)}">
+  <meta property="og:url" content="${origin+here}">
+  <meta property="og:image" content="${origin}/assets/scenes.webp">
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/styles.css?v=beta-1">
+  <link rel="stylesheet" href="/beta.css?v=beta-1">
+  <link rel="stylesheet" href="/guides.css?v=1">
+  <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
+  ${id ? '<script defer src="/guides.js?v=1"></script>' : ''}
+</head>
+<body data-guide="${id || 'library'}">
+  <header class="site-header">
+    <div class="guide-wrap guide-header">
+      <a class="brand" href="/?lang=${lang}" dir="ltr" aria-label="tiktalk"><img src="/logo.svg" width="35" height="35" alt="">tiktalk</a>
+      <a class="guide-language" lang="${other}" hreflang="${other}" href="${route(other,id)}">${t('العربية','English')}</a>
+    </div>
+  </header>
+  <main class="guide-wrap">
+    <nav class="guide-trail" aria-label="${t('Breadcrumb','مسار التنقل')}">${crumbs.map(([name,url],i) =>
+      i === crumbs.length-1 ? `<span aria-current="page">${escape(name)}</span>` : `<a href="${url}">${escape(name)}</a><span aria-hidden="true">/</span>`).join('')}</nav>
+    ${id ? lesson() : directory()}
+  </main>
+  <footer class="footer"><div class="guide-wrap guide-footer">
+    <a href="${hub}">${library}</a><a href="/chinese.html?lang=${lang}">${t('Chinese videos','فيديوهات الصينية')}</a>
+    <a href="/tools.html?mode=dictionary&amp;lang=${lang}">${t('Dictionary','القاموس')}</a>
+    <a href="/privacy.html">${t('Privacy','الخصوصية')}</a>
+  </div></footer>
+</body>
+</html>
+`;
+}
+
+function build() {
+  const files = new Map();
+  const locations = [...routes];
+  for (const lang of langs) {
+    for (const scene of [null, ...scenes]) {
+      const url = route(lang,scene?.id);
+      if (locations.includes(url)) throw new Error('Duplicate guide URL ' + url);
+      locations.push(url);
+      files.set(url.slice(1)+'index.html', render(lang,scene).replace(/^[ \t]+\n/gm,''));
+    }
+  }
+  files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/">
+${locations.map(url=>`  <url><loc>${origin+url}</loc></url>`).join('\n')}
+</urlset>
+`);
+  return files;
+}
+if (require.main === module) {
+  for (const [file, html] of build()) {
+    fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true});
+    fs.writeFileSync(path.join(root,file), html);
+  }
+}
+module.exports = {build};

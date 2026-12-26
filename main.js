@@ -177,7 +177,7 @@ document.querySelectorAll('.policy-links a').forEach((link, i) => {
 if (new URLSearchParams(location.search).has('lang')) {
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || link.origin !== location.origin || link.getAttribute('href').startsWith('#')) return;
+    if (!link || link.origin !== location.origin || link.hreflang || link.getAttribute('href').startsWith('#')) return;
     const target = new URL(link.href);
     target.searchParams.set('lang', currentLang);
     link.href = target;

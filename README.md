@@ -57,6 +57,14 @@ Run `node scripts/preview.cjs` and open [the local home page](http://127.0.0.1:8
 - media-resolver/ — Vercel endpoint that requests an active playback URL when a lesson opens
 - .github/workflows/deploy.yml — GitHub Pages deployment workflow
 
+## Public Mandarin guides
+
+[Arabic](https://tiktalk.ac/ar/mandarin/) and [English](https://tiktalk.ac/en/mandarin/) each have a directory and six task-based reading pages. A page contains a complete dialogue, audio, a usage note, a question and links to the original practice and story. The guides keep their own language even when a different interface language is saved. Reader and player URLs continue to work.
+
+Edit the task introductions in `scripts/mandarin-guides.cjs`, the dialogue in `mandarin-data.js` and the associated article in `journal-data.js`. Run `node scripts/build-guides.cjs` and commit the generated pages and `sitemap.xml` together. If retiring a slug, handle links and legacy paths separately. The generator never removes an old page. The deployment tests compare the checked-in output with a fresh build and verify the public links, reciprocal language versions, audio and quiz.
+
+The quiz gives immediate feedback without awarding credit in the original course. The document emits a local `tiktalk:guide` event for the first occurrence of each action per page load. Actions are `audio_started`, `question_answered`, `question_solved` and `practice_clicked`. Completion after displaying the answer is marked separately. Practice clicks indicate intent only. These events have no network destination or persistent identifier.
+
 ## English listening games
 
 All 28 English clips support [a listening round](https://tiktalk.ac/learn.html?play=round&lang=en#A010) with local example audio, word tiles or dictation, an applied question and a collectible phrase postcard. The video player also supports saving an A/B loop. See [listening rounds and research references](docs/rounds.md) for course pairings and review rules.

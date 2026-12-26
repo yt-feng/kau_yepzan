@@ -199,6 +199,7 @@ window.startToday=function(root,signal){
       </section>
       <div class="tt-more">
         <a href="#conversations">${tr('Six Mandarin conversations','六节中文对话课','ست محادثات صينية')} ${icon('arrow')}</a>
+        <a hreflang="${lang==='ar'?'ar':'en'}" href="/${lang==='ar'?'ar':'en'}/mandarin/">${tr('Mandarin phrase guides','中文情景指南（英文）','دليل العبارات الصينية')} ${icon('arrow')}</a>
         <a href="learn.html?play=album">${tr('English postcards','英语明信片','بطاقات الإنجليزية')} ${icon('arrow')}</a>
         <a href="journal.html">${tr('Learning journal','学习手记','مدوّنة التعلّم')} ${icon('arrow')}</a>
       </div>

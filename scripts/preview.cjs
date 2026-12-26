@@ -4,7 +4,7 @@ const http=require('node:http');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const mime={
-  webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
+  xml:'application/xml; charset=utf-8',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
   svg:'image/svg+xml',jpg:'image/jpeg',webp:'image/webp',png:'image/png',woff2:'font/woff2',ttf:'font/ttf',
   mp4:'video/mp4',mp3:'audio/mpeg',json:'application/json',pdf:'application/pdf',gz:'application/gzip'
 };
@@ -15,7 +15,9 @@ http.createServer((req,res)=>{
   let name;
   try {name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';}
   catch {return reject(400);}
-  if(!/^(?:(?:assets|pdfs)\/(?:[\w.-]+\/)*)?[\w-][\w .-]*$/.test(name)||name.includes('..'))return reject(404);
+  if(/^(?:ar|en)\/mandarin\/(?:[a-z-]+\/)?(?:index\.html)?$/.test(name)){
+    if(name.endsWith('/'))name+='index.html';
+  }else if(!/^(?:(?:assets|pdfs)\/(?:[\w.-]+\/)*)?[\w-][\w .-]*$/.test(name)||name.includes('..'))return reject(404);
   const type=mime[path.extname(name).slice(1)];
   const file=path.join(root,name);
   if(!type||!fs.existsSync(file)||!fs.realpathSync(file).startsWith(root+path.sep)||!fs.statSync(file).isFile())return reject(404);
