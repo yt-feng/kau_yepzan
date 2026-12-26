@@ -108,6 +108,13 @@
       const notes=meaning&&profile.teach==='en'&&data.note?
         '<details class="q-trans-note" lang="en" dir="ltr"><summary>Translation notes</summary>'+esc(data.note)+'</details>':'';
       const parts=[],times=data.times;
+      // Long lines need real word boundaries so the learner can pick a
+      // recordable excerpt. Never invite a recording for an untimed long dua.
+      const canRecord=root.VoiceCoach&&(c.end-c.start<=18||
+        (times.length>1&&times.length===c.ar.trim().split(/\s+/).length&&
+          times.every((v,i)=>v>=0&&v/1000<c.end-c.start&&(!i||v>times[i-1]))));
+      const coach=canRecord?'<button class="q-piece" data-voice="'+c.n+'" aria-haspopup="dialog">'+
+        icon('audio')+tr('AI read-along','AI 跟读','الترديد بالذكاء الاصطناعي')+'</button>':'';
       // Split practice only at known boundaries, never by dividing the audio duration.
       if(latin&&times.length>=5&&profile.level!=='independent'){
         const count=Math.ceil(times.length/4);
@@ -118,7 +125,7 @@
       }
       return {content:sounds+gloss(data[profile.teach]),extra:
         (parts.length?'<div class="q-pieces" dir="ltr">'+parts.join('')+'</div>':'')+notes+
-        (c.n?'<div class="q-rate"><button class="q-can" data-can="'+c.n+'">'+icon('check')+'<span></span></button>'+
+        (c.n?'<div class="q-rate">'+coach+'<button class="q-can" data-can="'+c.n+'">'+icon('check')+'<span></span></button>'+
           '<button class="q-can" data-hard="'+c.n+'">'+icon('check')+tr('Still practising','还跟不上','أحتاج إلى التدريب')+'</button></div>':'')};
     }
     function progress(track){
@@ -136,7 +143,7 @@
     }
     function bind(track,playPiece,update,adaptive,paintNext){
       const scope=$('qBody');
-      for(const b of scope.querySelectorAll('.q-piece')){
+      for(const b of scope.querySelectorAll('.q-piece[data-n]')){
         const c=track.cues.find(c=>c.n===+b.dataset.n);
         const times=lookup(track.id,c).times;
         const start=+b.dataset.a?c.start+times[b.dataset.a]/1000:c.start;

@@ -62,8 +62,9 @@
     url.searchParams.delete('support');
     if(lesson){
       learner.apply(lesson.profile,!!lesson.assessed);
-      if(course==='quran')url.searchParams.set('reel',lesson.id);
-      if(course==='arabic')url.searchParams.set('short',lesson.id);
+      if(lesson.teacher)url.searchParams.set('mode','teacher');
+      else if(course==='quran')url.searchParams.set('reel',lesson.id);
+      else if(course==='arabic')url.searchParams.set('short',lesson.id);
       if(course==='zh')url.searchParams.set('teach',lesson.profile.teach);
       if(course==='zh'||course==='en')url.hash=lesson.id;
     }else if(course){
@@ -72,6 +73,7 @@
     try{history.replaceState(history.state,'',url);}catch{}
     dialog.close();
     dialog.remove();
+    if(lesson?.teacher&&root.TeacherEntry?.open(course,true))return;
     launch?.(lesson);
     if(home)document.getElementById('ttLearner')?.focus({preventScroll:true});
   }
@@ -96,7 +98,7 @@
     }
     const names={...courses,music:tr('Piano','钢琴','البيانو')};
     const choices={
-      quran:['quran','quran/px28580870.jpg',tr('Recitation, Latin letters & meaning','听诵读，看注音和译文','تلاوة ونطق ومعنى')],
+      quran:['quran','quran/px28580870.jpg',tr('Recitation, Latin letters & meaning','先跟中文老师学词，再听诵读','تلاوة ونطق ومعنى')],
       arabic:['arabic','arabic/shorts/D01.jpg',tr('Everyday clips taught in Chinese','用中文学生活口语','محادثات بشرح صيني')],
       en:['learn','cafe.webp',tr('Everyday English in short videos','看短视频，练英语听力','استمع لمحادثات قصيرة')],
       zh:['chinese','chinese/E01.jpg',tr('Speak along with pinyin','跟着拼音说中文','تحدّث بمساعدة البينيين')],
@@ -153,9 +155,9 @@
     const levels=tr(['Just starting','I know a little','I can follow along'],['零基础','有基础','能独立听读'],['مبتدئ','لديّ أساسيات','أفهم دون مساعدة']);
     const hints={
       quran:tr(['Short lines with Latin pronunciation and meaning','Read with the meaning. Latin is optional.','Read in Arabic, with help on demand'],
-        ['先读短句，配拉丁注音和译文','对照译文读，需要时打开注音','先看阿语原文，随时打开提示'],
+        ['选中文讲解，先跟老师学一个词','对照译文读，需要时打开注音','先看阿语原文，随时打开提示'],
         ['جمل قصيرة مع النطق والمعنى','اقرأ مع المعنى وأظهر النطق عند الحاجة','اقرأ النص العربي واطلب المساعدة عند الحاجة']),
-      arabic:['一个音节一个音节跟读','听清一个词，再练它的用法','跟着原声说整句'],
+      arabic:['看中文讲解，一个词换场景练','听清一个词，再练它的用法','跟着原声说整句'],
       zh:tr(['Say your first words with pinyin','Try a short conversation','Follow longer everyday phrases'],
         ['看拼音，学说第一个词','听懂简短的日常对话','跟读更长的生活用语'],['ابدأ بالكلمات مع البينيين','جرّب محادثة قصيرة','استمع إلى عبارات أطول']),
       en:tr(['Listen to a familiar phrase','Try a short conversation','Learn new words in context'],
@@ -217,7 +219,7 @@
         button.innerHTML=icon('audio')+tr('Start listening check · 3 questions','开始听力小测 · 3 题','ابدأ اختبار الاستماع · ٣ أسئلة');
         return;
       }
-      button.innerHTML=icon('play')+(course==='quran'?tr('Listen now','开始听诵','ابدأ الاستماع'):tr('Play my first clip','播放第一条','شغّل المقطع الأول'));
+      button.innerHTML=icon('play')+(lesson.teacher?tr('Start with a Chinese teacher','跟老师学「'+lesson.focus+'」','ابدأ مع معلّم بالصينية'):course==='quran'?tr('Listen now','开始听诵','ابدأ الاستماع'):tr('Play my first clip','播放第一条','شغّل المقطع الأول'));
     };
     form.onchange=e=>{
       if(e.target.name==='level')picked=true;
@@ -249,6 +251,8 @@
   }
 
   function firstClip({level,teach}){
+    const teacher=root.TeacherEntry?.preview({course,level,teach});
+    if(teacher)return teacher;
     const i=learner.levels.indexOf(level);
     if(course==='quran'){
       // Two near-identical lines, a four-line prayer, then a longer passage.

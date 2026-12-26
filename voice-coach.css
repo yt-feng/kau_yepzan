@@ -1,0 +1,33 @@
+body:has(#voiceCoach[open]){overflow:hidden}
+#voiceCoach{--vc:#14574c;background:#fffdf8;color:#172f29;margin:auto;border:0;border-radius:24px;
+ padding:18px 22px 24px;max-height:92dvh;width:min(480px,94vw);max-width:none;overscroll-behavior:contain;overflow-y:auto;
+ font:500 16px/1.5 var(--sans);text-align:start}
+#voiceCoach::backdrop{background:rgba(2,19,20,.68)}
+#voiceCoach [hidden],#voiceCoach :empty:is(#vcLatin,#vcMeaning,#vcFeedback,#vcPick){display:none}
+#voiceCoach header,.vc-actions,#vcPick{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#voiceCoach h2{font-size:21px;font-weight:740}
+#voiceCoach button{min-height:44px;border-radius:22px;padding:8px 15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ font-weight:660;font-size:15px;line-height:1.35;color:var(--vc);background:#e7f1ed;cursor:pointer}
+#voiceCoach button[aria-pressed=true],#voiceCoach button:hover:enabled,#voiceCoach #vcRecord{background:var(--vc);color:white}
+#voiceCoach header button{font-size:24px;width:44px}
+#voiceCoach button:disabled{opacity:.54;cursor:default}
+#vcTarget,#vcLatin,#vcMeaning{overflow-wrap:anywhere;text-align:center}
+#vcTarget{font-size:24px;font-weight:700;line-height:1.65;margin-top:8px}
+#vcLatin{font-size:20px;font-weight:660;color:var(--vc)}
+#vcMeaning{font-size:15px;margin-top:6px}
+.vc-actions{margin:18px 0 10px}
+#voiceCoach .vc-actions button{flex:1;padding-inline:6px}
+#vcPick{flex-wrap:wrap;justify-content:start;border-top:1px solid #dbded6;margin-top:16px;padding-top:14px;gap:6px}
+#voiceCoach #vcPick button{background:#f4f0e9;font-size:15px;padding:7px 11px;min-height:40px;max-width:100%;overflow-wrap:anywhere}
+#voiceCoach #vcPick button[aria-pressed=true]{background:var(--vc)}
+#vcStatus{margin:14px 0 10px;font-size:15px;color:#3d584e}
+#vcPower{display:block;width:100%;margin:6px auto}
+#voiceCoach #vcRecord{width:100%;font-size:17px;min-height:50px;border-radius:25px}
+#voiceCoach small,#vcInfo{display:block;font-size:13px;color:#566660;margin-top:13px}
+#vcFeedback section{border-top:1px solid #dee2dd;padding:12px 0 4px;margin-top:12px}
+#vcFeedback strong,#vcFeedback em{display:block;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}
+#vcFeedback b{font-size:15px;color:var(--vc)}
+#vcFeedback .vc-retry b,#vcFeedback .vc-practice b{color:#99481d}
+#vcFeedback p{font-size:15px;margin-top:6px}
+#vcFeedback em{margin-top:9px;font-style:normal}
+#voiceCoach #vcFeedback button{margin-top:10px;font-size:14px;padding:8px 12px;margin-inline-end:6px}

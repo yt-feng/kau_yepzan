@@ -55,30 +55,61 @@
     for (let i=0;i<ranges.length;i++) seconds+=ranges.end(i)-ranges.start(i);
     return seconds>=media.duration*.8;
   }
+  // Similarity is local to a course and teaching track. No audio, recognized
+  // text, or per-word values enter the saved progress or the transfer file.
+  const speechTrack=id=>/^C\d{2}$/.test(id)?'zh-ar':/^E\d{2}$/.test(id)?'zh-en':'en';
+  const speechKey=id=>'tiktalk.voice.'+speechTrack(id)+'.v1';
+  const validScore=score=>Number.isFinite(score)&&score>=0&&score<=100;
+  function speechHistory(id,at){
+    try{
+      const entries=JSON.parse(root.localStorage.getItem(speechKey(id)));
+      if(!Array.isArray(entries))return [];
+      const seen=new Set();
+      return entries.filter(e=>{
+        if(!e||typeof e.id!=='string'||!/^(A\d{3}|[CE]\d{2})$/.test(e.id)||
+          speechTrack(id)!==speechTrack(e.id)||seen.has(e.id)||!validScore(e.score)||
+          !Number.isFinite(e.at)||e.at>at||e.at<at-21*DAY)return false;
+        seen.add(e.id);
+        return true;
+      }).slice(0,3);
+    }catch{return [];}
+  }
+  function recordSpeech(id,result,at=Date.now()){
+    if(typeof id!=='string'||!/^(A\d{3}|[CE]\d{2})$/.test(id)||
+        result?.reliable!==true||!validScore(result.score)||!Number.isFinite(at))return false;
+    const recent=speechHistory(id,at).filter(e=>e.id!==id);
+    recent.unshift({id,score:result.score,at});
+    try{root.localStorage.setItem(speechKey(id),JSON.stringify(recent.slice(0,3)));return true;}
+    catch{return false;}
+  }
   // Each clip contributes one first attempt and at most one self-assessment.
   // Preserve the chosen level and all caption settings. Watching or repeatedly
   // playing a sample alone says nothing about comprehension.
-  function targetLevel(s, ceiling=3) {
+  function targetLevel(s, ceiling=3, id='', at=Date.now()) {
     const since=s.levelSetAt||0, base=Math.min(s.level,ceiling);
     const recent=Object.entries(s.answers).filter(([,a])=>a && typeof a.firstCorrect==='boolean' && (a.firstAt||a.at)>since)
       .sort(([,a],[,b])=>(b.firstAt||b.at)-(a.firstAt||a.at)).slice(0,5);
     // Fresh answers eventually outweigh old self-reports, even when someone
     // stops using the optional read-along controls.
     const oldest=recent[4]?.[1];
+    const speech=speechHistory(id,at).filter(e=>e.at>since&&(!oldest||e.at>=(oldest.firstAt||oldest.at)));
     const speaking=Object.values(s.shadowing||{}).filter(r=>r?.at>since && typeof r.ok==='boolean' &&
       (!oldest || r.at>=(oldest.firstAt||oldest.at)))
       .sort((a,b)=>b.at-a.at).slice(0,4);
     const struggled=speaking.filter(r=>!r.ok).length;
     const misses=recent.filter(([,a])=>!a.firstCorrect).length;
     const n=recent.length;
-    if ((n>=4 && misses>=.6*n) || (misses>=2 && struggled>=2) || struggled>=3) return Math.max(1,base-1);
+    if ((n>=4 && misses>=.6*n) || (misses>=2 && struggled>=2) || struggled>=3 ||
+      (speech.length===3 && speech.every(e=>e.score<48))) return Math.max(1,base-1);
     const independent=recent.filter(([,a])=>a.firstCorrect&&!a.firstHelp);
     const engaged=independent.filter(([id])=>s.completed?.[id]?.at>since ||
       (s.postcards?.[id]?.earned>since && s.postcards[id].assisted===false)).length;
     // Completed viewing or unaided dictation can bring a challenge forward by
     // one question. Two difficult read-alongs put that increase on hold.
+    const ready=speech.length===3?speech.every(e=>e.score>=74):
+      (n>=4 || engaged>=2 || speaking.length-struggled>=2);
     if (struggled<2 && independent.length>=3 && independent.length>=.8*n &&
-        (n>=4 || engaged>=2 || speaking.length-struggled>=2)) return Math.min(ceiling,base+1);
+        ready) return Math.min(ceiling,base+1);
     return base;
   }
   function due(item, s, at = Date.now()) {
@@ -87,7 +118,7 @@
   }
   // The English-led Mandarin track currently has two stages.
   const ceilingFor=item=>item?.course==='zh' && item.teach==='en'?2:3;
-  function signals(item, s, at = Date.now(), level = targetLevel(s,ceilingFor(item))) {
+  function signals(item, s, at = Date.now(), level = targetLevel(s,ceilingFor(item),item.id,at)) {
     return {
       focus: !!s.focus && s.focus !== 'balanced' && skills(item).includes(s.focus),
       interest: s.topics.includes(item.topic),
@@ -98,7 +129,7 @@
     };
   }
   function rank(items, s, at = Date.now()) {
-    const level = targetLevel(s,ceilingFor(items[0]));
+    const level = targetLevel(s,ceilingFor(items[0]),items[0]?.id,at);
     const pool=items.filter(i => i.course==='zh' || i.topic !== 'culture' || s.topics.includes('culture'));
     const liked=new Set(pool.filter(i=>s.likes[i.id]).map(i=>i.topic));
     const downrank=new Set(pool.filter(i=>s.feedback[i.id]==='less').map(i=>i.topic));
@@ -208,7 +239,7 @@
       return direction;
     };
   }
-  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, watched, targetLevel, rank, review, plan, questionChoices, answer, metrics, due, createWheelPager };
+  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, watched, recordSpeech, targetLevel, rank, review, plan, questionChoices, answer, metrics, due, createWheelPager };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LearningCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

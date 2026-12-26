@@ -1,0 +1,25 @@
+dialog.teacher-plan {
+  width:min(430px, calc(100% - 28px)); max-height:85dvh; margin:auto;
+  padding:clamp(18px, 5vw, 28px); border:0; border-radius:24px;
+  background:var(--paper,#faf9f5); color:#173d35; font:16px/1.5 var(--sans,sans-serif);
+  box-shadow:0 20px 70px #061c2540; overscroll-behavior:contain; text-align:start;
+}
+.teacher-plan::backdrop{background:#041a26a6}
+.teacher-plan h2{margin:0;font:700 21px/1.4 var(--sans,sans-serif);letter-spacing:0}
+.teacher-plan fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
+.teacher-plan legend{padding:0 0 8px;color:#45584f;font-size:14px}
+.teacher-plan fieldset div,.teacher-plan footer{display:flex;gap:8px;flex-wrap:wrap}
+.teacher-plan label,.teacher-plan button{
+  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  border:1px solid #ccd4ce;border-radius:12px;min-height:46px;padding:8px;
+  font-size:15px;font-weight:600;flex:1 0 auto;touch-action:manipulation;
+}
+.teacher-plan input{width:16px;height:16px;margin:0;accent-color:#16534a}
+.teacher-plan label:has(input:checked){background:#e2eee7;border-color:#438577}
+.teacher-plan p{color:#54645c;font-size:14px;line-height:1.6;margin:18px 0}
+.teacher-plan footer{margin:0;border:0;padding:0}
+.teacher-plan button[value=save]{flex-grow:2;background:#16534a;color:#fff;border-color:#16534a}
+.teacher-plan :focus-visible{outline:3px solid #267899;outline-offset:2px}
+
+.teacher-plan nav{display:flex;justify-content:space-around;gap:8px;margin:0 0 14px}
+.teacher-plan nav a{font-size:14px;color:#12624f;text-decoration:underline;text-underline-offset:4px;padding:6px 0}

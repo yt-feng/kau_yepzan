@@ -90,3 +90,5 @@
 
 #shortMute{position:absolute;z-index:2;right:12px;bottom:58px;padding:0 10px;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:30px;border:1px solid #ffffff36;background:#161a1fc4;color:white;font-weight:600;font-size:13px}
 .ear.is-feed .short-hud :focus-visible,#shortMute:focus-visible{outline-color:white}
+
+#shortVoice{float:right;min-height:34px;margin-inline-start:8px;padding:4px 13px;border-radius:20px;background:#dcebe4;color:#13473e;font:650 14px/1.4 var(--sans)}

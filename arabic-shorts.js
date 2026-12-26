@@ -3,6 +3,7 @@ window.startArabicShorts=function(firstLesson){
   'use strict';
   const url=new URL(location.href), params=url.searchParams, items=window.ArabicShorts, R=window.ArabicReview;
   if(!items?.length||!R||params.has('lesson')||['listen','saved'].includes(params.get('mode')))return false;
+  if(!firstLesson&&window.TeacherEntry?.resume('arabic'))return true;
   if(window.TikWelcome?.hold(window.startArabicShorts))return true;
   const $=id=>document.getElementById(id), icon=window.tiktalk.icon;
   const feed=$('shorts'), video=$('shortVideo'), dialog=$('shortSettings');
@@ -253,6 +254,26 @@ window.startArabicShorts=function(firstLesson){
     marked=boost||!!heard;
     save();paint();
   };
+  if(window.VoiceCoach){
+    $('shortVoice').hidden=false;
+    $('shortVoice').onclick=()=>{
+      pause();
+      const x=current,snapshot=before;
+      window.VoiceCoach.open({lang:'ar',text:x.ar,latin:x.latin,meaning:x.zh,
+        url:'assets/arabic/shorts/'+x.id+'.mp4',from:x.start,to:x.end,key:x.id,
+        onResult:out=>{
+          if(!out?.reliable||current!==x||snapshot!==before||!Number.isFinite(out.score))return;
+          if(out.score>=48&&out.score<74)return;
+          const opinion=out.score>=74?'known':'again';
+          if(heard){
+            if(rating!==opinion)assess(opinion);
+          }else{
+            adaptive=R.assess(priorLevel,x,opinion,before);
+            save(true);paint();
+          }
+        }});
+    };
+  }
   $('shortHard').onclick=()=>assess('again');
   $('shortKnow').onclick=()=>assess('known');
   $('shortLevel').onchange=()=>{$('shortAdapt').checked=false;};
@@ -307,7 +328,7 @@ window.startArabicShorts=function(firstLesson){
     e.preventDefault();dy<0?next():prev();
   },{passive:false});
   document.addEventListener('keydown',e=>{
-    if(dialog.open||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(dialog.open||$('voiceCoach')||e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();if(!e.repeat)(e.key==='ArrowDown'?next:prev)();
     }else if(e.key==='Escape'&&live)pause();

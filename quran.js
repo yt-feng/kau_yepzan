@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded',()=>{
+  if(window.TeacherEntry?.resume('quran'))return;
   if(!window.TikWelcome?.hold(startQuran))startQuran();
 });
 function startQuran(firstLesson){
@@ -77,8 +78,8 @@ function startQuran(firstLesson){
     '经文中文对照采用马坚译本。拉丁注音由程序生成，连读和停顿请以原声为准。祈求词采用 OpenDua 转写，经本站校订并配中文学习意译。',
     'النطق بالحروف اللاتينية مولّد آليًا. اتّبع التسجيل عند التلاوة. نُقل نطق الأدعية عن OpenDua مع مراجعات.');
   $('qDesk').innerHTML=`
-    ${lang==='zh'?`<a class="q-ear-link" href="arabic.html?lang=zh&amp;mode=listen">${icon('audio')}<strong>零基础学阿语</strong>
-      <span>拉丁注音 · 循环跟读</span>${icon('arrow')}</a>`:''}
+    ${lang==='zh'?`<a class="q-ear-link" href="quran.html?lang=zh&amp;mode=teacher">${icon('audio')}<strong>零基础学阿语</strong>
+      <span>中文老师带练 · 换场景记单词</span>${icon('arrow')}</a>`:''}
     <section id="qPlayer" aria-label="${langTitle}">
       <div id="qBehind"></div><video muted loop playsinline preload="none" aria-hidden="true" id="qScene"></video>
       <div class="q-top"><button id="qLibrary">${grid}<span></span>${icon('down')}</button>
@@ -511,7 +512,7 @@ function startQuran(firstLesson){
     if(!locked&&Math.abs(delta)>=40){locked=true;step(delta>0?1:-1);}
   },{passive:false});
   document.addEventListener('keydown',e=>{
-    if(sheet.open||mobile.visible||document.querySelector('.tl-settings[open]')||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(sheet.open||mobile.visible||document.querySelector('.tl-settings[open],#voiceCoach[open]')||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
     if(e.code==='Space'){e.preventDefault(); $('qPlay').click();}
     if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1);}
   });
@@ -687,6 +688,23 @@ function startQuran(firstLesson){
         }).join('')}</div>
         ${reading.level==='independent'?'':'<div class="q-next-level"><span id="qMilestone"></span><button id="qAdvance" hidden></button></div>'}`;
       reading.bind(track,(r,b,a,z)=>excerpt(r,b,null,a,z),updateReading,adaptive,nowPanel.paint);
+      for(const b of body.querySelectorAll('[data-voice]'))b.onclick=()=>{
+        pauseMain();
+        const lesson=track,c=lesson.cues.find(c=>c.n===+b.dataset.voice);
+        const info=window.QuranReading.lookup(lesson.id,c),key=lesson.id+':'+c.n;
+        window.VoiceCoach.open({
+          lang:'ar',key,text:c.ar,latin:info.tokens.join(' '),meaning:info[reading.teach],
+          tokens:info.tokens,times:info.times,url:window.quranFile(lesson,c),
+          from:lesson.verseFiles?0:c.start,to:lesson.verseFiles?undefined:c.end,
+          surah:lesson.kind==='surah'?Number(lesson.id):null,ayah:c.n,
+          onResult({reliable,score}){
+            if(lesson!==track||!reliable||!Number.isFinite(score)||score<0||score>100)return;
+            if(score>=48&&score<74)return;
+            adaptive.note('speech',key,score>=74);
+            nowPanel.paint();
+          }
+        });
+      };
       reading.tick(position);
       for(const b of body.querySelectorAll('[data-line]')) b.onclick=()=>{
         if(playing&&current.n===+b.dataset.line&&singleLine){pauseMain();return;}

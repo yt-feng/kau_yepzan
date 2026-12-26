@@ -22,6 +22,7 @@ async function player(t,query='lang=zh&reel=94-5-6',opts={},mobile=false){
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  w.HTMLMediaElement.prototype.load=()=>{};
   w.HTMLMediaElement.prototype.play=async function(){this.dataset.motion='playing';};
   w.HTMLMediaElement.prototype.pause=function(){this.dataset.motion='paused';};
   w.requestAnimationFrame=()=>1;
@@ -506,9 +507,10 @@ test('welcome • '+level+' previews the same Quran reel that starts, with a wor
   assert.equal(w.localStorage.getItem('tiktalk.lastPath'),null);
   assert.equal(audio.length+requests.length,0);
   select('#ttWelcome [name=native]','fr');
+  if(level==='starter')select('#ttWelcome [name=teach]','en');
   await click('#ttWelcome [name=level][value='+level+']');
   const line=$('.tw-preview strong').textContent;
-  if(level==='starter')assert.match($('.tw-preview span').textContent,/与艰难相伴/);
+  if(level==='starter')assert.match($('.tw-preview span').textContent,/ease|hardship/i);
   await click(level==='starter'?'#ttWelcome [type=submit]':'#twDirect');
   assert.equal(key(),id);assert.equal($('#ttWelcome'),null);
   assert.ok(!w.location.href.includes('native=')&&!w.location.href.includes('start='));
@@ -555,14 +557,17 @@ for(const [bits,level,reel] of [['000','starter','94-5-6'],['110','guided','20-2
     assert.ok(!$('#twScore').hidden);
     assert.equal($('.tw-levels :checked').value,level);
     await click('#ttWelcome form [type=submit]');
-    assert.equal(key(),reel);
     assert.ok(!w.location.search.includes('check='));
-    assert.equal(audio.length,4);
     assert.equal(read('tiktalk.learner.v1').quran.level,level);
     if(level==='starter'){
-      assert.match($('#qTranslate').textContent,/与艰难相伴/);
-      assert.ok(!$('#qLatin').hidden);
+      assert.equal(audio.length,3);
+      assert.equal(key(),null);
+      assert.equal($('#teacherFocus').textContent,'谢谢');
+      assert.equal($('#teacherVideo').dataset.motion,'playing');
+      return;
     }
+    assert.equal(key(),reel);
+    assert.equal(audio.length,4);
     await swipe(-180);
     assert.notEqual(key(),reel);
   });
@@ -602,4 +607,81 @@ test('adaptive • three follow ratings change the queue, not hints, undo works 
   assert.equal(read(k).practice.length,1);
   await click('#qpTune');await click('#qpLearn');
   assert.equal(read(k),null);
+});
+
+test('AI read-along pauses the whole chapter and only uses clear scores for distinct lines',async t=>{
+  const {w,$,click,read,audio}=await player(t,'lang=zh&clip=94');
+  let prompt;
+  w.VoiceCoach={open:o=>{prompt=o;}};
+  const score=async(n,score,reliable=true)=>{
+    await click('[data-voice="'+n+'"]');
+    prompt.onResult({score,reliable});
+  };
+  const k=w.QuranDifficulty.key;
+  const x=w.QuranCatalog.find(x=>x.id==='94'),c=x.cues.find(c=>c.n===5);
+  const info=w.QuranReading.lookup(x.id,c);
+  await click('#qFollow');
+  assert.equal($('[data-voice="0"]'),null);
+  await click('[data-line="5"]');
+  await score(5,4,false);
+  assert.ok(audio.at(-1).stopped);
+  assert.deepEqual([prompt.surah,prompt.ayah,prompt.url,prompt.from,prompt.to],[94,5,x.audio,c.start,c.end]);
+  assert.deepEqual([prompt.text,prompt.latin,prompt.meaning,prompt.times],[c.ar,info.tokens.join(' '),info.zh,info.times]);
+  await score(5,48);await score(5,73);
+  assert.equal(read(k)?.practice.length||0,0);
+  await score(5,47);await score(5,39);
+  assert.equal(read(k).practice.length,1);
+  assert.equal(read(k).practice[0].type,'speech');
+  assert.equal(read(k).practice[0].id,'94:5');
+  await score(6,30);
+  assert.match($('#qpNext').textContent,/先巩固/);
+  for(const n of [5,6,7])await score(n,74);
+  assert.match($('#qpNext').textContent,/试试进阶/);
+  assert.equal($('[data-can="5"]').getAttribute('aria-pressed'),'false');
+  await click('#qpTune');await click('#qpAdapt');await click('#qpDone');
+  await score(7,20);
+  assert.deepEqual(read(k),{auto:false});
+});
+
+test('AI read-along in the mobile study sheet stops audio and reads a per-ayah file from zero',async t=>{
+  const {w,$,click,audio}=await player(t,'lang=zh&reel=27-13-14',{},true);
+  let prompt;
+  w.VoiceCoach={open:o=>{prompt=o;}};
+  await click('#qToWords');await click('#qFollow');
+  await click('[data-n="13"][data-a="4"]');
+  await click('#qStudyPane [data-voice="13"]');
+  assert.ok(audio.at(-1).stopped);
+  assert.match(prompt.url,/027013\.mp3$/);
+  assert.deepEqual([prompt.surah,prompt.ayah,prompt.from,prompt.to],[27,13,0,undefined]);
+  assert.ok($('#qDrawer').open);
+});
+
+test('Chinese beginner • three words in six contexts, no autoplayed recitation and one credit per day',async t=>{
+  const {w,$,swipe,click,read,audio}=await player(t,'lang=zh&start=1',{},true);
+  await click('#ttWelcome [value=starter]');
+  assert.match($('.tw-preview span').textContent,/谢谢/);
+  await click('#ttWelcome form [type=submit]');
+  assert.equal($('#qPlay'),null);
+  assert.equal(audio.length,0);
+  assert.equal($('#teacherLatin').textContent,'shuk · ran');
+  for(const [i,word] of ['谢谢','走吧','你好','谢谢','走吧','你好'].entries()){
+    if(i)await swipe(-180,{on:'.tp-film'});
+    assert.equal($('#teacherFocus').textContent,word);
+    const v=$('#teacherVideo');
+    assert.ok(v.src.endsWith('/T0'+(i+1)+'.mp4'));
+    assert.equal($('#teacherAnswer').hidden,i>=3);
+    if(word==='谢谢'){
+      Object.defineProperty(v,'played',{value:{length:1,start:()=>0,end:()=>20}});
+      v.dispatchEvent(new w.Event('ended'));
+      await click('#teacherKnown');
+      assert.equal(w.Journey.summary().xp,10);
+    }
+  }
+  const state=read('tiktalk.teacher.v1');
+  const reopened=await player(t,'lang=zh',{'tiktalk.teacher.v1':state,'tiktalk.learner.v1':read('tiktalk.learner.v1')});
+  assert.equal(reopened.$('#teacherFocus').textContent,'你好');
+  assert.equal(reopened.$('#teacherVideo').dataset.motion,undefined);
+  const deep=await player(t,'lang=zh&reel=94-5-6',{'tiktalk.teacher.v1':state});
+  assert.equal(deep.$('#teacherVideo'),null);
+  assert.ok(deep.$('#qPlay'));
 });

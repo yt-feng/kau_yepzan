@@ -155,12 +155,12 @@
       dialog.querySelector('#tl-check').href=url.href;
       const descriptions={
         quran:[
-          tr('Short clips with Latin pronunciation and meaning. Tap a line to hear it again.','从短句开始。对照拉丁注音和句意，点一句，听一句。','ابدأ بمقاطع قصيرة مع النطق بالحروف اللاتينية والمعنى. اضغط لإعادة الاستماع.'),
+          tr('Short clips with Latin pronunciation and meaning. Tap a line to hear it again.','选中文讲解，先跟老师学词。听诵读时有拉丁注音和译文。','ابدأ بمقاطع قصيرة مع النطق بالحروف اللاتينية والمعنى. اضغط لإعادة الاستماع.'),
           tr('Read longer passages with help when needed.','尝试更长的段落，需要时看注音。','اقرأ مقاطع أطول واستعن بالنطق عند الحاجة.'),
           tr('Explore every chapter and listen without pronunciation hints.','听完整篇目，练习脱离注音读原文。','استمع إلى جميع السور واقرأ من دون مساعدة النطق.')
         ],
         arabic:[
-          tr('Hear short sounds and repeat with the speaker.','先听清音节，再跟着原声模仿。','استمع إلى المقاطع الصوتية وردّدها.'),
+          tr('Hear short sounds and repeat with the speaker.','中文老师带练，同一个词换场景再听。','استمع إلى المقاطع الصوتية وردّدها.'),
           tr('Recognize a word across different scenes.','换个场景，再认一次熟悉的词。','ميّز الكلمات في مشاهد مختلفة.'),
           tr('Follow whole sentences in context.','听完整句，练习在真实场景里运用。','استمع إلى جمل كاملة في سياقها.')
         ]

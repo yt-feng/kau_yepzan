@@ -100,6 +100,9 @@ html:not(.q-immersive) #qPlayer #qQuick{display:none}
 html:not(.q-immersive) #qTip{display:none}
 #qBody .q-line .q-ar{text-wrap:balance}
 .q-rate{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}
-.q-rate .q-can{min-height:44px}
+.q-rate .q-can,.q-rate [data-voice]{min-height:44px}
+#qBody .q-rate [data-voice]{background:var(--pine);color:#fff}
+#qBody .q-rate [data-voice]:hover{background:#103b34}
+#qStudyPane .q-rate{column-gap:12px}
 .q-rate [data-hard][aria-pressed=true]{color:#89431e}
 .q-rate [data-hard][aria-pressed=true] .icon{background:#89431e}

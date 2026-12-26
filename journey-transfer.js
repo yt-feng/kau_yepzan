@@ -102,13 +102,14 @@
   const zh=matches(/^C(?:0[1-9]|1\d|20)$/);
   const zhEn=matches(/^E(?:0[1-9]|1\d|20)$/);
   const en=matches(/^A(?!008|015)0[0-2]\d$/);
-  const credit=matches(/^(zh|en|music|quran):[\w-]+$/);
+  const credit=matches(/^(zh|en|music|quran|arabic):[\w-]+$/);
   function exercise(x){
     if(!credit(x))return false;
     const [course,id]=x.split(':');
     if(course==='zh')return zh(id)||zhEn(id)||scene(id)||line(id);
     if(course==='en')return en(id);
     if(course==='music')return piano(id);
+    if(course==='arabic')return /^teacher-T(0[1-9]|1\d|2[0-4])$/.test(id);
     return id==='endings'||motif(id);
   }
   const fields={

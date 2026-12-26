@@ -158,9 +158,9 @@
           shift<0?tr('Let’s consolidate. ','最近几句有点难，先用短句巩固。','لنراجع بجمل أقصر. '):
           pace<0?tr('Shorter clips first. ','近期优先短句。','مقاطع أقصر أولًا. '):
           tr('At your chosen level. ','目前按所选水平推荐。','بمستواك المختار. '))+
-          tr('Viewing shapes clip length. Listening answers and read-along ratings adjust difficulty. Your hints stay as set.',
-          '观看进度影响长短，听辨答题和跟读自评影响难度。保留你选的注音和译文。',
-          'مدة المشاهدة تحدّد طول المقطع، وإجابات الاستماع وتقييمك للقراءة تحدّد الصعوبة. تبقى التلميحات كما اخترتها.');
+          tr('Viewing shapes clip length. Listening answers, self-ratings and clear AI read-along results adjust difficulty. Your hints stay as set.',
+          '观看进度影响长短。听辨答题、跟读自评和有把握的 AI 跟读结果会影响难度。保留你选的注音和译文。',
+          'مدة المشاهدة تحدّد طول المقطع، وإجابات الاستماع وتقييمك للقراءة ونتائج الترديد الواضحة بالذكاء الاصطناعي تحدّد الصعوبة. تبقى التلميحات كما اخترتها.');
         for(const b of document.querySelectorAll('[data-topic]'))b.setAttribute('aria-pressed',b.dataset.topic===picks.focus);
         for(const b of document.querySelectorAll('[data-vote]'))b.setAttribute('aria-pressed',picks.vote(r)===(b.dataset.vote==='more'?1:-1));
         const top=picks.favorites().map(word);

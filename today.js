@@ -97,6 +97,13 @@ window.startToday=function(root,signal){
       action:tr('Play this bar','练这一小节','اعزف هذه المازورة')
     }))};
   }
+  function teacherCard(profile){
+    if(!window.TeacherEntry?.eligible(profile))return null;
+    const first=window.TeacherEntry.preview(profile);
+    return {url:profile.course+'.html?lang=zh&mode=teacher',pic:first.cover,title:first.line,target:'ar-Latn',
+      subtitle:first.focus,meaning:first.meaning.split(' · ').at(-1),meta:'中文老师带练',
+      reason:first.meaning,action:'跟老师学',seconds:first.seconds};
+  }
   function scripture(){
     const list=window.QuranCatalog, reels=window.QuranReels, s=Q.read(storage,list);
     let deck;
@@ -138,6 +145,12 @@ window.startToday=function(root,signal){
         reason:pinned?tr('Last listened','上次听到这里','آخر استماع'):note,meta:due&&!i?c.due:pinned?titles.quran:note,
         action:due&&!i?review:tr('Listen & learn','听诵练习','استمع وتعلّم')});
     }
+    const teacher=teacherCard(profile);
+    if(teacher){
+      if(due)rows.splice(1,0,teacher);
+      else if(moveBookmark)rows[0]=teacher;
+      else rows.unshift(teacher);
+    }
     return {rows,due};
   }
   function arabicPlan(){
@@ -164,6 +177,8 @@ window.startToday=function(root,signal){
       subtitle:item.zh,meaning:item.scene,reason:item.zh+' · '+item.scene,
       meta:reason==='new'?'中文示范':'再听一次',action:'刷短片',resume
     }));
+    const teacher=teacherCard(learner.read('arabic'));
+    if(teacher)rows[0]={...teacher,resume};
     // A cached or partially loaded page still has a playable lesson.
     if(!rows.length)rows.push({url:lesson,pic:'quran/'+(last?.scene||'dusk')+'.jpg',
       title:(last?.focus||'ma-li-ki').split('-').join(' · '),target:'ar-Latn',

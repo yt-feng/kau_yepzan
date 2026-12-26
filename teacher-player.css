@@ -1,0 +1,129 @@
+/* Keep the teacher's own subtitles and face clear. Chinese guidance covers
+   only the opening still, then gives the full frame back to the speaker. */
+html:has(#teacherPlayer[open]),body:has(#teacherPlayer[open]){overflow:hidden;overscroll-behavior:none}
+#teacherPlayer{
+  --tp-paper:#fff9ed;--tp-quiet:#bfd0cc;--tp-green:#a9e1cd;--tp-gold:#ffdc96;
+  position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+  border:0;padding:0;margin:0;color:var(--tp-paper);background:#081512;overscroll-behavior:contain;
+  font:540 16px/1.45 var(--sans);color-scheme:dark;overflow:auto
+}
+#teacherPlayer[open]{display:grid;place-items:center;background:radial-gradient(ellipse at top,#214038,#07120f 72%)}
+#teacherPlayer::backdrop{background:#081512}
+#teacherPlayer :is(button,a){min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:22px;font-weight:650;line-height:1.3;touch-action:manipulation}
+#teacherPlayer svg{flex:none;width:20px;height:20px}
+#teacherPlayer [hidden]{display:none!important}
+#teacherPlayer :focus-visible{outline:2px solid var(--tp-gold);outline-offset:1px}
+#teacherPlayer #teacherPlay:focus-visible{outline:none}
+#teacherPlayer #teacherPlay:focus-visible span{box-shadow:0 0 0 3px #ffdc9666}
+#teacherPlayer button:disabled{opacity:.43}
+.tp-stage{
+  height:min(96vh,960px);height:min(calc(100dvh - 34px),960px);min-height:420px;
+  width:clamp(352px,53dvh,488px);max-width:100vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:24px;background:#0b211e;
+  box-shadow:0 0 0 1px #faffed1f,0 24px 96px #0005
+}
+.tp-head,.tp-credit,.tp-word,.tp-nav{display:flex;align-items:center;gap:8px;min-width:0}
+.tp-head{padding:4px 10px;font-size:14px}
+#teacherHome,#teacherMute,#teacherNext,#teacherPrev{width:44px;flex:none}
+#teacherProgress{margin-inline-end:auto;font-variant-numeric:tabular-nums;font-weight:650;color:var(--tp-green)}
+#teacherSetup{padding:0 8px}
+#teacherPlayer #teacherSetup svg{width:17px}
+.tp-film{position:relative;isolation:isolate;min-height:0;overflow:hidden;background:#071412;touch-action:pan-x pinch-zoom;container:film / size}
+.tp-film::before{content:"";position:absolute;inset:-38px;background:linear-gradient(#07141288,#0714129c),var(--cover) center/cover;filter:blur(26px)}
+.tp-picture,#teacherVideo,#teacherIntro,#teacherPlay{position:absolute;inset:0;width:100%;height:100%}
+#teacherVideo{object-fit:contain;pointer-events:none}
+.tp-intro #teacherVideo{object-fit:cover;filter:blur(7px);transform:scale(1.06)}
+#teacherIntro{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:white;text-shadow:0 1px 8px #0005;padding:16px 7% 48px;gap:14px;text-align:center;pointer-events:none;
+  background:linear-gradient(180deg,#0b211e40,#06221eb5 52%,#0717148a)}
+#teacherTurn{font-size:15px;font-weight:690;color:var(--tp-gold);letter-spacing:.05em}
+#teacherScene{font-size:clamp(28px,4.2dvh,37px);line-height:1.28;letter-spacing:-.022em;font-weight:770;text-wrap:balance}
+#teacherGuide{text-wrap:balance;font-size:clamp(18px,2.5dvh,23px);font-weight:570;line-height:1.65}
+#teacherPlayer #teacherPlay{border-radius:0;touch-action:pan-x pinch-zoom;outline-offset:-4px}
+#teacherPlay span{display:grid;place-items:center;width:62px;height:62px;border-radius:100%;color:#0d2924;background:var(--tp-paper);box-shadow:0 3px 20px #0004}
+#teacherPlayer #teacherPlay svg{width:26px;height:26px;margin-left:2px}
+#teacherPlayer .tp-intro #teacherPlay{align-items:flex-end;padding-bottom:6%}
+#teacherPlayer .tp-playing #teacherPlay span{display:none}
+.tp-timeline{position:absolute;inset:auto 0 0;height:3px;pointer-events:none;background:#ffffff3b}
+.tp-timeline i{display:block;height:100%;background:var(--tp-gold);transform-origin:left;transform:scaleX(0)}
+.tp-desk{padding:0 18px 8px;min-width:0}
+.tp-credit,.tp-nav{justify-content:space-between}
+.tp-credit{color:var(--tp-quiet);font-size:13px}
+#teacherPlayer #teacherSource{display:block;line-height:42px;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:500}
+#teacherQuran{flex:none}
+#teacherPlayer #teacherQuran svg{width:15px}
+.tp-word{gap:14px;min-height:56px}
+#teacherFocus{flex:none;font-size:clamp(26px,3.9dvh,34px);line-height:1.15}
+#teacherAnswer{min-width:0;line-height:1.25;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+#teacherLatin{font-size:clamp(19px,2.65dvh,24px);font-weight:730;color:var(--tp-gold)}
+#teacherLatin:has(strong){color:var(--tp-quiet);font-size:18px;font-weight:520}
+#teacherLatin strong{color:var(--tp-gold);font-size:1.18em;font-weight:750}
+#teacherArabic{font:500 21px/1.3 StudyNaskh,"Geeza Pro",Tahoma,serif;color:#e6eeea}
+#teacherReveal{padding:0 12px;background:#ffffff12;color:var(--tp-gold);font-size:15px}
+#teacherStatus{font-size:14px;line-height:1.4;min-height:21px;color:var(--tp-quiet);margin:4px 0 14px;text-wrap:pretty}
+.tp-practice{display:grid;grid-template-columns:1fr 1.14fr;gap:10px}
+#teacherPlayer .tp-practice button{min-height:48px;font-size:16px;border-radius:26px}
+#teacherReplay{background:#25423d}
+#teacherCoach{background:var(--tp-paper);color:#0d2924}
+.tp-nav{margin-top:7px;font-size:15px}
+#teacherPrev svg{transform:rotate(180deg)}
+#teacherNext{position:relative}
+#teacherNext,#teacherPrev{background:#ffffff0c}
+#teacherKnown,#teacherAgain{flex:1}
+#teacherPlayer .tp-nav [aria-pressed=true]{color:var(--tp-green);background:#1b3b34}
+#teacherPlayer #teacherKnown svg{width:16px}
+.tp-counting #teacherNext{background:#265448;color:#dbfff1}
+@media(hover:hover){
+  #teacherPlayer a:hover,.tp-nav button:enabled:hover,.tp-head button:hover{color:var(--tp-gold)}
+  #teacherCoach:hover{background:#defff2}
+  #teacherReplay:hover{background:#31584d}
+}
+@media(max-width:640px){
+  .tp-stage{width:100vw;height:100dvh;border-radius:0;box-shadow:none}
+  .tp-head{padding-top:max(env(safe-area-inset-top),3px)}
+  .tp-desk{padding-bottom:max(env(safe-area-inset-bottom),5px)}
+}
+@media(max-height:750px),(max-width:360px){
+  .tp-stage{border-radius:0}
+  .tp-head{padding-inline:5px;gap:4px}
+  .tp-desk{padding-inline:13px}
+  .tp-word{min-height:44px;gap:10px}
+  #teacherFocus{font-size:26px}
+  #teacherArabic{font-size:19px}
+  #teacherLatin{font-size:19px}
+  #teacherStatus{margin:2px 0 8px;font-size:13px}
+  .tp-nav{margin-top:4px;font-size:14px}
+  #teacherPlayer .tp-practice button{min-height:44px;font-size:15px}
+  #teacherIntro{padding:12px 7% 60px;gap:10px}
+  #teacherGuide{font-size:18px;line-height:1.55}
+  #teacherPlay span{width:48px;height:48px}
+  #teacherPlayer .tp-intro #teacherPlay{padding-bottom:12px}
+}
+@media(max-height:540px) and (min-width:560px){
+  .tp-stage{width:min(100vw,790px);height:100dvh;min-height:295px;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+  .tp-film{grid-row:1/3;grid-column:1}
+  .tp-head,.tp-desk{grid-column:2;padding-inline:12px}
+  .tp-desk{align-self:center}
+  .tp-head{font-size:13px}
+  #teacherGuide{font-size:17px}
+  #teacherScene{font-size:24px}
+}
+
+/* Frame the original teacher above the prompt. During recall keep the
+   embedded answer off screen until the demonstration begins. */
+@container film (min-height:380px){
+  .tp-stage:not(.tp-recall) #teacherIntro{
+    background:linear-gradient(180deg,#09191804 24%,#081b1970 40%,#051611f7 63%,#071512 100%),
+      var(--cover) center 30%/cover;
+    justify-content:flex-end;gap:7px;padding:12px 6% 98px;
+  }
+  .tp-stage:not(.tp-recall) #teacherGuide{font-size:clamp(16px,3.4cqh,21px);line-height:1.45}
+  #teacherPlayer .tp-intro #teacherPlay{padding-bottom:17px}
+}
+@container film (max-height:379px){
+  #teacherIntro{gap:6px;padding:6px 6% 60px}
+  #teacherGuide{font-size:16px;line-height:1.45}
+  #teacherScene{font-size:24px}
+  #teacherTurn{font-size:13px}
+}

@@ -334,6 +334,7 @@ window.startLearning = function (lang,firstLesson) {
       <div class="clip-example">
         <div class="example-controls">
           <button data-action="example"></button>
+          ${window.VoiceCoach?.open?`<button type="button" class="clip-translate" data-action="voice" aria-haspopup="dialog">${window.tiktalk.icon('audio')}${tr('AI pronunciation','AI 跟读纠音','تدريب النطق بالذكاء الاصطناعي')}</button>`:''}
           ${translationControl('exampleLanguage')}
         </div>
         <p lang="en" dir="ltr">${e(i.example)}</p>
@@ -702,6 +703,17 @@ window.startLearning = function (lang,firstLesson) {
       else playCurrent();
     }
     if (action === 'example') playSample(i);
+    if (action === 'voice' && window.VoiceCoach?.open) {
+      manuallyPaused=true;
+      pauseMedia();
+      const session=state;
+      window.VoiceCoach.open({
+        lang:'en',text:i.example,latin:'',url:'assets/listening/'+i.id+'.mp3',key:i.id,
+        onResult:result=>{
+          if(session===state && getActive()===i && C.recordSpeech(i.id,result))dirty=true;
+        }
+      });
+    }
     if (action === 'shadow' && !$('readAlong').hidden) {
       state.shadowing[i.id]={at:Date.now(),ok:b.dataset.ok==='yes'};
       for (const option of $('readAlong').querySelectorAll('button')) option.setAttribute('aria-pressed',String(option===b));

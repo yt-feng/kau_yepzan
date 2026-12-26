@@ -81,9 +81,10 @@ for(const lang of ['zh','en','ar'])test(lang+' • choose Quran support independ
   assert.equal(w.document.documentElement.lang,lang);
   assert.equal(w.localStorage.getItem('lang'),null);
   assert.equal(entry().pathname,'/quran.html');
-  assert.ok(entry().searchParams.get('reel'));
+  assert.equal(entry().searchParams.get('mode'),'teacher');
   assert.equal(entry().searchParams.has('native'),false);
-  const item=w.QuranReels.find(r=>r.key===entry().searchParams.get('reel'));
+  assert.match($('#tt-title').textContent,/shuk · ran/);
+  const item=w.QuranReels.find(r=>r.key===new URL($('.tt-next-row').href).searchParams.get('reel'));
   assert.ok(item.last-item.first<=1);
   assert.deepEqual({...api.read('quran')},{course:'quran',teach:'zh',native:'en',level:'starter'});
   assert.equal(w.localStorage.getItem('tiktalk.lastPath'),'quran');
@@ -107,8 +108,8 @@ test('choosing beginner on the home page retains a long bookmark after an easier
     'tiktalk.quran.v1':{last:'2'},'tiktalk.quran.deck.1':{last:'2-255-255',mode:'surah'}
   }});
   click('#ttLearner');choose('course','quran');choose('level','starter');await save();
-  const first=w.QuranReels.find(r=>r.key===entry().searchParams.get('reel'));
-  assert.ok(w.QuranDifficulty.fits(first,'starter'));
+  assert.equal(entry().searchParams.get('mode'),'teacher');
+  assert.match($('.tt-reading').textContent,/谢谢/);
   assert.equal(new URL($('.tt-next-row').href).searchParams.get('reel'),'2-255-255');
   assert.match($('.tt-next-row').textContent,/上次听到这里/);
 });

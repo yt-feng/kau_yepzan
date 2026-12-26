@@ -356,6 +356,7 @@ window.startChinese = function (firstLesson) {
       <div class="zh-pinyin"><button data-do="pinyin" aria-pressed="${state.pinyin}">${tr('Pinyin','拼音','بينين')}</button>${state.pinyin?line('zh-Latn',item.pinyin):''}</div>
       <div class="zh-translation">${translation}</div></div>
       <div class="zh-actions"><button class="button button-primary" data-do="test">${practice} ${icon('arrow')}</button>
+        ${window.VoiceCoach?.open?`<button type="button" class="zh-repeat" data-do="voice" aria-haspopup="dialog">${icon('audio')} ${tr('AI pronunciation','AI 跟读纠音','تدريب النطق بالذكاء الاصطناعي')}</button>`:''}
         <button class="zh-repeat" data-do="loop" aria-pressed="${looping}">${symbol('loop')} ${loopText}</button></div></div>
       <div id="zhReadAlong" ${rating===undefined?'hidden':''}>
         <div class="zh-tune">
@@ -653,6 +654,16 @@ window.startChinese = function (firstLesson) {
       else film.webkitEnterFullscreen?.();
     }
     if(action==='loop')hearPhrase(true);
+    if(action==='voice'&&window.VoiceCoach?.open){
+      stop();
+      const session=state;
+      window.VoiceCoach.open({
+        lang:'zh',text:item.zh,latin:item.pinyin,url:media(item,'mp3'),key:item.id,
+        onResult:result=>{
+          if(session===state&&active()===item&&C.recordSpeech(item.id,result))dirty=true;
+        }
+      });
+    }
     if(action==='shadow'&&!$('zhReadAlong').hidden){
       state.shadowing[item.id]={at:Date.now(),ok:b.dataset.ok==='yes'};
       for(const option of $('zhReadAlong').querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===b));

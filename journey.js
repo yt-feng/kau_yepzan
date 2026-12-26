@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const KEY='tiktalk.journey.v1';
-  const courses=['zh','en','music','quran'], goals=[1,3,5,10];
+  const courses=['zh','en','music','quran','arabic'], goals=[1,3,5,10];
   function dateKey(at, offset=0) {
     const d=new Date(at);
     d.setDate(d.getDate()+offset);
@@ -14,7 +14,7 @@
     const days={};
     for (const [day,ids] of Object.entries(raw?.days || {})) {
       if (/^\d{4}-\d\d-\d\d$/.test(day) && Array.isArray(ids))
-        days[day]=[...new Set(ids.filter(id=>typeof id==='string' && /^(zh|en|music|quran):[\w-]+$/.test(id)))];
+        days[day]=[...new Set(ids.filter(id=>typeof id==='string' && /^(zh|en|music|quran|arabic):[\w-]+$/.test(id)))];
     }
     return {goal:goals.includes(raw?.goal)?raw.goal:3,days};
   }
@@ -33,6 +33,7 @@
     while (state.days[dateKey(at,offset--)]?.length) streak++;
     const counts=courses.map(course=>today.filter(id=>id.startsWith(course+':')).length);
     const week=Array.from({length:7},(_,i)=>!!state.days[dateKey(at,i-6)]?.length);
+    if(!counts[4])counts.pop();
     return {streak, xp, level:1+Math.floor(xp/100), today:today.length, counts, week};
   }
   if (typeof module!=='undefined' && module.exports) {
@@ -98,6 +99,7 @@
       return params;
     };
     const names=tr(['Chinese','English','Music','Quran Arabic'],['学中文','学英语','学音乐','古兰经阿语'],['الصينية','الإنجليزية','الموسيقى','لغة القرآن']);
+    if(counts[4])names.push(tr('Everyday Arabic','阿语带练','العربية اليومية'));
     const links=names.map((name,i)=>{
       const query=i===0?chineseQuery(teach):new URLSearchParams({lang});
       let action=tr('Practice','练习','تدرّب');
@@ -115,7 +117,8 @@
           if(match){query.set('song',match[1]);query.set('mode',match[2]);}
         }
       }catch{ /* Use the standard practice link. */ }
-      const href=['chinese','learn','music','quran'][i]+'.html?'+query.toString().replaceAll('&','&amp;');
+      if(i===4){query.set('lang','zh');query.set('mode','teacher');}
+      const href=['chinese','learn','music','quran','arabic'][i]+'.html?'+query.toString().replaceAll('&','&amp;');
       return `<a href="${href}"><strong>${name}</strong><bdi dir="ltr">${counts[i]*10} XP</bdi><span>${action} ${icon('arrow')}</span></a>`;
     }).join('');
     // One Chinese XP total, two independent review queues. Do not change

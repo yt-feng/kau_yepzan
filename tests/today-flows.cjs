@@ -542,9 +542,9 @@ test('the Chinese Quran page offers a separate listening course outside the exis
     const link=$('.q-ear-link');
     if(lang==='zh'){
       assert.ok(link&&!$('#qPlayer').contains(link));
-      assert.equal(link.getAttribute('href'),'arabic.html?lang=zh&mode=listen');
+      assert.equal(link.getAttribute('href'),'quran.html?lang=zh&mode=teacher');
       assert.match(link.textContent,/零基础学阿语/);
-      assert.match(link.textContent,/拉丁注音 · 循环跟读/);
+      assert.match(link.textContent,/中文老师带练 · 换场景记单词/);
       assert.equal($('#navArabic').getAttribute('href'),'arabic.html?lang=zh');
     }else{
       assert.equal(link,null);
