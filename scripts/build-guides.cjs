@@ -6,6 +6,7 @@ const notes = require('./mandarin-guides.cjs');
 const tools = require('./build-tool-pages.cjs');
 const watch = require('./build-watch.cjs');
 const videoNotes = require('./watch-notes.cjs');
+const feature = require('./search-links.json');
 const root = path.join(__dirname, '..');
 const origin = 'https://' + fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
 const catalog = {};
@@ -21,7 +22,38 @@ const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const mixed = value => escape(value).replace(/[\p{Script=Han}][\p{Script=Han}。，？！…]*/gu,
   text => `<bdi dir="ltr" lang="zh">${text}</bdi>`);
 
-function render(lang, scene) {
+// A search signal can select an existing exercise, never supply public copy.
+// Keep the labels and allowed URLs in the same editorial catalog as the lessons.
+function practiceLinks(lang, target) {
+  const t = (en, ar) => lang === 'ar' ? ar : en;
+  const dictionary = `/${lang}/dictionary/`, translate = `/${lang}/translate/`;
+  const links = new Map([
+    [`/${lang}/watch/`,t('Watch a short lesson','شاهد درسًا قصيرًا')],
+    [dictionary,t('Look up a word','ابحث عن كلمة')],
+    [translate,t('Translate a phrase','ترجم عبارة')]
+  ]);
+  const anchor = ([href,label]) => `<a class="text-link" href="${href}">${mixed(label)}</a>`;
+  let featured = '';
+  if (target !== null && !/^\/(ar|en)\//.test(target)) throw new Error('Invalid exercise URL');
+  if (target?.startsWith(`/${lang}/`)) {
+    const choices = new Map([
+      [dictionary,t('Look up 奶茶 and listen to the order','ابحث عن 奶茶 واستمع إلى الطلب')],
+      [translate,t('Translate a café order into Chinese','ترجم طلبًا في المقهى إلى الصينية')]
+    ]);
+    for (const entry of tools.entries) {
+      choices.set(dictionary + entry.slug + '/',t('Learn to use','تعلّم استخدام') + ' ' + entry.word + ' · ' + entry.meaning[lang]);
+    }
+    for (const [key,note] of Object.entries(videoNotes)) {
+      if (key[0] === t('E','C')) choices.set(`/${lang}/watch/${key.toLowerCase()}/`,note[lang][0]);
+    }
+    if (!choices.has(target)) throw new Error('The selected exercise is not in this language catalog');
+    links.delete(target);
+    featured = `\n      <p><strong>${t('Try this exercise','جرّب هذا التمرين')}</strong> · ${anchor([target,choices.get(target)])}</p>`;
+  }
+  return '<p>' + [...links].map(anchor).join(' ·\n        ') + '</p>' + featured;
+}
+
+function render(lang, scene, target) {
   const ar = lang === 'ar';
   const t = (en, arabic) => ar ? arabic : en;
   const id = scene?.id;
@@ -41,9 +73,7 @@ function render(lang, scene) {
   const art = key => `<div class="scene-art art-${key}" aria-hidden="true"></div>`;
   function directory() {
     return `<section class="guide-intro"><h1>${escape(title)}</h1><p>${escape(lead)}</p>
-      <p><a class="text-link" href="/${lang}/watch/">${t('Watch a short lesson','شاهد درسًا قصيرًا')}</a> ·
-        <a class="text-link" href="/${lang}/dictionary/">${t('Look up a word','ابحث عن كلمة')}</a> ·
-        <a class="text-link" href="/${lang}/translate/">${t('Translate a phrase','ترجم عبارة')}</a></p>
+      ${practiceLinks(lang,target)}
     </section>
     <div class="guide-cards">${scenes.map((s, i) => `
       <a class="guide-card" href="${route(lang,s.id)}"><div class="scene-cover">${art(s.id)}</div>
@@ -144,7 +174,7 @@ function render(lang, scene) {
 `;
 }
 
-function build(libraries = [tools.build(), watch.build()]) {
+function build(libraries = [tools.build(), watch.build()], target = feature.target) {
   const files = new Map();
   const locations = [...routes];
   for (const lang of langs) {
@@ -152,7 +182,7 @@ function build(libraries = [tools.build(), watch.build()]) {
       const url = route(lang,scene?.id);
       if (locations.includes(url)) throw new Error('Duplicate guide URL ' + url);
       locations.push(url);
-      files.set(url.slice(1)+'index.html', render(lang,scene).replace(/^[ \t]+\n/gm,''));
+      files.set(url.slice(1)+'index.html', render(lang,scene,target).replace(/^[ \t]+\n/gm,''));
     }
   }
   for (const library of libraries) {

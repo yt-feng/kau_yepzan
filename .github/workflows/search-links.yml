@@ -1,0 +1,130 @@
+name: Refresh a Mandarin study link
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Monday 11:17 Asia/Shanghai. The independent private review runs first.
+    - cron: '17 3 * * 1'
+
+permissions: {}
+concurrency:
+  group: search-guided-practice
+  cancel-in-progress: false
+
+jobs:
+  choose:
+    if: github.repository_id == '1224876455' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      selection: ${{ steps.selection.outputs.selection }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Exercise the no-data, comparison and cooldown rules
+        run: node --test tests/search-links.test.cjs
+      - name: Request a short-lived Search Console read-only token
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: projects/795804354292/locations/global/workloadIdentityPools/github-search/providers/github
+          service_account: gsc-reader@tiktalk-search.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/webmasters.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check finalized page evidence without exporting search data
+        id: selection
+        env:
+          GSC_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          python3 -B scripts/search-links.py --apply
+          if ! git diff --quiet -- scripts/search-links.json; then
+            python3 -B - <<'PY'
+          import json, os, runpy
+          from datetime import date
+          mod = runpy.run_path('scripts/search-links.py')
+          choice = json.loads(mod['STATE'].read_text())
+          if set(choice) != {'target','updated'} or choice['target'] not in mod['targets']() | {None}:
+              raise SystemExit('Invalid exercise selection')
+          date.fromisoformat(choice['updated'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as stream:
+              print('selection='+json.dumps(choice), file=stream)
+          PY
+          fi
+
+  publish:
+    needs: choose
+    if: needs.choose.outputs.selection != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Rebuild and restrict the diff to one directory
+        id: plan
+        env:
+          SELECTION: ${{ needs.choose.outputs.selection }}
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json, os, runpy
+          from datetime import date
+          state = runpy.run_path('scripts/search-links.py')
+          choice = json.loads(os.environ['SELECTION'])
+          if set(choice) != {'target','updated'} or choice['target'] not in state['targets']() | {None}:
+              raise SystemExit('Invalid target')
+          date.fromisoformat(choice['updated'])
+          state['STATE'].write_text(json.dumps(choice,indent=2)+'\n')
+          PY
+          node scripts/build-guides.cjs
+          git diff --check
+          python3 - <<'PY'
+          import os, subprocess
+          files=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          files.remove('scripts/search-links.json')
+          if len(files)!=1 or not files <= {'en/mandarin/index.html','ar/mandarin/index.html'}:
+              raise SystemExit('Unexpected generated diff')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('page='+files.pop(),file=f)
+          PY
+          node --test tests/search-links.test.cjs
+      - name: Publish through the standard Pages workflow and check the live page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE: ${{ steps.plan.outputs.page }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$PAGE" scripts/search-links.json
+          git commit -qm "Refresh the selected practice link in the Mandarin directory"
+          git push origin HEAD:main
+          # A GITHUB_TOKEN push does not automatically start a push workflow.
+          gh workflow run deploy.yml --ref main
+          expected="$(git rev-parse HEAD)"
+          for attempt in {1..50}; do
+            result="$(gh run list --workflow deploy.yml --commit "$expected" --limit 1 --json conclusion --jq '.[0].conclusion // empty')" || result=''
+            case "$result" in
+              success) break ;;
+              failure|cancelled|timed_out) echo "Pages deployment did not finish"; exit 1 ;;
+            esac
+            sleep 12
+          done
+          test "$result" = success
+          for attempt in {1..10}; do
+            if curl -fsS --max-time 18 "https://tiktalk.ac/${PAGE%index.html}" -o "$RUNNER_TEMP/live.html" && cmp -s "$RUNNER_TEMP/live.html" "$PAGE"; then
+              echo 'Live practice directory verified.'
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
