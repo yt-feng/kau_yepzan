@@ -21,7 +21,7 @@ async function player(t,query='lang=zh&reel=94-5-6',opts={},mobile=false){
   w.matchMedia=rule=>rule.includes('max-width: 760px')?screen:{matches:false,addEventListener(){}};
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
-  w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.HTMLMediaElement.prototype.play=async function(){this.dataset.motion='playing';};
   w.HTMLMediaElement.prototype.pause=function(){this.dataset.motion='paused';};
   w.requestAnimationFrame=()=>1;
@@ -305,7 +305,7 @@ for(const lang of ['zh','ar','en'])test(lang+' • location gallery shows credit
 test('Quran styles close all blocks and queries',()=>{
   const {tokenize}=require('@csstools/css-tokenizer');
   const {parseListOfComponentValues}=require('@csstools/css-parser-algorithms');
-  for(const name of ['quran.css','quran-now.css','quran-mobile.css']){
+  for(const name of ['quran.css','quran-now.css','quran-mobile.css','quran-reading.css','learner.css']){
     const css=file(name);
     const opts={onParseError(e){
       const line=css.slice(0,e.sourceStart).split('\n').length;
@@ -419,8 +419,8 @@ for(const [lang,label] of [['zh','学习'],['en','Study'],['ar','تعلّم']]){
     assert.notEqual(choices[0].textContent,choices[1].textContent);
     await finish();
     assert.ok(choices.every(b=>!b.disabled));
-    await click('[data-answer="'+choices.find(b=>b.textContent===target.ar).dataset.answer+'"]');
-    assert.equal($('#qAnswers').textContent,target.ar);
+    await click('[data-answer="'+choices.find(b=>b.querySelector('.q-ar').textContent===target.ar).dataset.answer+'"]');
+    assert.equal($('#qAnswers .q-ar').textContent,target.ar);
     await click('#qClose');assert.ok($('#qDrawer').open);await click('#qDrawerClose');
     assert.equal(key(),'2-255-255');
   });
@@ -440,4 +440,58 @@ test('Mobile auto-advance waits for recitation and stays paused during practice'
   assert.notEqual(key(),'OD-187');
   assert.equal($('#qPlay').getAttribute('aria-label'),'暂停');
   assert.equal($('#qDrawer').open,false);
+});
+
+test('27:13 starts with full Chinese and Latin, plays distinct short phrases, and follows the timestamp',async t=>{
+  const {w,$,click,audio,finish}=await player(t,'lang=zh&reel=27-13-14');
+  assert.equal($('#qLatin').textContent,'Falammā jāʾathum āyātunā mubṣiratan qālū hādhā siḥrum mubīn');
+  assert.match($('#qTranslate').textContent,/这是明显的魔术/);
+  assert.equal($('.q-unit .q-meaning-text').textContent,$('#qTranslate').textContent);
+  assert.equal($('.q-unit .q-roman').textContent,$('#qLatin').textContent);
+  const phrase='[data-n="13"][data-a="4"]';
+  const label=$(phrase).textContent;
+  await click(phrase);
+  assert.ok(Math.abs(audio.at(-1).from-8.17)<.001);
+  assert.equal($('#qLatin .q-now-word').textContent,'qālū');
+  assert.equal($('.q-line .q-now-word').textContent,'qālū');
+  assert.equal($(phrase).textContent,label);
+  await finish();
+  assert.equal($('#qLatin .q-now-word').textContent,'Falammā');
+  assert.equal($(phrase).textContent,label);
+  const seek=$('#qSeek');seek.value=9.18;seek.dispatchEvent(new w.Event('input'));
+  assert.equal($('#qLatin .q-now-word').textContent,'hādhā');
+  await click('#qLearn');await click('#qRecognize');
+  assert.ok($('#qAnswers .q-roman'));assert.ok($('#qAnswers .q-meaning-text'));
+});
+
+test('Teaching language and reading aids change without losing the mobile reel, UI language or listening position',async t=>{
+  const {w,$,key,click,select,listen,audio}=await player(t,'lang=zh&reel=27-13-14',{},true);
+  await click('#qSwipe');listen(4.2);await click('#qQuick');
+  assert.ok(audio[0].stopped);
+  select('.tl-settings [name=native]','fr');select('.tl-settings [name=teach]','en');
+  await click('.tl-settings [value=guided]');await click('.tl-settings button[type=submit]');
+  assert.equal($('#qLatin').hidden,true);assert.match($('#qTranslate').textContent,/clear magic/);
+  assert.equal(w.document.documentElement.lang,'zh');
+  assert.equal(w.TikLearner.read('quran').native,'fr');
+  assert.equal(key(),'27-13-14');assert.ok(Math.abs(audio.at(-1).from-4.2)<.001);
+  await click('#qToWords');await click('#qRomanToggle');
+  assert.equal($('#qLatin').hidden,false);assert.ok($('.q-line .q-roman'));
+  await click('#qMeaningToggle');assert.equal($('#qTranslate').hidden,true);
+  await click('#qDrawerClose');assert.equal(key(),'27-13-14');
+});
+
+test('Self-assessment counts each verse once and never hides beginner aids without consent',async t=>{
+  const {w,$,click}=await player(t,'lang=zh&clip=1');
+  assert.match($('#qLatin').textContent,/Aʿūdhu/);
+  await click('[data-can="1"]');await click('[data-can="1"]');
+  assert.match($('#qMilestone').textContent,/0 句/);
+  assert.equal($('#qAdvance').hidden,true);
+  for(let n=1;n<=5;n++)await click('[data-can="'+n+'"]');
+  assert.equal($('#qAdvance').hidden,false);
+  assert.equal($('#qLatin').hidden,false);
+  await click('#qAdvance');assert.equal(w.TikLearner.read('quran').level,'guided');
+  assert.equal($('#qLatin').hidden,true);assert.equal($('#qTranslate').hidden,false);
+  await click('#qReview');await click('#qReset');await click('#qConfirm');
+  assert.equal(w.TikLearner.read('quran').level,'starter');
+  assert.equal($('#qLatin').hidden,false);
 });

@@ -68,7 +68,7 @@
       move(document.querySelector('.q-ear-link'),$('qCourseSlot'));
       move($('langSelect'),$('qLocaleRow'));
       move($('qCredits'),$('qMenuPane'));
-      for(const el of [panel.querySelector('.q-tabs'),$('qBody'),$('qClipWarning'),$('qLocal')])move(el,$('qStudyPane'));
+      for(const el of [$('qReadingPrefs'),panel.querySelector('.q-tabs'),$('qBody'),$('qClipWarning'),$('qLocal')])move(el,$('qStudyPane'));
       $('qToWords').innerHTML=icon('book')+'<span>'+learn+'</span>';
     }
     let saved=null;

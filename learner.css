@@ -1,0 +1,56 @@
+/* The course language belongs to the lesson, independently of the globe in the header. */
+#ttLearner{display:flex;align-items:center;gap:10px;width:100%;text-align:start;color:#194e45;min-height:50px;margin-bottom:clamp(15px,2vw,22px);padding:10px 15px;background:#e7efe7;border-radius:14px}
+#ttLearner:hover{background:#d9e8dc}
+#ttLearner strong{font-size:16px;line-height:1.4;font-weight:680}
+#ttLearner span{display:flex;align-items:center;flex:none;gap:8px;margin-inline-start:auto;font-weight:650;font-size:14px}
+#ttLearner span svg{width:17px}
+.tl-settings{
+  --tl-ink:#164e44;--tl-muted:#5e655f;
+  color:var(--ink);background:var(--paper);width:min(510px,94vw);max-width:none;
+  max-height:92vh;max-height:92dvh;padding:0;margin:auto;border:0;border-radius:22px;
+  overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 52px #06181330
+}
+.tl-settings::backdrop{background:#05181591;backdrop-filter:blur(3px)}
+body:has(.tl-settings[open]){overflow:hidden}
+.tl-settings form{padding:18px 24px 24px;font:500 16px/1.45 var(--sans)}
+.tl-settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--paper);z-index:1;padding-block:3px}
+.tl-settings h2{font:720 26px/1.3 var(--sans);color:var(--tl-ink)}
+.tl-settings header button{width:44px;height:44px;border-radius:50%;background:var(--soft);font:400 25px/1 var(--sans)}
+.tl-settings fieldset{padding:0;min-width:0;border:0;margin:18px 0 0}
+.tl-settings legend,.tl-languages label{font-size:15px;font-weight:670;padding:0;margin:0 0 8px}
+.tl-settings fieldset>div,.tl-languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tl-settings label{position:relative;cursor:pointer;display:block}
+.tl-settings fieldset input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.tl-settings fieldset span,.tl-languages select{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 8px;border:1px solid #c8ccc4;background:#fffefa;border-radius:12px;min-height:46px;font-size:15px;font-weight:600;line-height:1.38}
+.tl-settings .tl-targets span{justify-content:start;padding-inline:12px;height:100%}
+.tl-targets b{font-weight:650;display:grid;width:30px;height:30px;flex:none;place-items:center;border-radius:9px;color:var(--tl-ink);background:#e4ede6}
+.tl-settings input:checked+span{background:#e6efe7;border-color:var(--tl-ink);box-shadow:inset 0 0 0 1px var(--tl-ink);color:var(--tl-ink)}
+.tl-settings input:checked+span b{background:var(--tl-ink);color:white}
+.tl-settings fieldset label:hover span{border-color:var(--tl-ink)}
+.tl-settings input:focus-visible+span{outline:3px solid #21718f;outline-offset:2px}
+.tl-languages{margin-block-start:18px;align-items:end}
+.tl-languages select{display:block;margin-top:8px;padding-inline:10px;font-weight:500;font-size:16px;color:var(--ink)}
+.tl-languages select:disabled{color:var(--tl-muted);opacity:1;background:var(--soft)}
+.tl-settings #tl-note{font-size:13px;color:var(--tl-muted);line-height:1.5;display:block}
+.tl-settings .tl-levels>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tl-settings .tl-levels span{height:100%;text-align:center}
+.tl-settings #tl-preview{margin:11px 0 20px;font-size:15px;color:var(--tl-muted);line-height:1.55}
+.tl-settings button[type=submit]{display:flex;gap:8px;width:100%;align-items:center;justify-content:center;color:white;background:var(--tl-ink);font-weight:650;min-height:49px;padding:10px 14px;border-radius:25px}
+.tl-settings button[type=submit]:hover{background:#103b34}
+@media(max-width:560px){
+  #ttLearner{gap:7px;padding:10px 12px}
+  #ttLearner span,#ttLearner strong{font-size:14px}
+  #ttLearner span{gap:5px}
+  #ttLearner>svg{display:none}
+  #ttLearner span{max-width:40%}
+  .tl-settings{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)))}
+  .tl-settings form{padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
+  .tl-settings .tl-targets span{padding-inline:8px}
+  .tl-settings .tl-levels span{padding-inline:4px}
+  .tl-settings fieldset span{font-size:14px;gap:6px}
+  .tl-settings fieldset>div,.tl-languages{gap:7px}
+  .tl-settings fieldset,.tl-languages{margin-block-start:14px}
+  .tl-targets b{width:25px;height:25px}
+  .tl-targets svg{width:17px;height:17px}
+  .tl-settings h2{font-size:23px}
+}

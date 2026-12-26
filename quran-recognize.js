@@ -20,7 +20,7 @@
     return others[Math.floor(Math.random()*others.length)];
   }
 
-  root.quranRecognize=function({body,track,current,dialog,excerpt,tr,icon,stopAux}){
+  root.quranRecognize=function({body,track,current,dialog,excerpt,tr,icon,stopAux,reading}){
     const target=track.cues.find(c=>c.n===current?.n)||track.cues[0];
     const title=tr('Listen and choose','听音选句','استمع واختر');
     const prompt=tr('Which text matches the recording?','听到的是哪一段原文？','أي نص يطابق التسجيل؟');
@@ -31,6 +31,7 @@
     body.querySelector('#qRecognize').onclick=()=>{
       const foil=alternative(track,target);
       if(!foil)return;
+      const source=c=>root.QuranCatalog.find(x=>x.cues.includes(c))?.id||track.id;
       const options=Math.random()<.5?[target,foil]:[foil,target];
       dialog(title,`<div class="q-task"><p id="qPrompt" class="q-note">${prompt}</p>
         <div id="qAudioWarning" role="alert"></div>
@@ -47,6 +48,7 @@
         line.className='q-ar';line.lang='ar';line.dir='rtl';
         line.textContent=cue.ar;
         button.append(line);
+        button.insertAdjacentHTML('beforeend',reading.text(source(cue),cue));
         button.onclick=()=>{
           stopAux();
           $('qPrompt').hidden=true;
@@ -55,6 +57,7 @@
             :tr('You heard the passage below. Listen again.','原音对应下面这段，可以再听一遍。','هذا هو النص المطابق. استمع مرة أخرى.');
           const original=answers.querySelector('[data-answer="'+options.indexOf(target)+'"] .q-ar');
           answers.replaceChildren(original);
+          answers.insertAdjacentHTML('beforeend',reading.text(track.id,target));
           replay.focus();
         };
         answers.append(button);

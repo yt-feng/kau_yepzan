@@ -3,6 +3,7 @@ window.startToday=function(root,signal){
   'use strict';
   const {lang,tr,icon}=window.tiktalk;
   const C=window.LearningCore, Z=window.ChinesePractice, M=window.PianoPractice, Q=window.QuranStudy;
+  const learner=window.TikLearner;
   const c=window.LEARNING_COPY[lang], goals=window.practiceLabels();
   const titles={zh:tr('Chinese','学中文','الصينية'),en:tr('English','学英语','الإنجليزية'),
     music:tr('Piano','钢琴','البيانو'),quran:tr('Quran Arabic','古兰经阿语','لغة القرآن')};
@@ -28,6 +29,7 @@ window.startToday=function(root,signal){
   const nameOfTrack=()=>teach==='en'?tr('Chinese in English','英语学中文','الصينية بالإنجليزية'):tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
   const valid=x=>Object.hasOwn(titles,x);
   let course=[query.get('course'),get('lastPath'),'zh'].find(valid);
+  let choseQuranLevel=false;
   const settings=`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>`;
   const paths={
     zh:'<path d="M5 8h14v8H5zM12 4v16"/>',
@@ -103,21 +105,27 @@ window.startToday=function(root,signal){
     const start=list.findIndex(x=>x.id===s.last);
     const due=Q.queue(s.cards).length;
     const picks=window.QuranPicks.open(storage);
+    const profile=learner.read('quran');
+    const ranking=window.QuranDifficulty.wrap(picks,()=>profile.level);
     const entries=new Map(list.map(x=>[x.id,x]));
     const now=picks.context();
     const resume=due||(!deck&&get('quran.v1')!=null)||(deck&&(!deck.at||Date.now()-deck.at<1800000));
+    // A freshly chosen starting level takes priority over a difficult recent
+    // clip. Keep the exact bookmark alongside it and leave reviews alone.
+    const moveBookmark=resume&&!due&&choseQuranLevel&&profile.level!=='independent'&&
+      (!last||!window.QuranDifficulty.fits(last,profile.level));
     const pool=reels.filter(r=>!['surah','dua'].includes(deck?.mode)||entries.get(r.id).kind===deck.mode);
     const seen=[],rows=[];
     // Stable suggestions for the cover. The player has a fresh randomized queue.
     for(let i=0;i<4;i++){
-      const pinned=!i&&resume;
-      const reel=pinned?(last||reels.find(r=>r.id===list[start].id)):picks.pick(pool,seen,()=>.5);
+      const pinned=resume&&i===(moveBookmark?1:0);
+      const reel=pinned?(last||reels.find(r=>r.id===list[start].id)):ranking.pick(pool,seen,()=>.5);
       const track=entries.get(reel.id);
       seen.push(reel);
       const index=pool.indexOf(reel);
       if(index>=0)pool.splice(index,1);
       const cue=track.cues.find(x=>x.n===reel.first)||track.cues[0];
-      const hint=tr(...cue.hint);
+      const hint=cue.hint[{en:0,zh:1,ar:2}[profile.teach]];
       const target=pinned&&!last?'clip='+track.id:'reel='+reel.key;
       const info=picks.evaluate(reel,now);
       const tag=tr(...window.QuranTopics.labels[info.tag]);
@@ -125,7 +133,8 @@ window.startToday=function(root,signal){
         tr('For you','按偏好','لك'):tr('Discover','发现','اكتشف');
       const note=why+' · '+tag;
       rows.push({url:'quran.html?'+target+(due&&!i?'&mode=review':''),pic:'quran/'+reel.scene+'.jpg',
-        title:tr(...track.title),target:lang,subtitle:hint,reason:note,meta:due&&!i?c.due:pinned?titles.quran:note,
+        title:tr(...track.title),target:lang,subtitle:hint,
+        reason:pinned?tr('Last listened','上次听到这里','آخر استماع'):note,meta:due&&!i?c.due:pinned?titles.quran:note,
         action:due&&!i?review:tr('Listen & learn','听诵练习','استمع وتعلّم')});
     }
     return {rows,due};
@@ -209,6 +218,7 @@ window.startToday=function(root,signal){
     const isLanguage=!!catalog[course]?.length;
     const heroLink=`<a class="button button-primary tt-start" href="${lesson.url}">${icon('play')} ${lesson.action}</a>`;
     root.innerHTML=`<div class="container tt-landing">
+      ${learner.homeButton(course,course==='zh'?teach:undefined)}
       <section class="tt-hero" aria-labelledby="tt-title">
         <div class="tt-copy">
           ${course==='zh'?`<div class="tt-teaching" role="group" aria-label="${tr('Teaching language','教学语言','لغة الشرح')}">
@@ -259,6 +269,28 @@ window.startToday=function(root,signal){
         <a href="journal.html">${tr('Learning journal','学习手记','مدوّنة التعلّم')} ${icon('arrow')}</a>
       </div>
     </div>`;
+    q('#ttLearner').onclick=async()=>{
+      stop();
+      if(!await learner.open(course,course==='zh'?teach:undefined)||signal.aborted)return;
+      const next=learner.read();
+      if(!valid(next.course))return;
+      course=next.course;
+      choseQuranLevel=course==='quran';
+      const url=new URL(location.href);
+      url.searchParams.set('course',course);
+      if(course==='zh'){
+        if(teach!==next.teach)preview=null;
+        teach=next.teach;
+        url.searchParams.set('teach',teach);
+        if(!preview)url.searchParams.delete('cc');
+      }
+      try{history.replaceState(null,'',url);}catch{}
+      delete temporary[track()];
+      render();
+      q('.tt-start').focus({preventScroll:true});
+      q('.tt-hero').scrollIntoView({block:'nearest'});
+      if(course==='zh')document.dispatchEvent(new CustomEvent('chinesetrackchange',{detail:{teach}}));
+    };
     q('.tt-progress').onclick=()=>window.Journey.open();
     if(isLanguage){
       q('.tt-preferences').onclick=preferences;
@@ -378,7 +410,7 @@ window.startToday=function(root,signal){
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
     if(lang==='zh'&&['tiktalk.arabic.v1','tiktalk.arabic.shorts.v1',window.ArabicReview?.key].includes(e.key)&&!q('dialog[open]'))render();
-    if(!q('dialog[open]') && [Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
+    if(!q('dialog[open]') && [learner.key,Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();
 };

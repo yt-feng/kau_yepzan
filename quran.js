@@ -55,7 +55,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     (requested.key===prefs.last && (prefs.mode==='all'||prefs.mode===item(requested.id).kind)));
   const mode=restore?prefs.mode:'all';
   const picks=window.QuranPicks.open(store);
-  const newFeed=(selected,pin)=>F.create(selected,pin,Math.random,picks);
+  const reading=window.QuranReading.init(store);
+  const rank=window.QuranDifficulty.wrap(picks,()=>reading.level);
+  const newFeed=(selected,pin)=>F.create(selected,pin,Math.random,rank);
   // Explicit links and recent sessions take precedence over a cold start.
   const recent=prefs&&(!prefs.at||Date.now()-prefs.at<30*60000);
   let feed=newFeed(mode,requested?.key||(recent?prefs?.last:null));
@@ -66,17 +68,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   let position=line.start, current=null, playing=false, looping=false, trilogy=false, frame;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const sheet=$('qSheet');
+  $('qReadingSource').textContent=tr(
+    'Latin pronunciation is a machine-generated guide. Follow the recording for pronunciation. Supplication readings are adapted from OpenDua with Chinese study paraphrases.',
+    '经文中文对照采用马坚译本。拉丁注音由程序生成，连读和停顿请以原声为准。祈求词采用 OpenDua 转写，经本站校订并配中文学习意译。',
+    'النطق بالحروف اللاتينية مولّد آليًا. اتّبع التسجيل عند التلاوة. نُقل نطق الأدعية عن OpenDua مع مراجعات.');
   $('qDesk').innerHTML=`
     ${lang==='zh'?`<a class="q-ear-link" href="arabic.html?lang=zh&amp;mode=listen">${icon('audio')}<strong>零基础学阿语</strong>
       <span>拉丁注音 · 循环跟读</span>${icon('arrow')}</a>`:''}
     <section id="qPlayer" aria-label="${langTitle}">
       <div id="qBehind"></div><video muted loop playsinline preload="none" aria-hidden="true" id="qScene"></video>
       <div class="q-top"><button id="qLibrary">${grid}<span></span>${icon('down')}</button>
-        <button id="qToWords">${tr('Practice','练习','تدرّب')}${icon('down')}</button>
+        <button id="qQuick" aria-haspopup="dialog"></button><button id="qToWords">${tr('Practice','练习','تدرّب')}${icon('down')}</button>
         <button id="qFav" aria-label="${tr('Save this clip','收藏这段','احفظ المقطع')}">${icon('bookmark')}</button></div>
       <div id="qSwipe" aria-hidden="true"></div>
       <div id="qTip" aria-hidden="true">${tr('Swipe up for the next clip','上滑听下一段','مرّر لأعلى للمقطع التالي')}</div>
-      <div id="qVerse"><div id="qText" class="q-ar" lang="ar" dir="rtl"></div><p id="qHint"></p></div>
+      <div id="qVerse"><div id="qText" class="q-ar" lang="ar" dir="rtl"></div><div id="qLatin" lang="ar-Latn" dir="ltr"></div>
+        <div id="qGloss"><div id="qTranslate" dir="auto"></div><button id="qReadMore" hidden>${tr('Read all','查看全文','النص الكامل')}</button></div>
+        <p id="qHint" hidden></p></div>
       <div class="q-base">
         <div class="q-stream"><button id="qMode"></button><button id="qLocation"></button><button id="qAuto"></button></div>
         <div class="q-caption"><button id="qTitle"></button><small id="qNumber"></small></div>
@@ -96,6 +104,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     <section class="q-panel">
       <header class="q-head"><div><h1>${langTitle}</h1><p>${tr(totals.all+' clips · '+totals.surah+' surahs · '+totals.dua+' supplications',totals.all+' 条短片 · '+totals.surah+' 章 · '+totals.dua+' 条祈求词',totals.all+' مقطعًا · '+totals.surah+' سورة · '+totals.dua+' دعاء')}</p></div>
         <button id="qBrowse">${grid}${more}</button></header>
+      <div id="qReadingPrefs"><button id="qSetup" aria-haspopup="dialog"></button><div>
+        <button id="qRomanToggle">${tr('Latin','拉丁注音','النطق')}</button><button id="qMeaningToggle"></button>
+      </div></div>
       <section id="qNow" aria-label="${tr('For this moment','此刻推荐','اقتراحات الآن')}"></section>
       <div class="q-shortcuts" id="qShortcuts"><button id="qBed">${moon} ${tr('Bedtime · 3 surahs','睡前三章','سور قبل النوم')} <bdi>1:32</bdi></button>
       <button id="qDaily">${icon('book')} ${dua}</button><button id="qWhole"></button></div>
@@ -148,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const seconds=heard.spans.reduce((total,[a,b])=>total+b-a,0);
     picks.note(track.reel,'listen',seconds/duration(track),heard.slot);
   }
-  $('qSources').textContent=tr('Recordings, sources & credits','录音、出处与署名','التسجيلات والمصادر والحقوق');
+  $('qSources').textContent=tr('Recordings, sources & credits','译文、注音与录音出处','التسجيلات والمصادر والحقوق');
   const credit=x=>x.verseFiles?'Mishary Alafasy · Tanzil':x.commons?'Aaqib Azeez · Tanzil':'Muhammad Jumah · OpenDua';
   $('qNotes').innerHTML=`<p>${tr('Short study cues may refer to a group of verses. OD-001 and OD-124 include a repeated phrase in the audio.','简短提示用于助记，有些提示概括连续几节。OD-001 和 OD-124 的诵读包含短语复读，原文只列一次。','العبارات الموجزة تعين على التعلّم وقد تتعلق بعدة آيات. يكرّر القارئ عبارة في التسجيلين OD-001 وOD-124.')}</p>
     <p>${tr('Surahs 2–77 use streamed verse recordings. Study cues are not translations. Long verses have timed pages, with approximate breaks when alignment is unavailable.','第 2–77 章按节在线播放。文字提示供学习参考，长节分屏显示，未对齐的部分按词数估算换页时间。','تُبثّ السور ٢–٧٧ آيةً آيةً. العناوين للتعلّم، وتوقيت الانتقال داخل الآية الطويلة تقريبي عند غياب المحاذاة.')}</p>
@@ -220,7 +231,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qAt').textContent=position>=end(track)-.001?$('qLength').textContent:time(position-start(track));
     const next=Q.cueAt(track,position);
     const page=next.pages?Math.max(0,next.pages.findLastIndex(p=>p[0]<=position)):-1;
-    if(next===current&&pageIndex===page) return;
+    if(next===current&&pageIndex===page){reading.tick(position);return;}
     pageIndex=page;
     current=next;
     if(state.last!==track.id){state.last=track.id;save();}
@@ -228,17 +239,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qText').textContent=text;
     $('qVerse').className=text.length>70?'long':text.length>43?'medium':'';
     $('qHint').textContent=studyHint(current);
+    reading.show(track.id,current,page);
     $('qNumber').textContent=track.kind==='surah'?(current.n?track.id+':'+current.n:tr('Opening','开篇词','الافتتاح')):'';
     if(page>=0)$('qNumber').textContent+='  ·  '+(page+1)+'/'+current.pages.length;
     $('qNumber').dir='ltr';
     for(const el of document.querySelectorAll('.q-line')) el.setAttribute('aria-current',el.dataset.line===String(current.n));
+    reading.tick(position);
   }
   function showAuto(){
     $('qAuto').hidden=!track.reel;
     $('qAuto').textContent=tr('Autoplay','自动连播','تشغيل تلقائي');
     $('qAuto').setAttribute('aria-pressed',auto);
   }
-  let preview=false;
+  let preview=false,singleLine=false;
   function showStatus(){
     $('qPlay').innerHTML=playing?pauseIcon:icon('play');
     $('qPlay').setAttribute('aria-label',playing?pause:play);
@@ -246,8 +259,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('qBed').setAttribute('aria-pressed',trilogy);
     $('qLoop').setAttribute('aria-pressed',looping);
     if(playing)$('qTip').hidden=true;
-    if(mobile.visible)for(const line of document.querySelectorAll('#qStudyPane .q-line')){
-      line.setAttribute('aria-pressed',playing&&line.dataset.line===String(current.n));
+    for(const line of document.querySelectorAll('.q-line')){
+      line.setAttribute('aria-pressed',playing&&singleLine&&line.dataset.line===String(current.n));
     }
     // Silent previews never advance the recitation or count as a listen.
     if((!playing&&!preview)||motion.matches||mobile.visible||sheet.open||document.hidden)video.pause();
@@ -283,6 +296,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   function run(single=false) {
+    singleLine=single;
     preview=false;
     stopAux();
     cancelAnimationFrame(frame);
@@ -426,7 +440,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     fav();save();nowPanel.paint();
   };
   $('qHide').onclick=()=>{
-    $('qVerse').hidden=!$('qVerse').hidden;
+    $('qVerse').hidden=!$('qVerse').hidden;reading.schedule();
     $('qHide').setAttribute('aria-pressed',$('qVerse').hidden);
     $('qHide').title=$('qVerse').hidden?tr('Show words','显示字幕','أظهر النص'):tr('Hide words','隐藏字幕','أخفِ النص');
     $('qHide').setAttribute('aria-label',$('qHide').title);
@@ -487,7 +501,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!locked&&Math.abs(delta)>=40){locked=true;step(delta>0?1:-1);}
   },{passive:false});
   document.addEventListener('keydown',e=>{
-    if(sheet.open||mobile.visible||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(sheet.open||mobile.visible||document.querySelector('.tl-settings[open]')||e.target.closest?.('input,select,summary')||(e.code==='Space'&&e.target.closest?.('button,a'))||e.metaKey||e.ctrlKey||e.altKey) return;
     if(e.code==='Space'){e.preventDefault(); $('qPlay').click();}
     if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1);}
   });
@@ -568,26 +582,52 @@ document.addEventListener('DOMContentLoaded',()=>{
     $($('qLearn').hidden?'qFollow':'qLearn').focus({preventScroll:true});
     $('qLearn').closest('.q-panel').scrollIntoView({block:'start'});
   };
+  $('qReadMore').onclick=()=>{
+    tab='Follow';
+    if(mobile.active)mobile.open('study');else renderTab();
+    const meaning=$('qBody').querySelector('.q-line[aria-current=true] .q-meaning-text');
+    if(meaning)meaning.scrollIntoView({block:'center'});
+  };
   $('qBrowse').onclick=()=>library();
   $('qDaily').onclick=()=>library('daily');
   $('qLibrary').onclick=()=>library(track.kind==='surah'?'all':'daily');
   $('qTitle').onclick=()=>track.reel&&track.kind==='surah'?$('qWhole').click():$('qLibrary').click();
   $('qBed').addEventListener('click',bringPlayer);
-  let tab=query.get('mode')==='review'?'Review':'Learn',selected=Q.motifs[0],aux=null,context=0;
+  let tab=query.get('mode')==='review'?'Review':'Follow',selected=Q.motifs[0],aux=null,context=0;
+  let beforePhrase=null,phraseFrame;
   function stopAux(){
-    if(aux){voice.stop();aux.innerHTML=icon('play');aux.setAttribute('aria-pressed',false);aux=null;}
+    if(aux){voice.stop();aux.querySelector('svg')?.remove();aux.insertAdjacentHTML('afterbegin',icon('play'));aux.setAttribute('aria-pressed',false);aux=null;}
+    if(beforePhrase!==null){
+      cancelAnimationFrame(phraseFrame);
+      position=beforePhrase;
+      beforePhrase=null;
+      syncLine();
+    }
   }
-  function excerpt(r,button,complete){
+  function excerpt(r,button,complete,from,to){
     if(button===aux){stopAux();return;}
     pauseMain();
     stopAux();
     const warning=sheet.open?$('qAudioWarning'):$('qClipWarning');
     warning.textContent='';
     aux=button;
-    aux.innerHTML=icon('stop');
+    aux.querySelector('svg')?.remove();aux.insertAdjacentHTML('afterbegin',icon('stop'));
     aux.setAttribute('aria-pressed',true);
     const x=item(r[0]),c=cue(r);
-    voice.play(x.audio,c.start,c.end,1,{
+    voice.play(x.audio,from??c.start,to??c.end,1,{
+      start(){
+        if(from==null)return;
+        // Preview the selected phrase in both captions without losing the
+        // listener's place in the full recording.
+        beforePhrase=position;
+        function followPhrase(){
+          if(aux!==button)return;
+          position=Math.min(to-.001,voice.position()??from);
+          syncLine();
+          phraseFrame=requestAnimationFrame(followPhrase);
+        }
+        followPhrase();
+      },
       end(){stopAux();complete?.();},
       error(){stopAux(); warning.innerHTML=err+' '+original(x,c);}
     });
@@ -598,8 +638,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const due=Q.queue(state.cards);
     $('qReview').textContent=review+(due.length?' · '+due.length:'');
     const related=Q.listFor(track.id).filter(m=>m.refs.some(([id,n])=>id===track.id&&track.cues.some(c=>c.n===n)));
-    $('qLearn').hidden=!mobile.active&&!related.length;
-    $('qLearn').textContent=mobile.active?tr('Listen','听辨','الاستماع'):tr('Word connections','对照听辨','روابط الكلمات');
+    $('qLearn').hidden=false;
+    $('qLearn').textContent=mobile.active||!related.length?tr('Listen','听辨','الاستماع'):tr('Word connections','对照听辨','روابط الكلمات');
     const activeTab=tab==='Learn'&&$('qLearn').hidden?'Follow':tab;
     if(!mobile.active)$('qToWords').firstChild.nodeValue=related.length?tr('Practice','练习','تدرّب'):tr('Read','跟读','اقرأ');
     for(const name of ['Learn','Follow','Review']){
@@ -625,14 +665,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     const address=track.kind==='surah'?'https://quran.com/'+track.id:'https://opendua.org/dua/'+track.slug;
     if(activeTab==='Follow'){
-      body.innerHTML=`<div class="q-meta">${tr('Tap a line to hear it on its own.','轻点一行，单独听这一句。','انقر على السطر لسماعه منفردًا.')}
+      const note=reading.latin?tr('Tap to listen. Hold ā, ī and ū longer.','点句子听原声，ā、ī、ū 拉长读。','اضغط للاستماع. مدّ ā وī وū.'):
+        tr('Tap a line to listen.','点一句，听一句。','اضغط على السطر للاستماع.');
+      body.innerHTML=`<div class="q-meta">${note}
         <a href="${address}" target="_blank" rel="noreferrer">${tr('Source','看出处','المصدر')} ↗</a></div>
-        <div class="q-text-list">${track.cues.map(c=>`
-        <button class="q-line" data-line="${c.n}" aria-current="${current===c}">
-          <span>${c.n||icon('play')}</span><span>${ar(c.ar)}<small>${studyHint(c)}</small></span>
-        </button>`).join('')}</div>`;
+        <div class="q-text-list">${track.cues.map(c=>{
+          const line=reading.follow(track.id,c);
+          return `<div class="q-unit"><button class="q-line" data-line="${c.n}" aria-current="${current===c}">
+            <span>${c.n||icon('play')}</span><span>${ar(c.ar)}${line.content}</span>
+          </button>${line.extra}</div>`;
+        }).join('')}</div>
+        ${reading.level==='independent'?'':'<div class="q-next-level"><span id="qMilestone"></span><button id="qAdvance" hidden></button></div>'}`;
+      reading.bind(track,(r,b,a,z)=>excerpt(r,b,null,a,z),updateReading);
+      reading.tick(position);
       for(const b of body.querySelectorAll('[data-line]')) b.onclick=()=>{
-        if(mobile.visible&&playing&&current.n===+b.dataset.line){pauseMain();return;}
+        if(playing&&current.n===+b.dataset.line&&singleLine){pauseMain();return;}
         pauseMain();
         trilogy=false;
         position=track.cues.find(c=>c.n===+b.dataset.line).start;
@@ -647,7 +694,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           tr('Listening and recall have separate review dates. Early practice keeps the same date.','听辨和回忆分别排期。提前练习会保留原复习时间。','لكل من الاستماع والاسترجاع موعده. التمرين المبكّر لا يغيّر الموعد.'):
           tr('Try a word by ear or recall it from memory. Your next review will appear here.','试一次听辨或回忆，这里就会出现下次复习的时间。','جرّب تمييز كلمة أو استرجاعها، وسيظهر موعد المراجعة هنا.')}</p>
         ${graded.length?graded.map(({m,skill,card},i)=>`<button class="q-review" data-index="${i}">
-          <span>${ar(m.ar)}<small>${skill==='recall'?recall:m.id==='endings'?endingLabel:listen}</small></span>
+          <span>${ar(m.ar)}${reading.roman(m.latin||Q.endings.map(x=>x.latin).join(' / '))}<small>${skill==='recall'?recall:m.id==='endings'?endingLabel:listen}</small></span>
           <span>${Date.parse(card.due)<=Date.now()?tr('Due now','现在复习','حان الموعد'):format(card.due)}</span>${icon('arrow')}</button>`).join(''):
           '<button class="q-primary" id="qBegin">'+listen+' '+icon('arrow')+'</button>'}
         <div class="q-meta">${tr('Saved in this browser only','仅保存在此浏览器','محفوظ في هذا المتصفح فقط')}
@@ -663,23 +710,23 @@ document.addEventListener('DOMContentLoaded',()=>{
         $('qConfirm').onclick=()=>{
           Object.assign(state,{saved:[],cards:{},last:'113'});
           try{store.removeItem(Q.key);store.removeItem(feedKey);}catch{}
-          picks.clear(true);resetMeter();
+          reading.reset();current=null;syncLine();picks.clear(true);resetMeter();
           fav();dismiss();nowPanel.paint();
         };
       };
       return;
     }
-    if(!related.length)return window.quranRecognize({body,track,current,dialog,excerpt,tr,icon,stopAux});
+    if(!related.length)return window.quranRecognize({body,track,current,dialog,excerpt,tr,icon,stopAux,reading});
     if(!related.includes(selected)) {selected=related[0];context=0;}
     const m=selected;
     const pair=Q.pair(m,track.id,context,track.cues);
     body.innerHTML=`
-      <div class="q-words">${related.map(x=>`<button aria-pressed="${m===x}" data-motif="${x.id}">${ar(x.ar)}</button>`).join('')}</div>
-      <div class="q-meaning"><span><bdi dir="ltr">${m.latin}</bdi> · ${t(m.hint)}</span>
+      <div class="q-words">${related.map(x=>`<button aria-pressed="${m===x}" data-motif="${x.id}">${ar(x.ar)}${reading.roman(x.latin)}</button>`).join('')}</div>
+      <div class="q-meaning"><span><bdi dir="ltr">${m.latin}</bdi> · ${reading.lesson(m.hint)}</span>
         ${m.refs.length>2?'<button id="qContext">'+tr('Another passage','换个场景','سياق آخر')+' <bdi>'+(context+1)+' / '+(m.refs.length-1)+'</bdi> '+icon('arrow')+'</button>':''}
       </div>
       <div class="q-pairs">${pair.map((r,i)=>`<div><button class="q-sample" data-ref="${i}" aria-label="${play+' '+t(item(r[0]).title)}">${icon('play')}</button>
-        <div><button class="q-link" data-jump="${i}">${name(r)} ↗</button>${ref(r,m)}</div></div>`).join('')}</div>
+        <div><button class="q-link" data-jump="${i}">${name(r)} ↗</button>${ref(r,m)}${reading.text(r[0],cue(r))}</div></div>`).join('')}</div>
       <div class="q-actions"><button id="qListen" class="q-primary">${icon('audio')}${Q.target(m,'listen',pair)==='endings'?endingLabel:listen}</button>
       <button id="qRecall">${recall} ${icon('arrow')}</button></div>
       <div class="q-meta"><span>${credit(track)}</span><a href="#qCredits" id="qMore">${tr('Sources','出处','المصادر')}</a></div>`;
@@ -713,9 +760,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const question=compare?tr('Which word ends this verse?','这一节以哪个词结尾？','بأي كلمة تنتهي هذه الآية؟'):
       hearing?tr('Which phrase did you hear?','刚才听到了哪一项？','أيّ عبارة سمعت؟'):
       tr('What is the Arabic for this? Say it before you look.','先试着用阿语说出来，再看原文。','ما الكلمة المقصودة؟ قلها قبل عرض الجواب.');
-    const answers=options.map((o,i)=>`<button data-answer="${i}" disabled>${ar(o.ar)}<small>${t(o.hint)}</small></button>`).join('');
+    const answers=options.map((o,i)=>`<button data-answer="${i}" disabled>${ar(o.ar)}${reading.roman(o.latin)}<small>${reading.lesson(o.hint)}</small></button>`).join('');
     dialog(compare?endingLabel:hearing?listen:recall,`<div class="q-task"><p class="q-note" id="qPrompt">${question}</p><div id="qAudioWarning" role="alert"></div>
-      ${hearing?'':'<strong>'+t(m.hint)+'</strong>'}
+      ${hearing?'':'<strong>'+reading.lesson(m.hint)+'</strong>'}
       <button id="qReplay" class="q-sample" aria-label="${again}" ${hearing?'':'hidden'}>${icon('play')}</button>
       <div id="qAnswers" class="q-answers">${hearing?answers:'<button class="q-primary" id="qReveal">'+tr('Reveal and listen','揭晓并聆听','أظهر الإجابة واستمع')+'</button>'}</div>
       <div id="qResult" aria-live="polite"></div></div>`);
@@ -726,8 +773,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     $('qReplay').onclick=replay;
     function reveal(){
-      $('qPrompt').textContent=compare?tr('Same opening, different last word.','开头相同，结尾不同。','البداية واحدة والكلمة الأخيرة مختلفة.'):t(word.hint);
-      $('qResult').innerHTML=`<div class="q-solution"><bdi>${name(r)}</bdi>${ref(r,word)}<bdi dir="ltr">${word.latin}</bdi> · ${t(word.hint)}</div>
+      $('qPrompt').textContent=compare?tr('Same opening, different last word.','开头相同，结尾不同。','البداية واحدة والكلمة الأخيرة مختلفة.'):reading.lesson(word.hint);
+      $('qResult').innerHTML=`<div class="q-solution"><bdi>${name(r)}</bdi>${ref(r,word)}${reading.text(r[0],cue(r))}<bdi dir="ltr">${word.latin}</bdi> · ${reading.lesson(word.hint)}</div>
         <div class="q-feedback" id="qFeedback"></div><button class="q-go" id="qGoto">${tr('Open this passage','回到这一段','افتح المقطع')} ${icon('arrow')}</button>`;
       $('qGoto').onclick=()=>{dismiss();choose(item(r[0]),false,false,cue(r).start);bringPlayer();};
     }
@@ -761,6 +808,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     renderTab();
   }
   window.addEventListener('storage',event=>{
+    if(event.key===window.TikLearner.key&&!sheet.open){
+      reading.refresh();updateReading();return;
+    }
     if(event.key!==null&&![window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(event.key))return;
     picks.sync();measuring();nowPanel.paint();
     if(sheet.open&&$('qpLearn'))dismiss();
@@ -800,7 +850,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     },
     onClose(){
       pauseMain();
-      if(tab==='Review'){tab='Learn';syncUrl();}
+      if(tab==='Review'){tab='Follow';syncUrl();}
       if(mobile.active)$('qBody').replaceChildren();
     },
     onLayout(active){
@@ -811,6 +861,22 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(current){renderTab();showStatus();}
     }
   });
+  function updateReading(){
+    current=null;
+    syncLine();
+    renderTab();
+    nowPanel.paint();
+  }
+  reading.controls(async()=>{
+    const live=playing, silent=preview, wasLine=singleLine;
+    pauseMain();
+    if(await window.TikLearner.open('quran')){
+      reading.refresh();
+      updateReading();
+    }
+    if(live&&!document.hidden)run(wasLine);
+    else{preview=silent;showStatus();}
+  },updateReading);
   mobile.init();
   syncTrack();
   preview=mobile.active&&!navigator.connection?.saveData;

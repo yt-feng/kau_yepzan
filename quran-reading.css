@@ -1,0 +1,99 @@
+/* Keep the current lesson above the separate course link on desktop. */
+html:not(.q-immersive) #qDesk{grid-template-areas:"player study" "player course";grid-template-rows:1fr auto}
+#qDesk>.q-ear-link{margin-block:22px 0}
+#qDesk .q-head h1{font-size:clamp(31px,3.1vw,44px)}
+#qDesk .q-head p{font-size:14px;margin-top:6px}
+#qDesk .q-shortcuts{margin-block:12px 4px}
+#qDesk #qNow{margin-block:6px}
+#qReadingPrefs,#qReadingPrefs>div,#qSetup,#qQuick,.q-next-level{display:flex;align-items:center;gap:6px}
+#qReadingPrefs{justify-content:space-between;flex-wrap:wrap;padding:8px 0;margin:8px 0;border-block:1px solid var(--line)}
+#qReadingPrefs button{min-height:38px;color:var(--pine);font-size:14px;font-weight:640}
+#qSetup .icon-down{width:14px}
+#qSetup .icon-globe{width:18px}
+#qReadingPrefs>div button{padding:0 12px;border-radius:22px;background:var(--soft);color:var(--muted)}
+#qReadingPrefs>div button[aria-pressed=true]{background:var(--mint);color:var(--pine)}
+#qReadingPrefs>div button[aria-pressed=true]::before{content:"✓ ";font-size:.88em}
+#qStudyPane #qReadingPrefs{margin:0;padding:4px 0;border-top:none}
+#qStudyPane #qReadingPrefs button{font-size:13px;min-height:42px}
+#qStudyPane #qReadingPrefs>div button{padding-inline:10px}
+html:not(.q-immersive) #qPlayer #qQuick{display:none}
+.q-immersive #qPlayer #qQuick{font-size:13px;color:#ffe9c0;text-shadow:0 1px 6px #000;gap:4px;min-width:0}
+.q-immersive #qQuick span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.q-immersive #qQuick svg{width:14px;flex:none}
+.q-immersive #qPlayer #qLibrary{flex:none;padding-inline:4px;font-size:15px}
+.q-immersive .q-top{gap:4px}
+@media(max-width:380px){
+  #qStudyPane #qReadingPrefs>div button{padding-inline:7px}
+  #qStudyPane #qSetup .icon-globe{display:none}
+  .q-immersive #qPlayer #qLibrary,.q-immersive #qPlayer #qQuick{font-size:12px;gap:2px}
+}
+#qPlayer #qVerse{
+  --fit:1;--arabic:clamp(23px,7.5cqw,37px);--latin:clamp(18px,5.9cqw,29px);--zh:clamp(15px,4.3cqw,21px);
+  inset:14% 6% auto;height:47%;display:flex;align-items:center;justify-content:safe center;flex-direction:column;
+  gap:clamp(6px,1.6cqh,14px);text-wrap:balance;text-shadow:0 1px 5px #020e19,0 1px 16px #021521b0
+}
+#qVerse>*{flex:none;min-width:0;width:100%}
+#qPlayer #qVerse.medium{--arabic:clamp(22px,6.5cqw,32px);--latin:clamp(17px,5.25cqw,27px)}
+#qPlayer #qVerse.long{--arabic:clamp(19px,5.7cqw,28px);--latin:clamp(16px,4.8cqw,23px)}
+#qPlayer #qVerse #qText{font-size:calc(var(--arabic) * var(--fit));line-height:1.54}
+#qLatin{font:650 calc(var(--latin) * var(--fit))/1.38 var(--sans);color:#ffdf9d;letter-spacing:.004em;overflow-wrap:anywhere}
+#qLatin .q-now-word{color:#162d2c;background:#ffdfa4;border-radius:5px;box-shadow:0 0 0 2px #ffdfa4;text-shadow:none}
+#qTranslate{color:#fff;font:520 calc(var(--zh) * var(--fit))/1.5 var(--sans);text-wrap:pretty;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#qPlayer #qReadMore{font-size:13px;color:#ffdf9d;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px #001827;pointer-events:auto;margin:auto;min-height:32px;padding:2px 12px}
+#qPlayer #qTip{inset-block-start:62%}
+#qPlayer:after,#qPlayer.on-location:after{
+  background:linear-gradient(#02111bba,#06162697 20%,#06162690 39%,#0516243b 60%,#04111b93 74%,#020c16f7)}
+.q-immersive #qPlayer #qVerse{height:39%;inset-block-start:10%}
+.q-immersive #qPlayer #qTip{inset-block-start:51%}
+@media(max-height:660px){
+  .q-immersive #qPlayer #qVerse{inset-block-start:12%;height:36%;gap:5px}
+  .q-immersive #qTranslate{-webkit-line-clamp:2}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .q-immersive #qPlayer #qVerse{inset:14% 12% auto;height:46%;gap:3px;--arabic:23px;--latin:18px;--zh:14px}
+  .q-immersive #qTranslate{-webkit-line-clamp:2}
+  .q-immersive #qPlayer #qReadMore{min-height:26px}
+}
+#qGloss:has(#qTranslate[hidden]){display:none}
+#quranApp .q-tabs #qFollow{order:-1}
+#qBody .q-meta{margin-block:11px 4px}
+.q-roman,.q-meaning-text{display:block;text-align:start;overflow-wrap:anywhere}
+.q-roman{color:#155449;font:650 18px/1.45 var(--sans);margin-block:5px 3px}
+.q-roman .q-now-word{background:#ffdfa2;border-radius:4px;box-shadow:0 0 0 2px #ffdfa2}
+.q-meaning-text{color:#454b47;font-size:16px;line-height:1.65;font-weight:450}
+.q-unit{padding:12px 0;border-bottom:1px solid var(--line)}
+#quranApp .q-unit .q-line{border:0;background:transparent;align-items:start;gap:12px;padding:4px 0 5px}
+.q-unit .q-line>span:first-child{margin-top:5px}
+.q-unit .q-line .q-ar{font-size:clamp(22px,2vw,27px);line-height:1.58}
+.q-unit .q-line[aria-current=true] .q-ar{color:var(--pine)}
+.q-unit .q-line:hover .q-roman{text-decoration:underline;text-underline-offset:4px}
+.q-trans-note{font-size:14px;white-space:pre-line;color:var(--muted);margin:5px 0}
+.q-trans-note summary{cursor:pointer}
+.q-pieces{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
+.q-unit>.q-pieces,.q-unit>.q-can,.q-unit>.q-trans-note{margin-inline-start:44px}
+.q-piece,.q-can,.q-next-level button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:14px;font-weight:570;color:var(--pine);border-radius:12px}
+.q-piece{background:#e6eee8;padding:6px 12px;text-align:left}
+.q-piece svg,.q-can svg{flex:none;width:16px;height:16px}
+.q-piece:is(:hover,[aria-pressed=true]),.q-next-level button{background:var(--pine);color:#fff}
+.q-can{color:#63665e}
+.q-can .icon{border:1px solid #a4b5ae;border-radius:50%;stroke:transparent}
+.q-can[aria-pressed=true]{color:var(--pine)}
+.q-can[aria-pressed=true] .icon{background:var(--pine);border:0;stroke:#fff}
+.q-next-level{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:14px;padding-top:12px}
+.q-next-level button{padding-inline:12px}
+.q-words .q-roman,.q-review .q-roman,.q-answers .q-roman{font-size:16px;text-align:center}
+.q-review .q-roman{text-align:start}
+.q-words .q-roman{margin-top:0}
+#qStudyPane .q-unit .q-line{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px}
+#qStudyPane .q-unit .q-line>span:first-child{width:30px;height:30px}
+#qStudyPane .q-unit>.q-pieces,#qStudyPane .q-unit>.q-can{margin-inline-start:0}
+#qStudyPane .q-roman{font-size:17px}
+#qStudyPane .q-meaning-text{font-size:15px}
+#qStudyPane .q-unit .q-line .q-ar{font-size:22px}
+#qStudyPane .q-text-list{margin-top:2px}
+#qStudyPane .q-piece{min-height:44px}
+@media(prefers-contrast:more){#qPlayer #qVerse{background:#071720cf;border-radius:16px}}
+#qLatin [data-w],.q-roman [data-w]{display:inline-block}
+html:not(.q-immersive) #qTip{display:none}
+#qBody .q-line .q-ar{text-wrap:balance}
