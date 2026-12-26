@@ -1,5 +1,9 @@
 {
-  "name":"tiktalk-browser-tests",
-  "private":true,
-  "dependencies":{"jsdom":"26.1.0"}
+  "name": "tiktalk-browser-tests",
+  "private": true,
+  "dependencies": {
+    "@csstools/css-parser-algorithms": "3.0.5",
+    "@csstools/css-tokenizer": "3.0.4",
+    "jsdom": "26.1.0"
+  }
 }

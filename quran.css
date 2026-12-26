@@ -1,11 +1,23 @@
 @font-face{font-family:Naskh;src:url("assets/fonts/naskh-arabic.ttf") format("truetype");font-weight:500;font-display:swap}
-.quran{--pine:#16534a;--mint:#e2eee7;width:min(90%,1000px);padding-block:clamp(26px,4.4svh,66px) 36px}
+.quran{--pine:#16534a;--mint:#e2eee7;--q-film:clamp(292px,46svh,640px);width:min(90%,calc(var(--q-film) + clamp(560px,50vw,740px)));padding-block:clamp(26px,4.4svh,66px) 36px}
 .quran h1,.quran h2{color:#183b35}
 .quran button,.quran a{touch-action:manipulation}
 .quran button:hover,.quran a:hover{color:var(--pine)}
 .quran .q-ar{font:500 25px/1.65 Naskh,"Geeza Pro",serif;letter-spacing:normal;display:block;text-transform:none}
 .quran :focus-visible{outline-color:#d38536}
-#qDesk{display:grid;grid-template-columns:minmax(330px,min(40%,46svh)) minmax(0,1fr);align-items:start;gap:clamp(36px,6.5vw,90px)}
+/* The optional Chinese course link shares the study column. Its row collapses
+   when absent. Keep placement here, independent of player container queries. */
+#qDesk{
+  display:grid;
+  grid-template-areas:"player course" "player study";
+  grid-template-columns:min(42%,var(--q-film)) minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+  align-items:start;
+  column-gap:clamp(32px,5vw,84px)
+}
+#qPlayer{grid-area:player;width:100%}
+.q-ear-link{grid-area:course;margin-block-end:14px}
+.q-panel{grid-area:study}
 #qPlayer{position:sticky;top:2.5svh;isolation:isolate;background:#122933;overflow:hidden;border-radius:24px;color:white;aspect-ratio:9/16;box-shadow:0 12px 30px -17px #12233770;container-type:inline-size;user-select:none}
 #qPlayer video,#qPlayer:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;pointer-events:none}
 #qPlayer:after{content:"";background:linear-gradient(#0314222b,transparent 36%,transparent 62%,#04111ac7 83%,#040f19f0);z-index:-1}
@@ -110,7 +122,7 @@ body:has(#qSheet[open]){overflow:hidden}
 #qCredits a{color:var(--pine);text-decoration:underline;text-underline-offset:3px}
 #qNotes>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:9px;margin-block:15px 22px}
 @media(max-width:960px){
-  #qDesk{gap:30px;grid-template-columns:minmax(298px,42%) 1fr}
+  #qDesk{column-gap:30px;grid-template-columns:clamp(292px,42%,var(--q-film)) minmax(0,1fr)}
   .q-shortcuts{gap:6px}
   .q-shortcuts button{padding-inline:10px;font-size:13px}
   .q-tabs{gap:14px}
@@ -124,7 +136,8 @@ body:has(#qSheet[open]){overflow:hidden}
 @media(max-width:760px){
   .quran{width:min(94%,470px);padding-block:14px 20px}
   #qDesk{display:block}
-  #qPlayer{position:relative;top:auto;border-radius:18px;width:min(100%,max(300px,49svh));margin-inline:auto;scroll-margin-top:8px}
+  #qPlayer{position:relative;top:auto;border-radius:18px;width:min(100%,max(293px,49svh));margin-inline:auto;scroll-margin-top:8px}
+  .q-ear-link+#qPlayer{max-height:max(440px,calc(100svh - 128px))}
   #qSwipe{touch-action:pan-x pinch-zoom}
   .q-panel{padding:20px 6px 0}
   .q-head button{font-size:14px}
@@ -173,6 +186,11 @@ body:has(#qSheet[open]){overflow:hidden}
   #qToWords .icon{width:16px}
 }
 
+/* Short landscape screens need to scroll freely past the playback controls. */
+@media(max-height:540px){
+  #qPlayer,.q-ear-link+#qPlayer{position:relative;top:auto;max-height:max(380px,calc(100svh - 12px))}
+}
+
 /* The text always stays accessible above the moving scene. */
 .quran [hidden]{display:none!important}
 #qBehind{position:absolute;inset:0;background:center/cover;z-index:-3;opacity:.75}
@@ -189,7 +207,6 @@ body:has(#qSheet[open]){overflow:hidden}
 #qTitle{text-wrap:balance}
 #qVerse.long{inset-block-start:15%;height:34%}
 @media(max-width:760px){
-  #qPlayer{width:min(100%,max(293px,49svh))}
   .quran{width:min(96%,470px);padding-top:7px}
   #qPlayer #qLibrary{font-size:13px;padding-inline:10px}
   .q-top{gap:6px}
@@ -238,18 +255,14 @@ body:has(#qSheet[open]){overflow:hidden}
 @container (max-width:340px){
   #qPlayer .q-stream button{font-size:12px;gap:3px}
   #qLocation .icon{width:13px}
+}
+
 /* Keep the introduction outside the player and its swipe controls. */
 .q-ear-link{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 15px;border-radius:14px;background:#faecdc;color:#783a24}
 .q-ear-link strong{font-size:16px}
 .q-ear-link span{font-size:14px;color:#77533e}
 .q-ear-link .icon-arrow{margin-inline-start:auto}
 .quran .q-ear-link:hover{background:#f8e0cb;color:#793113}
-@media(min-width:761px){
-  #qDesk:has(.q-ear-link){grid-template-rows:auto 1fr;row-gap:14px}
-  .q-ear-link{grid-area:1/2}
-  .q-ear-link+#qPlayer{grid-area:1/1/3/2}
-  .q-ear-link~.q-panel{grid-area:2/2}
-}
 @media(max-width:760px){
   .q-ear-link{min-height:44px;padding:8px 12px;margin-block:1px 9px;gap:8px;border-radius:12px}
   .q-ear-link strong{font-size:15px}

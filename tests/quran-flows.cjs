@@ -287,3 +287,34 @@ for(const lang of ['zh','ar','en'])test(lang+' • location gallery shows credit
   assert.equal(all('#qFilmsList button').length,27);
   assert.ok(all('#qFilmsList a').every(a=>a.href.startsWith('https:')));
 });
+
+// Browsers silently close an unfinished @container at EOF. Rules appended below it
+// then disappear on desktop, even though all the controls still exist in the DOM.
+test('Quran styles close all blocks and queries',()=>{
+  const {tokenize}=require('@csstools/css-tokenizer');
+  const {parseListOfComponentValues}=require('@csstools/css-parser-algorithms');
+  for(const name of ['quran.css','quran-now.css']){
+    const css=file(name);
+    const opts={onParseError(e){
+      const line=css.slice(0,e.sourceStart).split('\n').length;
+      assert.fail(name+':'+line+' '+e.message);
+    }};
+    parseListOfComponentValues(tokenize({css},opts),opts);
+  }
+});
+
+test('OD-187 reserves the first column for playback with or without the listening course',async t=>{
+  for(const lang of ['zh','en','ar']){
+    const {w,d,$}=await player(t,'lang='+lang+'&reel=OD-187');
+    const sheet=d.createElement('style');
+    sheet.textContent=file('quran.css');
+    d.head.appendChild(sheet);
+    const layout=w.getComputedStyle($('#qDesk'));
+    assert.equal(layout.display,'grid');
+    assert.deepEqual(layout.gridTemplateAreas.match(/\w+/g),['player','course','player','study']);
+    const areas=Array.from($('#qDesk').children,e=>w.getComputedStyle(e).gridArea);
+    assert.deepEqual(areas,lang==='zh'?['course','player','study']:['player','study']);
+    assert.equal(w.getComputedStyle($('#qPlayer')).gridArea,'player');
+    assert.equal(w.getComputedStyle($('.q-panel')).gridArea,'study');
+  }
+});
