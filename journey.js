@@ -306,6 +306,9 @@
     return gained;
   }
   function paint(changed=false){
+    // The syllable player and ordinary shorts have no dashboard. Their
+    // only scheduled callbacks should be the controlled listening gaps.
+    if(document.body.dataset.page==='arabic'&&!document.getElementById('teacherPlayer'))return;
     displayedDay=dateKey(Date.now());
     bar();
     if(dialog?.open)dashboard();

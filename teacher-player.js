@@ -374,6 +374,7 @@
     root.addEventListener('pagehide',pause);
     document.body.append(dialog);
     dialog.showModal();
+    root.Journey?.refresh?.();
     show(autoplay);
     return true;
   }
