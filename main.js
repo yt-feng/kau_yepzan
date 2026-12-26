@@ -192,15 +192,74 @@ function showMenu(open) {
 siteNav.setAttribute('aria-label', tr('Main','主导航','القائمة الرئيسية'));
 navToggle.setAttribute('aria-label', tr('Menu','菜单','القائمة'));
 navToggle.addEventListener('click', () => showMenu(!siteNav.classList.contains('is-open')));
-document.addEventListener('click', event => {
-  if (!navToggle.contains(event.target)) showMenu(false);
+const content = document.querySelector('main');
+if(content){
+  const skip = document.createElement('a');
+  skip.className='skip-study';
+  skip.textContent=tr('Skip to content','跳到正文','انتقل إلى المحتوى');
+  content.id ||= 'main-content';
+  content.tabIndex=-1;
+  skip.href='#'+content.id;
+  skip.onclick=event=>{
+    event.preventDefault();
+    content.focus({preventScroll:true});
+    content.scrollIntoView({block:'start'});
+  };
+  document.body.prepend(skip);
+}
+document.querySelector('.brand').translate=false;
+const todayLink = document.createElement('a');
+todayLink.href = 'index.html';
+todayLink.textContent = tr('Today','今天','اليوم');
+if (pageKey==='home') todayLink.setAttribute('aria-current','page');
+siteNav.prepend(todayLink);
+const navMore = document.createElement('details');
+navMore.className = 'nav-more';
+navMore.innerHTML = `<summary>${tr('More','更多','المزيد')} ${icon('down')}</summary><div></div>`;
+siteNav.append(navMore);
+const navExtras = navMore.querySelector('div');
+for (const id of ['navDict','navTranslate','navProducts','navJournal','navServices']) navExtras.append($(id));
+const feedbackLink = document.createElement('a');
+feedbackLink.textContent = tr('Send feedback','提交反馈','أرسل ملاحظاتك');
+function feedback() {
+  const id = /^#(A\d{3}|C\d{2})$/.test(location.hash) ? location.hash.slice(1) : '';
+  const subject = ['tiktalk beta',pageKey,currentLang,id].filter(Boolean).join(' · ');
+  feedbackLink.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(subject);
+}
+feedback();
+navExtras.append(feedbackLink);
+navMore.addEventListener('toggle', feedback);
+feedbackLink.addEventListener('click', feedback);
+function closeNav(){
+  navMore.open=false;
+  if(siteNav.classList.contains('is-open')) showMenu(false);
+}
+document.addEventListener('click',event=>{
+  if(event.target.closest('a') || (!navToggle.contains(event.target) && !siteNav.contains(event.target)))closeNav();
 });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
+document.addEventListener('focusin',event=>{
+  if(!siteNav.contains(event.target) && !navToggle.contains(event.target))closeNav();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  if(navMore.open){
+    navMore.open=false;
+    navMore.querySelector('summary').focus();
+  }else if(siteNav.classList.contains('is-open')){
     showMenu(false);
     navToggle.focus();
   }
 });
+navToggle.addEventListener('click',()=>{
+  if(siteNav.classList.contains('is-open'))todayLink.focus({preventScroll:true});
+  else navMore.open=false;
+});
+const pathCode = {chinese:'zh',learn:'en',music:'music',quran:'quran'}[pageKey];
+if(pathCode){
+  const rememberPath=()=>{ try{ localStorage.setItem('tiktalk.lastPath',pathCode); }catch{} };
+  rememberPath();
+  window.addEventListener('pageshow', rememberPath);
+}
 const active = { chinese:'navHome', music:'navMusic', quran:'navQuran', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
   products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn', journal:'navJournal' };
 $(active[pageKey])?.setAttribute('aria-current', 'page');
@@ -212,9 +271,33 @@ setText('toolHeading',tr('Chinese dictionary & translation','中文词典与翻�
 if (window.startStudy) {
   for (const id of ['navDict','quickLookup','navTranslate']) $(id).dataset.tool=id==='navTranslate'?'translate':'dictionary';
 }
-const phraseLabel = tr('Phrasebook','收藏夹','عباراتي');
+const phraseLabel = tr('Saved','收藏','المحفوظات');
 $('phrasebook').innerHTML = icon('bookmark') + '<span>' + phraseLabel + '</span>';
 $('phrasebook').setAttribute('aria-label', phraseLabel);
+$('phrasebook').setAttribute('aria-haspopup','dialog');
+$('phrasebook').addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||typeof HTMLDialogElement==='undefined')return;
+  event.preventDefault();
+  const get = key=>{
+    try {return JSON.parse(localStorage.getItem('tiktalk.'+key+'.v1'))||{};} catch {return {};}
+  };
+  const count=key=>Object.values(get(key).favorites||{}).filter(Boolean).length;
+  const courses=[
+    ['chinese.html?mode=saved',tr('Chinese videos','中文短片','مقاطع الصينية'),count('chinese')],
+    ['learn.html?mode=saved',tr('English videos','英语短片','مقاطع الإنجليزية'),count('learning')],
+    ['mandarin.html?saved',tr('Mandarin phrases','中文对话','العبارات الصينية'),get('mandarin').saved?.length],
+    ['quran.html?mode=saved',tr('Quran Arabic','古兰经阿语','لغة القرآن'),get('quran').saved?.length]
+  ];
+  const dialog=document.createElement('dialog');
+  dialog.className='beta-dialog beta-saved';
+  dialog.setAttribute('aria-labelledby','savedTitle');
+  dialog.innerHTML=`<form method="dialog"><h2 id="savedTitle">${phraseLabel}</h2><button aria-label="${tr('Close','关闭','إغلاق')}">×</button></form>
+    <p>${tr('Use the bookmark on a lesson to keep it here.','在课程中点收藏，就能在这里找到它。','اضغط على علامة الحفظ في الدرس لتجده هنا.')}</p>
+    ${courses.map(([href,label,n])=>`<a href="${href}">${label} <b>${Number(n)||0}</b> ${icon('arrow')}</a>`).join('')}`;
+  document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  dialog.showModal();
+});
 const selectLanguage = $('langSelect');
 selectLanguage.value = currentLang;
 selectLanguage.setAttribute('aria-label', tr('Language','界面语言','اللغة'));

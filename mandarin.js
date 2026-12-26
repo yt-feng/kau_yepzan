@@ -55,7 +55,10 @@ window.startMandarin = function () {
     if (!current) return catalog.find(s => !state.done.includes(s.id));
     return catalog.slice(catalog.indexOf(current)).concat(catalog).find(s => !state.done.includes(s.id));
   }
+  let homeEvents;
   function homePage() {
+    homeEvents?.abort();
+    homeEvents=new AbortController();
     const first = catalog[0];
     const target = nextUp();
     const returning = Boolean(state.last || state.done.length);
@@ -64,31 +67,8 @@ window.startMandarin = function () {
     let library;
     try { library=window.LearningCore.read(localStorage); } catch { library=window.LearningCore.defaults(); }
     const count=Object.keys(library.postcards).filter(k=>window.TikRounds.picture(k)&&library.postcards[k]?.earned>0).length;
-    root.innerHTML = `<section class="path-start container">
-        <h1>${tr('What will you learn today?','今天想学什么？','ماذا تريد أن تتعلّم اليوم؟')}</h1>
-        <div class="path-grid">
-          <a class="path-card" href="chinese.html">
-            <div class="path-photo path-zh" aria-hidden="true" dir="ltr"><img src="assets/chinese/C20.jpg" alt=""><img src="assets/chinese/C08.jpg" alt=""><img src="assets/chinese/C13.jpg" alt=""></div>
-            <div><h2>${tr('Chinese','学中文','الصينية')} ${icon('arrow')}</h2>
-            <p>${tr('20 clips taught in Arabic. Choose Arabic or English subtitles.','20 条阿语讲解短片，阿语、英语字幕自由选。','٢٠ مقطعًا بشرح عربي. اختر الترجمة العربية أو الإنجليزية.')}</p></div>
-          </a>
-          <a class="path-card" href="learn.html">
-            <div class="path-photo path-en" aria-hidden="true"><div class="scene-art art-tea"></div><span lang="en" dir="ltr">As you like!</span></div>
-            <div><h2>${tr('English','学英语','الإنجليزية')} ${icon('arrow')}</h2>
-            <p>${tr('28 short videos. Listen, build a sentence and test yourself.','28 条英语短片，练听力、拼句子、做小测。','٢٨ فيديو قصيرًا. استمع ورتّب الكلمات واختبر نفسك.')}</p></div>
-          </a>
-          <a class="path-card" href="music.html">
-            <div class="path-photo path-music"><img src="assets/music/lake.jpg" alt=""></div>
-            <div><h2>${tr('Music','学音乐','الموسيقى')} ${icon('arrow')}</h2>
-            <p>${tr('Play two piano pieces, one bar at a time. Train your ear and rhythm.','从两首钢琴曲开始，逐小节练旋律、听辨和节拍。','اعزف مقطوعتين على البيانو خطوة بخطوة وتمرّن على السمع والإيقاع.')}</p></div>
-          </a>
-          <a class="path-card" href="quran.html">
-            <div class="path-photo path-quran"><img src="assets/quran/makkah.jpg" alt=""></div>
-            <div><h2>${tr('Quran Arabic','古兰经阿语','لغة القرآن')} ${icon('arrow')}</h2>
-            <p>${tr('Swipe through recitations, follow each verse or find a daily dua.','上滑听下一段，逐节跟读，或按当下的情境找一句祈求词。','مرّر للاستماع إلى التلاوات وتابع الآيات أو اختر دعاءً يناسب يومك.')}</p></div>
-          </a>
-        </div>
-      </section>
+    root.innerHTML = `<div id="today"></div>
+      <div id="conversationLibrary">
       <div class="home-cover" id="conversations"><section class="container home-hero">
         <div class="introduction">
           <div class="eyebrow">${tr('Six free lessons','六节免费小课','ستة دروس مجانية')}</div>
@@ -131,11 +111,19 @@ window.startMandarin = function () {
         <a href="products.html"><h2>${tr('Chinese courses','系统中文课程','دورات الصينية')} ${icon('arrow')}</h2><p>${tr('Study pronunciation, characters and word formation.','系统学习发音、汉字和构词。','ادرس النطق والحروف وتكوين الكلمات.')}</p></a>
         <a href="learn.html?play=album"><h2>${tr('English postcards','英语明信片','بطاقات الإنجليزية')} ${icon('arrow')}</h2><p>${count} / 28 · ${tr('Collect a postcard with each listening round.','完成听力挑战，收集明信片。','اجمع بطاقة بريدية مع كل جولة استماع.')}</p></a>
       </section>
-      <div id="journalShelf"></div>`;
+      <div id="journalShelf"></div></div>`;
     window.tiktalkJournal.home(root.querySelector('#journalShelf'));
     mountPreview(target || first);
-    if (['#lessons','#conversations','#dailyRoute','#journalShelf'].includes(location.hash))
-      requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+    const today=root.querySelector('#today'), libraryPage=root.querySelector('#conversationLibrary');
+    const showSection=()=>{
+      const section=['#lessons','#conversations','#dailyRoute','#journalShelf'].includes(location.hash) && root.querySelector(location.hash);
+      libraryPage.hidden=!section;
+      today.hidden=!!section;
+      if(section) requestAnimationFrame(()=>section.scrollIntoView());
+    };
+    showSection();
+    window.addEventListener('hashchange',showSection,{signal:homeEvents.signal});
+    window.startToday(today,homeEvents.signal);
   }
 
   // Keep the picture, sample, lesson link and daily practice on the same scene.

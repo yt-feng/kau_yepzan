@@ -4,7 +4,7 @@ const http=require('node:http');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const mime={
-  txt:'text/plain; charset=utf-8',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
+  webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
   svg:'image/svg+xml',jpg:'image/jpeg',webp:'image/webp',png:'image/png',woff2:'font/woff2',ttf:'font/ttf',
   mp4:'video/mp4',mp3:'audio/mpeg',json:'application/json',pdf:'application/pdf',gz:'application/gzip'
 };

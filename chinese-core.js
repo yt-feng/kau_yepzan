@@ -42,10 +42,33 @@
     C17:['Wǒ qù Zhōngguó','Wǒ zài Zhōngguó'], C18:['Nǐ hǎo ma?','Nǐ duō gāo?'],
     C19:['Yǒu wèntí','Bù zhīdào'], C20:['Mèimei','Gēge']
   };
+  // Show the meaning of the learner's actual choice on a miss.
+  const meanings={
+    C01:[['I understand.','فهمت.'],['I’m doing well.','أنا بخير.']],
+    C02:[['A little cheaper, please.','أرخص قليلًا، من فضلك.'],['I’d like this one.','أريد هذا.']],
+    C03:[['Not enough.','لا يكفي.'],['A little more.','المزيد قليلًا.']],
+    C04:[['Good evening!','مساء الخير!'],['See you tomorrow.','أراك غدًا.']],
+    C05:[['Chicken','دجاج'],['Meat','لحم']],
+    C06:[['No problem.','لا مشكلة.'],['You’re welcome.','عفوًا.']],
+    C07:[['Paper','ورق'],['Book','كتاب']],
+    C08:[['Good morning!','صباح الخير!'],['Long time no see!','لم نلتقِ منذ زمن!']],
+    C09:[['I’m doing well.','أنا بخير.'],['Where are you?','أين أنت؟']],
+    C10:[['Give it to me.','أعطني إياه.'],['Give it to him.','أعطه إياه.']],
+    C11:[['Lunch','الغداء'],['Dinner','العشاء']],
+    C12:[['Person','شخص'],['Machine','آلة']],
+    C13:[['Movie','فيلم'],['Hospital','مستشفى']],
+    C14:[['Clothing store','متجر ملابس'],['Coffee shop','مقهى']],
+    C15:[['It’s okay.','لا بأس.'],['You’re welcome.','عفوًا.']],
+    C16:[['What can we do?','ماذا نفعل؟'],['Why?','لماذا؟']],
+    C17:[['I’m going to China.','أنا ذاهب إلى الصين.'],['I’m in China.','أنا في الصين.']],
+    C18:[['How are you?','كيف حالك؟'],['How tall are you?','كم طولك؟']],
+    C19:[['There’s a problem.','هناك مشكلة.'],['I don’t know.','لا أعرف.']],
+    C20:[['Younger sister','الأخت الصغرى'],['Older brother','الأخ الأكبر']]
+  };
   function catalog(raw) {
     return raw.filter(x=>Object.hasOwn(lessons,x.id)).map(clip=>{
       const [level,topic,skills,alternatives,situation]=lessons[clip.id];
-      return {...clip,level,topic,skills:skills.split(' '),course:'zh',answers:[clip.zh,...alternatives],readings:[clip.pinyin,...optionReadings[clip.id]],correctIndex:0,situation};
+      return {...clip,level,topic,skills:skills.split(' '),course:'zh',meanings:[[clip.en,clip.ar],...meanings[clip.id]],answers:[clip.zh,...alternatives],readings:[clip.pinyin,...optionReadings[clip.id]],correctIndex:0,situation};
     });
   }
   function read(storage,lang) {
@@ -55,6 +78,7 @@
     if(!Array.isArray(raw?.topics) || !raw.topics.some(t=>topics.includes(t))) state.topics=topics.slice();
     state.captions=captions.includes(raw?.captions)?raw.captions:(lang==='ar'?'ar':'en');
     state.pinyin=raw?.pinyin!==false;
+    state.muted=raw?.muted!==false;
     return state;
   }
   function save(storage,state) {
@@ -70,5 +94,25 @@
     if(mode==='ar'||mode==='both') result.push(['ar',cue[4]]);
     return result;
   }
-  return {KEY,captions,topics,catalog,read,save,cueAt,lines};
+  // A deep link starts a fresh queue. A reload of that same tab preserves
+  // the real back/next sequence, even when a quiz has changed the ranking.
+  function order(ranked,id,snapshot) {
+    const byId=new Map(ranked.map(item=>[item.id,item]));
+    if (id && byId.has(id) && snapshot?.active===id &&
+        Array.isArray(snapshot.ids) && snapshot.ids.length===ranked.length &&
+        new Set(snapshot.ids).size===ranked.length && snapshot.ids.every(key=>byId.has(key))) {
+      return snapshot.ids.map(key=>byId.get(key));
+    }
+    return byId.has(id) ? [byId.get(id), ...ranked.filter(item=>item.id!==id)] : ranked.slice();
+  }
+  const simplified=value=>value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{P}\s]/gu,'');
+  function matches(item,query) {
+    const q=simplified(query);
+    return !q || [item.zh,item.pinyin,item.ar,item.en,item.creator].some(s=>simplified(s).includes(q));
+  }
+  function swipe(dx,dy,height) {
+    if(Math.abs(dy)<Math.max(36,Math.min(70,height*.12)) || Math.abs(dy)<Math.abs(dx)*1.4)return 0;
+    return dy<0?1:-1;
+  }
+  return {KEY,captions,topics,catalog,read,save,cueAt,lines,order,matches,swipe};
 });

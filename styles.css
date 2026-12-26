@@ -10,7 +10,7 @@
 :root {
   --display:Oswald,"DM Sans",sans-serif;
   --paper:#faf9f5; --ink:#20251f; --muted:#5f635b; --line:#dcdcd0;
-  --red:#c43c23; --soft:#efeee7; --green:#32664d;
+  --red:#b73720; --soft:#efeee7; --green:#32664d;
   --serif:"Newsreader", "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
   --sans:"DM Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
@@ -445,97 +445,8 @@ aside .summary-box { padding:0; }
 }
 
 /* One daily target across all four paths. */
-[data-journey] {border-bottom:1px solid var(--line);background:#f3efe5}
-.journey-line,.journey-line span,.journey-week,.journey-dialog :is(label,h3,form,.journey-level) {display:flex;align-items:center;gap:7px}
-.journey-line {margin:auto;width:min(88%,1200px);font-size:14px;font-weight:600;min-height:48px;gap:18px}
-.journey-line .icon {width:16px}
-.journey-line:hover {color:var(--ochre)}
-.streak-icon {width:21px;height:24px}
-.journey-line .journey-goal {margin-inline-start:auto;gap:12px}
-.journey-week i {width:10px;height:10px;border-radius:50%;background:#d5cfbf}
-.journey-week i.met {background:#d55322}
-:is(.journey-line,.journey-dialog) progress {width:clamp(70px,14vw,175px);height:8px;background:#dfd9c9;accent-color:var(--green);border:0;border-radius:8px;overflow:hidden}
-:is(.journey-line,.journey-dialog) progress::-webkit-progress-bar {background:#dfd9c9}
-:is(.journey-line,.journey-dialog) progress::-webkit-progress-value {background:var(--green)}
-.journey-dialog {border:0;color:var(--ink);background:var(--paper);border-radius:15px;width:min(92%,410px);padding:0}
-.journey-dialog::backdrop {background:#1316109c}
-.journey-dialog section {padding:24px}
-.journey-dialog :is(label,form,.journey-level) {justify-content:space-between}
-.journey-dialog h2 {font-size:30px}
-.journey-dialog form button {width:44px;height:44px;font-size:28px}
-.journey-dialog progress {width:100%}
-.journey-dialog .journey-week {margin-block:10px}
-.journey-dialog .journey-week i {flex:1;border-radius:5px}
-.journey-dialog :is(label,h3,.journey-level) {font:700 18px/1.4 var(--sans);letter-spacing:0;margin-top:20px}
-.journey-dialog select {padding:6px;border-radius:6px;background:white;font-size:15px}
-.journey-dialog p {font-size:14px;color:var(--muted);margin-top:6px}
-.journey-counts {display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-block-start:16px}
-.journey-counts a {text-align:center;background:#ebe8dd;padding:10px 2px;border-radius:7px;font-size:14px}
-.journey-counts strong {display:block;font-size:22px}
 .journey-toast {background:#23543e;color:white;font-weight:650;font-size:16px;position:fixed;inset: auto 0 max(4svh,20px);width:max-content;max-width:95vw;margin:auto;padding:12px 24px;box-shadow:0 4px 22px #151b1620;border-radius:30px;pointer-events:none;z-index:1000;animation:gain-xp .33s ease-out}
 @keyframes gain-xp {from {opacity:0;translate:0 12px}}
-@media(max-width:660px){
-  .journey-line {min-height:42px;font-size:13px;gap:9px;width:93%}
-  .journey-line :is(.journey-week,.journey-goal span) {display:none}
-  .journey-line .journey-goal {gap:6px}
-  .journey-line progress {width:12vw}
-}
-@media(max-width:360px){.journey-line progress {display:none}}
 
-/* The first choice is the subject, independently of the interface language. */
-.path-start {padding-block:clamp(28px,3.5vw,55px) clamp(38px,4.3vw,62px)}
-.path-start h1 {font-size:clamp(36px,4.15vw,62px);margin-bottom:clamp(24px,2.6vw,38px)}
-.path-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.8vw,28px)}
-.path-quran img {object-position:50% 60%}
-@media(min-width:761px){
-  .path-start .path-photo {aspect-ratio:1.45}
-  .path-start .path-en .art-tea {background-size:410% 200%}
-  .path-start .path-zh img {width:35%}
-}
-@media(min-width:761px) and (max-width:990px){
-  .path-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
-  .path-start .path-photo {aspect-ratio:2}
-}
-@media(min-width:961px) and (max-width:1080px){
-  .site-header .nav-shell .site-nav {font-size:13px;gap:10px}
-  .site-header .nav-shell {gap:10px;width:96%}
-}
-@media(min-width:1251px) and (max-width:1370px){
-  .site-header .nav-shell {width:94%}
-  .site-header .site-nav {gap:16px}
-}
-.path-card {display:block}
-.path-photo {border-radius:10px;overflow:hidden;aspect-ratio:1.83;position:relative;display:flex;isolation:isolate}
-.path-photo>img,.path-photo>.scene-art {object-fit:cover;width:100%;height:100%;transition:transform .35s}
-.path-grid .path-card:hover .path-photo>* {transform:scale(1.045)}
-.path-zh {background:#cd7540;justify-content:center;gap:3%}
-.path-zh img {width:31%;height:108%;border:3px solid var(--paper);border-radius:8px}
-.path-zh img:first-child {rotate:-9deg;margin-top:6%}
-.path-zh img:nth-child(2) {z-index:1;margin-top:2%;scale:1.04}
-.path-zh img:last-child {rotate:9deg;margin-top:6%}
-.path-en .art-tea {background-size:328% 200%}
-.path-en span {position:absolute;bottom:9%;left:6%;border-radius:28px 28px 28px 0;padding:.18em .7em 0;font:600 italic clamp(24px,2.3vw,36px)/1.4 Newsreader,serif;background:var(--paper);box-shadow:0 3px 8px #55382027;color:var(--ink)}
-.path-card h2 {display:flex;gap:6px;align-items:center;justify-content:space-between;margin-block:18px 8px;font-size:clamp(29px,2.6vw,42px)}
-.path-card h2 .icon {width:32px;height:32px;border-radius:50%;background:#eee8da;color:var(--ochre);padding:6px}
-.path-card:hover .icon {background:var(--ochre);color:white}
-.path-card p {font-size:16px;color:var(--muted);max-width:38ch;text-wrap:pretty}
 .home-cover .introduction h2 {font-size:clamp(40px,4.4vw,70px);margin:18px 0}
 .book-languages {flex-wrap:wrap;gap:6px 18px}
-@media(max-width:760px) {
-  .path-grid {grid-template-columns:1fr;gap:14px}
-  .path-card {display:grid;align-items:center;gap:16px;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
-  .path-photo {aspect-ratio:1.22}
-  .path-card h2 {margin-block:0 4px;font-size:25px}
-  .path-card h2 .icon {width:25px;height:25px;padding:4px}
-  .path-card p {font-size:14px;line-height:1.45}
-  .path-zh img {width:47%}
-  .path-en span {font-size:clamp(14px,3vw,22px)}
-  .path-en .art-tea {background-size:490% 200%}
-  .path-start h1 {font-size:clamp(28px,6.9vw,42px)}
-  .path-music img {object-position:47%}
-}
-@media(min-width:961px) and (max-width:1250px) {
-  .nav-shell {width:94%}
-  .nav-shell .site-nav {font-size:14px;gap:14px}
-  .nav-shell #phrasebook span {display:none}
-}

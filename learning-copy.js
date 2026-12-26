@@ -1,6 +1,8 @@
 window.LEARNING_COPY = {
   en: {
-    title: 'English in short videos', discover: 'Watch', review: 'Review', preferences: 'Preferences',
+    title: 'Learn English', discover: 'Lessons', review: 'Review', preferences: 'Preferences',
+    listen: 'Hear the example', stop: 'Stop audio', sampleError: 'Audio unavailable. Read the example and try the quiz.',
+    translation: 'Example translation', original: 'English only', game: 'Listen and build',
     library: 'Video library', search: 'Find a word or phrase', anyTopic: 'All topics', anyLevel: 'All levels',
     noMatch: 'No matching videos.', clear: 'Reset filters', savedOnly: 'Saved only',
     topics: ['Everyday life', 'Food & coffee', 'At work', 'Sounds & words', 'Stories & culture'],
@@ -26,7 +28,9 @@ window.LEARNING_COPY = {
     recallFinish: 'Finish review', recallHint: 'Show hint', watchAgain: 'Watch this clip'
   },
   zh: {
-    title: '英语短视频', discover: '看视频', review: '复习', preferences: '练习设置',
+    title: '学英语', discover: '学新句', review: '复习', preferences: '练习设置',
+    listen: '听例句', stop: '停止播放', sampleError: '暂时无法播放例句，可以先读例句，试试小测。',
+    translation: '例句翻译', original: '仅英语', game: '听音拼句',
     library: '视频目录', search: '搜索单词、短语或释义', anyTopic: '全部主题', anyLevel: '全部难度',
     noMatch: '没有找到匹配的视频。', clear: '清空筛选', savedOnly: '只看收藏',
     topics: ['日常生活', '美食与咖啡', '职场', '发音与词汇', '故事与文化'],
@@ -52,7 +56,9 @@ window.LEARNING_COPY = {
     recallFinish: '完成复习', recallHint: '查看提示', watchAgain: '回看视频'
   },
   ar: {
-    title: 'الإنجليزية في مقاطع قصيرة', discover: 'شاهد', review: 'المراجعة', preferences: 'التفضيلات',
+    title: 'تعلّم الإنجليزية', discover: 'الدروس', review: 'المراجعة', preferences: 'التفضيلات',
+    listen: 'استمع إلى المثال', stop: 'إيقاف الصوت', sampleError: 'الصوت غير متاح. اقرأ المثال وجرّب الاختبار.',
+    translation: 'ترجمة المثال', original: 'الإنجليزية فقط', game: 'استمع ورتّب',
     library: 'مكتبة الفيديو', search: 'ابحث عن كلمة أو عبارة', anyTopic: 'كل المواضيع', anyLevel: 'كل المستويات',
     noMatch: 'لا توجد مقاطع مطابقة.', clear: 'مسح عوامل التصفية', savedOnly: 'المحفوظة فقط',
     topics: ['الحياة اليومية', 'الطعام والقهوة', 'العمل', 'الأصوات والكلمات', 'القصص والثقافة'],

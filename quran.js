@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const mode=restore?prefs.mode:'all';
   let feed=F.create(mode,requested?.key||prefs?.last||(mode==='dua'?'OD-121':'94-5-6'));
   let auto=prefs?.auto!==false;
-  const remember=()=>{try{store.setItem(feedKey,JSON.stringify({last:feed.at().key,mode:feed.mode,auto}));}catch{}};
+  const remember=()=>{try{store.setItem(feedKey,JSON.stringify({last:track.reel?.key||feed.at().key,whole:!track.reel,mode:feed.mode,auto}));}catch{}};
   let track=item(query.get('clip'))||F.cut(feed.at());
   let line=track.cues.find(c=>c.n===Number(query.get('verse')))||track.cues[0];
   let position=line.start, current=null, playing=false, looping=false, trilogy=false, frame;
@@ -111,6 +111,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     url.searchParams.delete(track.reel?'clip':'reel');
     url.searchParams.set(track.reel?'reel':'clip',track.reel?.key||track.id);
     url.searchParams.delete('verse');
+    if(tab==='Review')url.searchParams.set('mode','review');
+    else url.searchParams.delete('mode');
     history.replaceState(null,'',url);
   }
   const bookmark=()=>track.reel?.key||track.id;
@@ -159,6 +161,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const next=Q.cueAt(track,position);
     if(next===current) return;
     current=next;
+    if(state.last!==track.id){state.last=track.id;save();}
     $('qText').textContent=current.ar;
     $('qVerse').className=current.ar.length>96?'long':current.ar.length>48?'medium':'';
     $('qHint').textContent=studyHint(current);
@@ -419,7 +422,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('qLibrary').onclick=()=>library(track.kind==='surah'?'all':'daily');
   $('qTitle').onclick=()=>track.reel&&track.kind==='surah'?$('qWhole').click():$('qLibrary').click();
   $('qBed').addEventListener('click',bringPlayer);
-  let tab='Learn',selected=Q.motifs[0],aux=null,context=0;
+  let tab=query.get('mode')==='review'?'Review':'Learn',selected=Q.motifs[0],aux=null,context=0;
   function stopAux(){
     if(aux){voice.stop();aux.innerHTML=icon('play');aux.setAttribute('aria-pressed',false);aux=null;}
   }
@@ -450,7 +453,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(const name of ['Learn','Follow','Review']){
       const b=$('q'+name);
       b.setAttribute('aria-pressed',activeTab===name);
-      b.onclick=()=>{tab=name;renderTab();};
+      b.onclick=()=>{
+        tab=name;
+        const url=new URL(location.href);
+        if(name==='Review')url.searchParams.set('mode','review');
+        else url.searchParams.delete('mode');
+        history.replaceState(null,'',url);
+        renderTab();
+      };
     }
     const body=$('qBody');
     const address=track.kind==='surah'?'https://quran.com/'+track.id:'https://opendua.org/dua/'+track.slug;
@@ -601,4 +611,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   syncTrack();
   showStatus();
   if(!query.has('verse'))syncUrl();
+  if(query.get('mode')==='saved')library('saved');
+  if(requested||query.has('clip'))remember();
+  if(tab==='Review')$('qReview').scrollIntoView({block:'center'});
 });

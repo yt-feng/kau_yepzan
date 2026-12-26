@@ -4,3 +4,5 @@ docs/*.xlsx
 docs/~$*
 media-resolver/.vercel/
 .artifacts/
+
+.github/qa/node_modules/

@@ -1,0 +1,106 @@
+/* The shared progress strip keeps the whole row as a single touch target. */
+[data-journey] {background:#f3f1ea; border-block-end:1px solid var(--line)}
+.jt-bar,.jt-dialog {font:500 14px/1.45 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+.jt-bar,.jt-bar>span,.jt-dialog :is(form,.jt-today,.jt-days,.jt-days h3,.jt-actions) {display:flex;align-items:center}
+.jt-bar {margin-inline:auto;width:min(88%,1200px);height:42px;gap:clamp(16px,2.6vw,34px);font-size:13px;font-weight:650;white-space:nowrap}
+.jt-bar:focus-visible {outline-offset:-2px}
+.jt-bar>span {gap:7px}
+.jt-fire {color:var(--red);flex:none;width:17px;height:19px}
+.jt-bar .jt-daily {margin-inline-start:auto;gap:12px}
+.jt-daily .icon {color:var(--green);stroke-width:3}
+.jt-bar .icon {width:15px;height:15px}
+.jt-bar .jt-open {border-inline-start:1px solid #ccc9bf;padding-inline-start:18px;gap:5px}
+.jt-bar:hover .jt-open,.jt-bar:active {color:var(--red)}
+.jt-bar progress {width:clamp(66px,11vw,155px);height:6px;background:#dcd9ce;accent-color:var(--red);border:0;border-radius:8px;overflow:hidden;appearance:none}
+.jt-bar progress::-webkit-progress-bar {background:#dcd9ce}
+.jt-bar progress::-webkit-progress-value {background:var(--red);border-radius:8px}
+.jt-bar progress::-moz-progress-bar {background:var(--red)}
+.jt-dialog {--pad:26px;border:0;border-radius:22px;padding:0;width:min(94vw,490px);max-width:none;max-height:min(92dvh,850px);box-shadow:0 20px 75px #14171044;background:var(--paper);overscroll-behavior:contain}
+.jt-dialog::backdrop {background:#19191680;backdrop-filter:blur(3px)}
+body:has(.jt-dialog[open]) {overflow:hidden}
+.jt-dialog section {padding:0 var(--pad) 16px}
+.jt-dialog form {position:sticky;top:0;justify-content:space-between;padding-block:11px 9px;background:var(--paper);z-index:2}
+.jt-dialog h2 {font-size:31px}
+.jt-dialog h3,.jt-dialog legend {font:700 16px/1.4 var(--sans);letter-spacing:normal}
+.jt-dialog form button {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);font:400 25px/1 var(--sans)}
+.jt-dialog p,.jt-days>span {color:var(--muted);font-size:13px;line-height:1.5}
+.jt-dialog p {margin-block-start:7px}
+.jt-today {gap:17px;background:var(--ink);padding:16px;border-radius:16px;color:white}
+.jt-ring {display:grid;place-items:center;height:80px;width:80px;flex:none;border-radius:50%;background:conic-gradient(#ff8668 var(--jt-fill),#ffffff35 0)}
+.jt-ring strong {display:grid;place-items:center;width:68px;height:68px;border-radius:inherit;background:var(--ink);font-size:17px}
+.jt-today>div>span {font-size:12px;color:#e0e3da}
+.jt-dialog .jt-today h3 {font-size:21px}
+.jt-dialog .jt-today p {color:#f3f1ea;margin-block-start:2px}
+.jt-dialog fieldset {border:0;padding:0;min-width:0;margin:17px 0 0}
+.jt-dialog legend {padding:0}
+.jt-goals,.jt-links,.jt-calendar {display:grid;gap:8px;margin-block-start:9px}
+.jt-goals {grid-template-columns:repeat(4,1fr)}
+.jt-goals label {position:relative;cursor:pointer}
+.jt-goals input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.jt-goals label>span,.jt-links a,.jt-actions button {border:1px solid var(--line);border-radius:12px;background:#fff}
+.jt-goals label>span {display:block;padding:5px 1px;text-align:center;font-weight:700;font-size:17px}
+.jt-goals small {display:block;font-size:12px;font-weight:550;color:var(--muted)}
+.jt-goals input:checked+span {background:#fce8df;color:#9e2916;border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.jt-goals input:checked+span small {color:inherit}
+.jt-goals input:focus-visible+span {outline:3px solid #21718f;outline-offset:2px}
+.jt-days,.jt-pane>h3 {margin-block-start:18px}
+.jt-days {justify-content:space-between}
+.jt-days h3 {gap:6px}
+.jt-calendar {grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}
+.jt-calendar time {display:grid;justify-items:center;gap:5px;color:var(--muted);font-size:12px}
+.jt-calendar b {display:grid;place-items:center;color:var(--ink);background:var(--soft);border-radius:50%;width:32px;height:32px;font-size:14px}
+.jt-calendar .is-done b {background:var(--green);color:white}
+.jt-calendar [aria-current] b {outline:2px solid var(--red);outline-offset:2px}
+.jt-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+.jt-links a {display:flex;align-items:center;gap:4px;padding:10px 12px;flex-wrap:wrap}
+.jt-links bdi {margin-inline-start:auto;font-size:12px;color:var(--muted)}
+.jt-links span {display:flex;align-items:center;gap:5px;color:var(--red);font-size:13px;font-weight:650;width:100%}
+.jt-links .icon {width:15px;height:15px}
+.jt-dialog .jt-local {margin-block-start:18px}
+.jt-dialog summary {cursor:pointer;min-height:42px;padding-block:10px;font-weight:650;color:var(--red)}
+.jt-dialog details>p:first-of-type {margin:0}
+.jt-actions {gap:10px;margin-block-start:12px}
+.jt-actions button {flex:1;min-height:44px;padding:7px;font-weight:650}
+.jt-actions [data-merge] {color:white;background:var(--red);border-color:var(--red)}
+.jt-dialog [role="status"] {color:var(--ink);font-weight:700}
+.jt-dialog [role="status"]:empty {display:none}
+.jt-dialog :is(button,summary,a,label) {scroll-margin-top:78px;scroll-margin-bottom:12px}
+@media (hover:hover) {
+  .jt-dialog :is(.jt-links a:hover,.jt-actions button:hover,.jt-goals input:hover+span) {border-color:var(--red)}
+  .jt-dialog form button:hover {background:var(--line)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .jt-dialog[open] {animation:jt-show .22s cubic-bezier(.2,.8,.2,1)}
+  .jt-goals label>span,.jt-dialog :is(a,button) {transition:background-color .18s,transform .18s,border-color .18s}
+  .jt-goals input:active+span,.jt-dialog :is(a,button):active {transform:scale(.97)}
+  .jt-bar:hover .jt-fire {transform:rotate(-9deg)}
+  .jt-fire {transition:transform .16s}
+  @keyframes jt-show {from {opacity:0;transform:translateY(12px)}}
+}
+@media (prefers-reduced-motion:reduce) {.journey-toast {animation:none}}
+@media (max-width:700px) {
+  .jt-bar {width:92%;gap:14px;font-size:13px}
+  .jt-bar .jt-open {padding-inline-start:10px}
+  .jt-open span {display:none}
+}
+@media (max-width:500px) {
+  .jt-bar {gap:10px}
+  .jt-bar .jt-daily {gap:6px}
+  .jt-bar .jt-open {padding:0;border:0}
+  .jt-daily span {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .jt-bar progress {width:clamp(35px,14vw,65px)}
+  .jt-dialog {--pad:17px;border-radius:18px}
+  .jt-dialog h2 {font-size:27px}
+  .jt-today {padding:13px 12px;gap:12px}
+  .jt-ring {width:72px;height:72px}
+  .jt-ring strong {width:60px;height:60px;font-size:15px}
+  .jt-dialog .jt-today h3 {font-size:18px}
+  .jt-links a {padding:9px}
+}
+@media (max-width:375px) {
+  .jt-bar progress,.jt-daily .icon {display:none}
+  .jt-bar,.jt-bar>span {gap:6px}
+  .jt-dialog {--pad:13px}
+  .jt-links a {font-size:13px}
+  .jt-calendar b {height:28px;width:28px}
+}

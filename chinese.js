@@ -12,78 +12,134 @@ window.startChinese = function () {
   const topic=id=>topics[P.topics.indexOf(id)];
   const captionName=tr('Subtitles','辅助字幕','الترجمة');
   const captionCopy=['العربية','English','العربية + English',tr('Off','关闭','إيقاف')];
+  const pinyin=tr('Pinyin','拼音','بينين');
+  const label=tr('Chinese in Arabic','阿语学中文','الصينية بالعربية');
+  const browse=tr('Library','选片','المكتبة');
+  const hear=tr('Hear the phrase','听重点句','استمع للعبارة');
+  const loopText=tr('Repeat phrase','循环听','كرّر العبارة');
+  const replay=tr('Replay','重播','إعادة');
+  const practice=tr('Practice','练一练','تدرّب');
+  const follow=tr('Line by line','逐句听','جملة بجملة');
+  const showPrefs=tr('Tune my feed','调整推荐','ضبط الاقتراحات');
+  const full=tr('Full screen','全屏','ملء الشاشة');
+  const glyph={
+    mute:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/>',
+    rewind:'<path d="M4 4v6h6M4 10a8 8 0 1 1 .8 6"/>',
+    expand:'<path d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/>',
+    pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+    tune:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',
+    loop:'<path d="M3 11V9a3 3 0 0 1 3-3h13l-3-3m3 3-3 3M21 13v2a3 3 0 0 1-3 3H5l3 3m-3-3 3-3"/>',
+    close:'<path d="m6 6 12 12M6 18 18 6"/>',
+    list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>'
+  };
+  const symbol=name=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${glyph[name]}</svg>`;
+  const choice=(values,fn)=>values.map((k,i)=>`<option value="${k}">${fn(k,i)}</option>`).join('');
+  const seconds=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const line=(l,s)=>`<span dir="${l==='ar'?'rtl':'ltr'}" lang="${l}">${esc(s)}</span>`;
+  const subtitle=cue=>P.lines(cue,state.captions).map(([l,s])=>line(l,s)).join('');
+  const media=(item,ext)=>'assets/chinese/'+item.id+'.'+ext;
   let storage;
   try {storage=window.localStorage;} catch { /* Optional. */ }
   let state=P.read(storage,lang);
-  // A shared link can demonstrate a specific subtitle without overwriting a saved choice.
-  let preferred=state.captions;
-  let preview=P.captions.includes(params.get('cc'));
+  // A shared caption preview does not overwrite the viewer's saved preference.
+  let preferred=state.captions, preview=P.captions.includes(params.get('cc'));
   if(preview)state.captions=params.get('cc');
+  const freshPrefs=C.FOCUS.includes(params.get('focus'))||P.topics.includes(params.get('topic'));
+  if(C.FOCUS.includes(params.get('focus')))state.focus=params.get('focus');
+  if(P.topics.includes(params.get('topic')))state.topics=[params.get('topic')];
+  params.delete('focus');params.delete('topic');
   let review=params.get('mode')==='review', queue=[], index=0, asking=false, dirty=false;
-  let lastCue, audio, toastTimer, attempted=false, hintUsed=false;
+  let lastCue, audio, toastTimer, attempted=false, hintUsed=false, track, dueTimer;
+  let looping=false, videoId='', priorFeed=null, playRequest=0;
+  let resumePoint=history.state?.zhQueue?.active===location.hash.slice(1)?history.state.zhQueue:null;
   const active=()=>queue[index];
-  const choice=(values,fn)=>values.map((k,i)=>`<option value="${k}">${fn(k,i)}</option>`).join('');
-  const seconds=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-  const stepLabel=tr('Practice this phrase','练这句话','تدرّب على العبارة');
-  const hear=tr('Hear the phrase','听重点句','استمع للعبارة');
-  const label=tr('Chinese in Arabic','阿语学中文','تعلّم الصينية بالعربية');
-  const line=(l,s)=>`<span dir="${l==='ar'?'rtl':'ltr'}" lang="${l}">${esc(s)}</span>`;
-  const subtitle=cue=>P.lines(cue,state.captions).map(([l,s])=>line(l,s)).join('');
   function hint(message) {
     $('zhToast').textContent=message;
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>$('zhToast').textContent='',2400);
+    toastTimer=setTimeout(()=>$('zhToast').textContent='',2200);
   }
-  function save() { if(!P.save(storage,preview?{...state,captions:preferred}:state)) $('zhLocal').textContent=c.storageError; }
+  function save() {
+    if(!P.save(storage,preview?{...state,captions:preferred}:state)) $('zhLocal').textContent=c.storageError;
+  }
+
   root.innerHTML=`
-    <header class="zh-heading"><h1>${label}</h1>
+    <header class="zh-heading">
+      <h1>${label}</h1>
       <nav aria-label="${label}">
         <button id="zhFeed">${c.discover}</button>
-        <button id="zhReview">${c.review} <span id="zhDue"></span></button>
-        <a href="index.html#conversations">${tr('Dialogues','情景对话','المحادثات')} ${icon('arrow')}</a>
+        <button id="zhReview">${c.review}<span id="zhDue"></span></button>
+        <button data-do="library" aria-label="${browse}" title="${browse}">${symbol('list')}<span>${browse}</span></button>
+        <button data-do="prefs" aria-label="${showPrefs}" title="${showPrefs}">${symbol('tune')}<span>${showPrefs}</span></button>
       </nav>
     </header>
-    <div class="zh-controls">
-      <label>${goals.label}<select id="zhFocus">${choice(C.FOCUS,goals.goal)}</select></label>
-      <label>${tr('Interest','感兴趣的主题','اهتمامك')}<select id="zhInterest"><option value="">${c.anyTopic}</option>${choice(P.topics,topic)}</select></label>
-      <label>${c.levelLabel}<select id="zhLevel">${choice([1,2,3],(v,i)=>c.levels[i])}</select></label>
-      <label class="zh-cc">${captionName}<select id="zhCaptions" dir="auto">${choice(P.captions,(_,i)=>captionCopy[i])}</select></label>
-    </div>
     <div class="zh-layout">
       <section id="zhStage" aria-label="${c.discover}">
         <div class="zh-film">
-          <video id="zhFilm" playsinline controls preload="metadata" dir="ltr"></video>
-          <div class="zh-shortcuts">
-            <button data-do="test">${icon('check')}${tr('Quiz','小测','اختبار')}</button>
-            <button data-do="hear">${icon('sound')}${tr('Listen','听重点','استمع')}</button>
-            <button data-do="next">${icon('arrow')}${tr('Next','下一条','التالي')}</button>
+          <div class="zh-picture">
+            <img id="zhBackdrop" alt="" aria-hidden="true">
+            <video id="zhFilm" playsinline muted preload="auto" dir="ltr"></video>
+            <button id="zhToggle" data-do="play" aria-label="${c.play}" tabindex="-1"></button>
+            <div class="zh-top">
+              <button id="zhSound" data-do="mute"></button>
+              <label class="zh-caption-switch"><bdi id="zhCC" dir="ltr"></bdi>${icon('down')}
+                <select id="zhCaptions" dir="auto" aria-label="${captionName}">${choice(P.captions,(_,i)=>captionCopy[i])}</select>
+              </label>
+            </div>
+            <div class="zh-player" dir="ltr">
+              <button data-do="play" id="zhPlay"></button>
+              <input id="zhTime" type="range" min="0" value="0" step="0.01" aria-label="${c.seek}">
+              <bdi id="zhClock"></bdi>
+              <button id="zhSpeed" data-do="speed" title="${c.speed}"></button>
+              <button data-do="full" id="zhFull" aria-label="${full}">${symbol('expand')}</button>
+            </div>
+            <button id="zhVideoTest" class="button button-primary" data-do="practice-now" hidden>${practice} ${icon('arrow')}</button>
+            <div id="zhError" hidden>
+              <p role="status">${c.unavailable}</p>
+              <button data-do="retry">${symbol('rewind')} ${c.reload}</button>
+              <button data-do="practice-now">${tr('Practice without video','继续无视频练习','تدرّب من دون فيديو')}</button>
+            </div>
           </div>
           <div id="zhCaptionsLive" dir="auto"></div>
-          <p id="zhError" role="status" hidden>${c.unavailable} <button data-do="retry">${c.reload}</button></p>
         </div>
         <div class="zh-page">
-          <button data-do="prev" aria-label="${c.previous}" title="${c.previous} (↑)">${icon('back')}</button>
+          <button data-do="prev" aria-label="${c.previous}" title="${c.previous} (↑)">${icon('down')}</button>
           <bdi id="zhPosition" dir="ltr"></bdi>
-          <button data-do="next" aria-label="${c.next}" title="${c.next} (↓)">${icon('arrow')}</button>
+          <button data-do="next" aria-label="${c.next}" title="${c.next} (↓)">${icon('down')}</button>
         </div>
       </section>
       <section id="zhPractice"></section>
-      <aside id="zhShelf">
-        <div class="zh-library"><h2>${tr('For you','为你推荐','مقترحات لك')}</h2><span id="zhCount"></span></div>
-        <label class="zh-filter"><input type="checkbox" id="zhSaved"> ${c.savedOnly}</label>
-        <div id="zhList"></div>
-      </aside>
     </div>
-    <div class="zh-bottom"><span id="zhProgress"></span><span id="zhLocal">${c.storage}</span></div>
+    <div class="zh-bottom"><a href="index.html#conversations">${icon('book')}${tr('Practice a dialogue','练情景对话','تدرّب على محادثة')} ${icon('arrow')}</a>
+      <span id="zhProgress"></span><small id="zhLocal">${c.storage}</small></div>
+    <dialog id="zhPrefs" aria-labelledby="zhPrefTitle">
+      <header><h2 id="zhPrefTitle">${showPrefs}</h2><button data-do="close" aria-label="${c.close}">${symbol('close')}</button></header>
+      <p>${c.prefLead}</p>
+      <label>${goals.label}<select id="zhFocus">${choice(C.FOCUS,goals.goal)}</select></label>
+      <label>${tr('Interest','感兴趣的主题','اهتمامك')}<select id="zhInterest"><option value="">${c.anyTopic}</option>${choice(P.topics,topic)}</select></label>
+      <label>${c.levelLabel}<select id="zhLevel">${choice([1,2,3],(v,i)=>c.levels[i])}</select></label>
+      <button data-do="apply" class="button button-primary">${c.savePrefs} ${icon('arrow')}</button>
+    </dialog>
+    <dialog id="zhShelf" aria-labelledby="zhLibraryTitle">
+      <header><h2 id="zhLibraryTitle">${c.library}</h2><button data-do="close" aria-label="${c.close}">${symbol('close')}</button></header>
+      <input id="zhFind" type="search" dir="auto" aria-label="${c.search}" placeholder="${tr('Search Chinese, pinyin, English or Arabic','搜索中文、拼音、英语或阿语','ابحث بالصينية أو البينين أو الإنجليزية أو العربية')}">
+      <div class="zh-filter"><label><input type="checkbox" id="zhSaved"> ${c.savedOnly}</label><bdi id="zhCount" dir="ltr"></bdi></div>
+      <div id="zhList"></div>
+    </dialog>
     <div id="zhToast" role="status"></div>`;
-  const film=$('zhFilm'), panel=$('zhPractice'), cap=$('zhCaptionsLive');
+  const film=$('zhFilm'), panel=$('zhPractice'), cap=$('zhCaptionsLive'), slider=$('zhTime');
+  const prefs=$('zhPrefs'), shelf=$('zhShelf');
+  $('zhFull').hidden=!film.requestFullscreen&&!film.webkitEnterFullscreen;
   function sync() {
     $('zhFocus').value=state.focus;
     $('zhInterest').value=state.topics.length===1 ? state.topics[0] : '';
     $('zhLevel').value=state.level;
     $('zhCaptions').value=state.captions;
+    $('zhCC').textContent=({ar:'CC · AR',en:'CC · EN',both:'CC · AR/EN',off:'CC'})[state.captions];
+    $('zhCC').classList.toggle('cc-off',state.captions==='off');
+    $('zhCaptions').title=captionName;
+    $('zhSpeed').textContent=state.rate+'×';
+    $('zhSpeed').setAttribute('aria-label',c.speed+' '+state.rate+'×');
   }
-  let dueTimer;
   function updateProgress() {
     clearTimeout(dueTimer);
     const now=Date.now();
@@ -98,7 +154,7 @@ window.startChinese = function () {
   }
   function updateCaptions(force=false) {
     const item=active();
-    if(!item || asking) return;
+    if(!item || asking || review) return;
     const cue=P.cueAt(item,film.currentTime);
     if(!force && cue===lastCue) return;
     cap.innerHTML=subtitle(cue);
@@ -106,9 +162,8 @@ window.startChinese = function () {
     lastCue=cue;
     panel.querySelectorAll('[data-seek]').forEach(b=>b.classList.toggle('at-cue',Number(b.dataset.seek)===cue?.[0]));
   }
-  // Keep captions outside the image so they don't cover the creator's own text.
-  // A native text track takes over in the system fullscreen player.
-  let track;
+  // Text below the portrait never covers the original captions. Use a native
+  // track when the player leaves the page for the system full-screen view.
   function nativeCaptions() {
     if(!film.addTextTrack || !window.VTTCue || review || !active())return;
     if(!track)track=film.addTextTrack('subtitles',captionName);
@@ -120,44 +175,120 @@ window.startChinese = function () {
     }
     if(document.fullscreenElement===film||film.webkitDisplayingFullscreen) track.mode='showing';
   }
-  film.addEventListener('webkitbeginfullscreen',()=>{if(track)track.mode='showing';});
-  film.addEventListener('webkitendfullscreen',()=>{if(track)track.mode='hidden';});
-  document.addEventListener('fullscreenchange',()=>{
-    if(track)track.mode=document.fullscreenElement===film?'showing':'hidden';
-  });
-  function stop() { film.pause();audio?.pause(); }
-  film.onplay=()=>{
+  function fullscreen(on) {
+    film.controls=on;
+    if(track)track.mode=on?'showing':'hidden';
+  }
+  film.addEventListener('webkitbeginfullscreen',()=>fullscreen(true));
+  film.addEventListener('webkitendfullscreen',()=>fullscreen(false));
+  document.addEventListener('fullscreenchange',()=>fullscreen(document.fullscreenElement===film));
+  function showControls() {
+    const action=film.ended?replay:film.paused?c.play:c.pause;
+    const mark=film.ended?symbol('rewind'):film.paused?icon('play'):symbol('pause');
+    $('zhToggle').innerHTML=film.paused?`<span>${mark}</span>`:'';
+    $('zhPlay').innerHTML=mark;
+    for(const id of ['zhToggle','zhPlay'])$(id).setAttribute('aria-label',action);
+    $('zhSound').setAttribute('aria-label',film.muted?c.mute:c.sound);
+    $('zhSound').innerHTML=film.muted?symbol('mute')+c.mute:icon('sound');
+  }
+  function stopAudio() {
     audio?.pause();
-    const filmBox=$('zhStage').getBoundingClientRect();
-    if(filmBox.bottom>innerHeight || filmBox.top<0) $('zhStage').scrollIntoView({block:'start'});
-  };
+    audio=null;looping=false;
+    panel.querySelector('[data-do=loop]')?.setAttribute('aria-pressed','false');
+    panel.querySelector('[data-do=hear]')?.classList.remove('is-playing');
+  }
+  function stop() { ++playRequest;film.pause();stopAudio(); }
+  async function play() {
+    if(asking||review||document.hidden||document.querySelector('dialog[open]'))return;
+    const key=++playRequest;
+    stopAudio();
+    try { await film.play(); }
+    catch(err) {
+      if(key!==playRequest)return;
+      // Autoplay may be restricted on a new visit, even after a previous unmute.
+      if(err.name==='NotAllowedError'&&!film.muted) {
+        film.muted=true;
+        try {await film.play();}catch { /* The tap target stays available. */ }
+      }
+    }
+    if(key===playRequest)showControls();
+  }
+  function seek(t) {
+    film.currentTime=t;
+    updateCaptions(true);
+  }
+  function updateTime() {
+    const time=film.currentTime;
+    const duration=Number.isFinite(film.duration)?film.duration:active()?.seconds||1;
+    slider.max=duration;slider.value=time;
+    slider.style.setProperty('--elapsed',100*time/duration+'%');
+    slider.setAttribute('aria-valuetext',seconds(time)+' / '+seconds(duration));
+    $('zhClock').textContent=seconds(time)+' / '+seconds(duration);
+  }
+  slider.oninput=()=>seek(Number(slider.value));
+  film.onplay=()=>{stopAudio();showControls();};
+  film.onpause=film.onvolumechange=showControls;
+  film.onended=()=>{showControls();$('zhVideoTest').hidden=false;};
+  film.onplaying=()=>{$('zhVideoTest').hidden=$('zhError').hidden=true;};
+  film.onseeking=()=>{$('zhVideoTest').hidden=true;};
   film.ontimeupdate=()=>{
-    updateCaptions();
-    if(!asking && active() && !document.hidden && !film.paused && film.currentTime>film.duration*.8 && !state.completed[active().id]){
-      state.completed[active().id]={at:Date.now(),date:C.day()};
-      dirty=true;
-      save();
+    if(asking||review||!active())return;
+    updateTime();updateCaptions();
+    if(!document.hidden&&!state.completed[active().id]&&film.duration>0){
+      let watched=0;
+      const played=film.played;
+      for(let i=0;i<played.length;i++)watched+=played.end(i)-played.start(i);
+      if(watched>=film.duration*.8){
+        state.completed[active().id]={at:Date.now(),date:C.day()};
+        dirty=true;
+        save();
+      }
     }
   };
-  film.onseeked=()=>updateCaptions(true);
-  film.onloadedmetadata=()=>{nativeCaptions();updateCaptions(true);};
-  film.onerror=()=>{if(film.hasAttribute('src'))$('zhError').hidden=false;};
-  function hearPhrase() {
+  film.onseeked=()=>{updateTime();updateCaptions(true);};
+  film.onloadedmetadata=()=>{
+    film.playbackRate=state.rate;
+    if(resumePoint?.active===videoId && Number.isFinite(resumePoint.at) && resumePoint.at>0 && resumePoint.at<film.duration-1) {
+      film.currentTime=resumePoint.at;
+    }
+    resumePoint=null;
+    nativeCaptions();updateTime();updateCaptions(true);
+  };
+  film.onerror=()=>{
+    if(!film.hasAttribute('src'))return;
+    $('zhVideoTest').hidden=true;
+    $('zhError').hidden=false;
+    showControls();
+  };
+  function hearPhrase(repeat=false) {
+    const cancel=repeat&&looping;
     stop();
-    const take=new Audio('assets/chinese/'+active().id+'.mp3');
-    audio=take;
-    take.play().catch(()=>{if(audio===take)hint(c.unavailable);});
+    if(cancel)return;
+    const take=new Audio(media(active(),'mp3'));
+    audio=take;looping=repeat;
+    take.playbackRate=state.rate;
+    take.loop=repeat;
+    panel.querySelector('[data-do=loop]')?.setAttribute('aria-pressed',String(repeat));
+    panel.querySelector('[data-do=hear]')?.classList.add('is-playing');
+    take.onended=()=>{if(audio===take)stopAudio();};
+    take.play().catch(()=>{if(audio===take){stopAudio();hint(c.sampleError);}});
   }
   function renderList() {
-    const items=queue.filter(item=>!$('zhSaved').checked || state.favorites[item.id]);
+    const items=(review?C.rank(source,state):queue).filter(item=>(!$('zhSaved').checked || state.favorites[item.id]) && P.matches(item,$('zhFind').value));
     $('zhCount').textContent=items.length+' / '+source.length;
     const list=$('zhList');
+    const translated=state.captions==='en'||state.captions==='ar'?state.captions:lang==='ar'?'ar':'en';
+    const empty=$('zhSaved').checked && !Object.keys(state.favorites).length
+      ?tr('Use the bookmark to save a phrase for review.','点句子旁的收藏按钮，方便以后复习。','احفظ العبارة باستخدام رمز الإشارة المرجعية لتراجعها لاحقًا.')
+      :c.noMatch;
     list.innerHTML=items.map(item=>`
       <button data-video="${item.id}" aria-current="${item===active()}">
         <img loading="lazy" src="assets/chinese/${item.id}.jpg" width="42" height="54" alt="">
-        <span><strong lang="zh" dir="ltr">${esc(item.zh)}</strong><small>${topic(item.topic)} · ${c.levels[item.level-1]}</small></span>
+        <span><strong lang="zh" dir="ltr">${esc(item.zh)}</strong>
+          <small>${line(translated,item[translated])}</small>
+          <small>${topic(item.topic)} · ${c.levels[item.level-1]}</small></span>
         <small dir="ltr">${state.answers[item.id]?.correct?'✓ ':''}${seconds(item.seconds)}</small>
-      </button>`).join('') || `<p>${c.noMatch}</p>`;
+      </button>`).join('') || `<p>${empty}</p><button class="text-link" data-do="clear">${c.clear}</button>`;
     const btn=list.querySelector('[aria-current=true]');
     if(btn && btn.offsetWidth) {
       const pos=btn.getBoundingClientRect(), rect=list.getBoundingClientRect();
@@ -169,27 +300,34 @@ window.startChinese = function () {
     const liked=!!state.likes[item.id], saved=!!state.favorites[item.id];
     const translation=state.captions==='both'?line('en',item.en)+line('ar',item.ar):
       state.captions==='off'?'':line(state.captions,item[state.captions]);
-    panel.innerHTML=`<div class="zh-why">${goals.reason(item,state,topic)}</div>
+    const expanded=$('zhScript')?.open;
+    panel.innerHTML=`<div class="zh-why">${topic(item.topic)} · ${c.levels[item.level-1]}</div>
+      <div class="zh-summary"><div>
       <div class="zh-word"><h2 lang="zh" dir="ltr">${esc(item.zh)}</h2>
+      <button data-do="hear" class="zh-say" aria-label="${hear}" title="${hear}">${icon('sound')}</button>
       <button data-do="save" title="${saved?c.savedButton:c.save}" aria-label="${saved?c.savedButton:c.save}" aria-pressed="${saved}">${icon('bookmark')}</button></div>
       <div class="zh-pinyin"><button data-do="pinyin" aria-pressed="${state.pinyin}">${tr('Pinyin','拼音','بينين')}</button>${state.pinyin?line('zh-Latn',item.pinyin):''}</div>
-      <div class="zh-translation">${translation}</div>
-      <div class="zh-actions"><button class="button button-primary" data-do="test">${stepLabel} ${icon('arrow')}</button>
-        <button class="button button-secondary" data-do="hear">${icon('sound')} ${hear}</button></div>
+      <div class="zh-translation">${translation}</div></div>
+      <div class="zh-actions"><button class="button button-primary" data-do="test">${practice} ${icon('arrow')}</button>
+        <button class="zh-repeat" data-do="loop" aria-pressed="${looping}">${symbol('loop')} ${loopText}</button></div></div>
+      <details id="zhScript" ${expanded?'open':''}><summary>${follow} ${icon('down')}</summary>
+        <div>${item.cues.map(cue=>`<button data-seek="${cue[0]}"><bdi dir="ltr">${seconds(cue[0])}</bdi><span>${state.captions==='off'?line('zh',cue[2]):subtitle(cue)}</span></button>`).join('')}</div>
+        <small class="zh-burned">${tr('The CC menu changes the study subtitles. Text in the original video remains visible.','可切换的是教学字幕，原画面中的文字会保留。','يمكن تغيير ترجمة الدرس. تبقى الكتابة الموجودة داخل الفيديو الأصلي ظاهرة.')}</small>
+      </details>
+      <div class="zh-reason">${tr('Recommended for','推荐理由','نقترحه لك بناءً على')} ${goals.reason(item,state,topic)}</div>
       <div class="zh-by"><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${esc(item.creator)} ↗</bdi></a>
         <span>${tr('Arabic + Mandarin','阿语 + 中文原声','العربية والصينية')}</span></div>
       <div class="zh-tune">
         <button data-do="like" aria-pressed="${liked}">${liked?'✓':'+'} ${c.like}</button>
         <button data-do="less">− ${c.less}</button>
       </div>
-      <details id="zhScript"><summary>${tr('Follow along','逐句听','استمع جملة بجملة')}</summary>
-        <div>${item.cues.map(cue=>`<button data-seek="${cue[0]}"><bdi dir="ltr">${seconds(cue[0])}</bdi><span>${state.captions==='off'?line('zh',cue[2]):subtitle(cue)}</span></button>`).join('')}</div>
-      </details>
-      <small class="zh-burned">${tr('These are study subtitles. Text in the original video stays visible.','可切换的是教学字幕，原视频画面中的文字会保留。','يمكن تغيير ترجمة الدرس. تبقى الكتابة الموجودة داخل الفيديو الأصلي ظاهرة.')}</small>`;
+      `;
+    updateCaptions(true);
   }
   function quiz() {
     stop();
     asking=true;
+    $('zhStage').hidden=$('zhShelf').hidden=true;
     attempted=hintUsed=false;
     root.classList.add('zh-testing');
     const item=active();
@@ -207,7 +345,7 @@ window.startChinese = function () {
       <div class="zh-pinyin"><button data-do="quiz-pinyin" aria-pressed="${!review && state.pinyin}">${tr('Pinyin','拼音','بينين')}</button></div>
       <div class="zh-answers">${C.questionChoices(item).map(({index:i,text})=>`<button data-answer="${i}" dir="ltr" lang="zh">${esc(text)}<small lang="zh-Latn" ${!review && state.pinyin?'':'hidden'}>${esc(item.readings[i])}</small></button>`).join('')}</div>
       <div id="zhResult" role="status"></div>
-      <div class="zh-actions"><button data-do="next" class="button button-primary" hidden>${index===queue.length-1?c.recallFinish:review?c.recallNext:c.next} ${icon('arrow')}</button>
+      <div class="zh-actions"><button data-do="next" class="button button-primary" hidden>${review?(index===queue.length-1?c.recallFinish:c.recallNext):c.next} ${icon('arrow')}</button>
       <button class="text-link" data-do="watch">${c.watchAgain}</button></div>`;
     panel.querySelector('h2').focus({preventScroll:true});
     if(listening)hearPhrase();
@@ -230,16 +368,17 @@ window.startChinese = function () {
       const next=panel.querySelector('[data-do=next]');
       next.hidden=false;
       next.focus({preventScroll:true});
-      window.Journey.award('zh',item.id);
+      window.Journey?.award('zh',item.id);
     } else {
       attempted=true;
-      $('zhResult').textContent=c.retry;
+      const i=Number(b.dataset.answer), ar=lang==='ar';
+      $('zhResult').innerHTML=`<b>${c.retry}</b> ${line('zh',item.answers[i])} · ${line(ar?'ar':'en',item.meanings[i][ar?1:0])}`;
     }
     dirty=true;
     save();
     updateProgress();
   }
-  function show(n) {
+  function show(n, auto=true) {
     stop();
     index=n;
     const item=active();
@@ -248,10 +387,11 @@ window.startChinese = function () {
     root.classList.toggle('zh-review',review);
     $('zhReview').setAttribute('aria-pressed',String(review));
     $('zhFeed').setAttribute('aria-pressed',String(!review));
-    $('zhStage').hidden=$('zhShelf').hidden=review;
+    $('zhStage').hidden=shelf.hidden=review;
     if(review)params.set('mode','review');else params.delete('mode');
     const suffix=(params.size?'?'+params:'')+(item?'#'+item.id:'');
-    history.replaceState(null,'',location.pathname+suffix);
+    const zhQueue=review?null:{active:item.id, ids:queue.map(i=>i.id)};
+    history.replaceState({...history.state,zhQueue},'',location.pathname+suffix);
     updateProgress();
     if(!item){
       panel.innerHTML=`<h2 class="zh-prompt">${c.reviewEmpty}</h2><p>${c.reviewLead}</p><button class="button button-primary" data-do="watch">${c.back}</button>`;
@@ -260,88 +400,140 @@ window.startChinese = function () {
     if(review){quiz();return;}
     $('zhPosition').textContent=(index+1)+' / '+queue.length;
     $('zhStage').querySelector('[data-do=prev]').disabled=index===0;
-    for(const button of $('zhStage').querySelectorAll('[data-do=next]')) button.disabled=index===queue.length-1;
     state.activeId=item.id;
     save();
+    const changed=videoId!==item.id;
+    if(changed){
+      videoId=item.id;
+      $('zhError').hidden=$('zhVideoTest').hidden=true;
+      $('zhBackdrop').src=film.poster=media(item,'jpg');
+      film.src=media(item,'mp4');
+      film.setAttribute('aria-label',item.zh+' · '+item.creator);
+      film.muted=state.muted;
+      film.playbackRate=state.rate;
+      lastCue=null;
+    }
     notes();
-    $('zhError').hidden=true;
-    film.poster='assets/chinese/'+item.id+'.jpg';
-    film.src='assets/chinese/'+item.id+'.mp4';
-    film.setAttribute('aria-label',item.zh+' · '+item.creator);
-    cap.hidden=state.captions==='off';
-    cap.innerHTML=subtitle(item.cues[0]);
-    lastCue=null;
     renderList();
+    showControls();updateTime();
+    if(auto)play();
   }
-  function start(mode,id) {
+  function start(mode,id,snapshot) {
+    if(mode && !review)priorFeed={queue,index};
     review=mode;
+    queue=P.order(review?C.review(source,state):C.rank(source,state),id,snapshot);
     dirty=false;
-    queue=review?C.review(source,state):C.rank(source,state);
-    show(Math.max(0,queue.findIndex(i=>i.id===id)));
+    show(Math.max(0,queue.findIndex(item=>item.id===id)), !navigator.connection?.saveData && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   }
-  function step(delta,play=false) {
+  function backToFeed(id) {
+    if(review && priorFeed) {
+      ({queue,index}=priorFeed);priorFeed=null;
+      review=false;dirty=true;
+    }
+    if(review)return start(false,id||state.activeId);
+    show(id?Math.max(0,queue.findIndex(item=>item.id===id)):index);
+  }
+  function step(delta) {
     const n=index+delta;
     if(n<0)return;
-    if(n>=queue.length){start(false);return;}
+    if(n>=queue.length){
+      if(review)backToFeed();
+      else start(false);
+      return;
+    }
     if(!review && delta>0 && dirty) {
       const seen=queue.slice(0,index+1);
       queue=[...seen,...C.rank(source,state).filter(i=>!seen.includes(i))];
       dirty=false;
     }
     show(n);
-    if(play&&!review)film.play().catch(()=>{});
+    if(!review&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      film.animate?.([{transform:'translateY('+(delta*22)+'px)',opacity:.55},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+    }
   }
   function reveal() {
     const target=asking?panel:$('zhStage');
     if(target.getBoundingClientRect().top<0 || target.getBoundingClientRect().top>innerHeight*.55) target.scrollIntoView({block:'start'});
   }
-  $('zhFeed').onclick=()=>start(false);
-  $('zhReview').onclick=()=>start(true);
-  $('zhSaved').onchange=renderList;
-  for(const key of ['zhFocus','zhInterest','zhLevel']){
-    $(key).onchange=()=>{
-      state.focus=$('zhFocus').value;
-      state.topics=$('zhInterest').value?[$('zhInterest').value]:P.topics.slice();
-      if(Number($('zhLevel').value)!==state.level)state.levelSetAt=Date.now();
-      state.level=Number($('zhLevel').value);
-      save();
-      start(false);
-      hint(c.tuned);
-    };
+  $('zhFeed').onclick=()=>{if(review||asking)backToFeed();reveal();};
+  $('zhReview').onclick=()=>{if(!review)start(true);reveal();};
+  $('zhFind').oninput=$('zhSaved').onchange=renderList;
+  function apply() {
+    state.onboarded=true;
+    state.focus=$('zhFocus').value;
+    state.topics=$('zhInterest').value?[$('zhInterest').value]:P.topics.slice();
+    if(Number($('zhLevel').value)!==state.level)state.levelSetAt=Date.now();
+    state.level=Number($('zhLevel').value);
+    save();
+    if(prefs.open)prefs.close();
+    priorFeed=null;
+    start(false);
+    hint(c.tuned);
+    reveal();
   }
+  for(const key of ['zhFocus','zhInterest','zhLevel'])$(key).onchange=()=>{if(!prefs.open)apply();};
   $('zhCaptions').onchange=()=>{
     preview=false;
     params.delete('cc');
     const url=new URL(location.href);
     url.searchParams.delete('cc');
-    history.replaceState(null,'',url);
+    history.replaceState(history.state,'',url);
     state.captions=$('zhCaptions').value;
-    save();
-    if(!review&&!asking) {
-      const open=$('zhScript').open;
-      notes();
-      $('zhScript').open=open;
-      updateCaptions(true);
-      nativeCaptions();
-    }
+    save();sync();
+    if(!review&&!asking) {notes();nativeCaptions();}
   };
+  function openDialog(dialog) {
+    const resume=!film.paused;
+    stop();
+    sync();
+    dialog.hidden=false;
+    dialog.showModal();
+    if(dialog===shelf)renderList();
+    dialog.addEventListener('close',()=>{
+      shelf.hidden=review||asking;
+      if(resume&&!dialog.returnValue)play();
+      dialog.returnValue='';
+    },{once:true});
+  }
+  function toggle() {
+    if(film.paused)play();else stop();
+  }
+  let swallowClickUntil=0;
   root.addEventListener('click',event=>{
     const b=event.target.closest('button');
     if(!b||b.disabled)return;
-    if(b.dataset.video){show(queue.findIndex(i=>i.id===b.dataset.video));reveal();return;}
-    if(b.hasAttribute('data-seek')){
-      film.currentTime=Number(b.dataset.seek);
-      film.play().catch(()=>hint(c.unavailable));
-      reveal();
-      return;
-    }
-    if(b.hasAttribute('data-answer')){answer(b);return;}
     const item=active(), action=b.dataset.do;
+    if(action==='library'||action==='prefs'){openDialog(action==='library'?shelf:prefs);return;}
+    if(action==='apply'){apply();return;}
+    if(action==='clear'){$('zhSaved').checked=false;$('zhFind').value='';renderList();$('zhFind').focus();return;}
+    if(action==='close'){b.closest('dialog').close();return;}
+    if(b.dataset.video){if(shelf.open)shelf.close('selected');backToFeed(b.dataset.video);reveal();return;}
+    if(b.hasAttribute('data-seek')){seek(Number(b.dataset.seek));play();reveal();return;}
+    if(b.hasAttribute('data-answer')){answer(b);return;}
     if(!action)return;
-    if(action==='next'||action==='prev'){step(action==='next'?1:-1,!film.paused);reveal();return;}
-    if(action==='watch'){start(false,item?.id);reveal();return;}
+    if(action==='next'||action==='prev'){step(action==='next'?1:-1);reveal();return;}
+    if(action==='watch'){backToFeed(item?.id);reveal();return;}
     if(!item)return;
-    if(action==='test'){quiz();reveal();}
+    if(action==='play' && performance.now()>swallowClickUntil)toggle();
+    if(action==='mute'){
+      film.muted=!film.muted;
+      state.muted=film.muted;
+      save();showControls();
+      if(!film.muted&&film.paused)play();
+    }
+    if(action==='speed'){
+      const rates=[1,.75,.5,1.25,1.5];
+      state.rate=rates[(rates.indexOf(state.rate)+1)%rates.length];
+      film.playbackRate=state.rate;
+      if(audio)audio.playbackRate=state.rate;
+      save();sync();
+    }
+    if(action==='full'){
+      if(film.requestFullscreen)film.requestFullscreen().catch(()=>hint(c.unavailable));
+      else film.webkitEnterFullscreen?.();
+    }
+    if(action==='loop')hearPhrase(true);
+    if(action==='test'||action==='practice-now'){quiz();reveal();}
     if(action==='quiz-pinyin'){
       const show=b.getAttribute('aria-pressed')!=='true';
       if(show && review)hintUsed=true;
@@ -350,7 +542,7 @@ window.startChinese = function () {
       if(!review){state.pinyin=show;save();}
     }
     if(action==='hear')hearPhrase();
-    if(action==='retry'){film.load();$('zhError').hidden=true;}
+    if(action==='retry'){film.load();$('zhError').hidden=true;play();}
     if(action==='save'||action==='like'||action==='pinyin') {
       if(action==='pinyin') state.pinyin=!state.pinyin;
       else {
@@ -376,36 +568,47 @@ window.startChinese = function () {
     const d=pageStep(e.deltaY*(e.deltaMode?16:1),e.timeStamp,index,queue.length);
     if(d===null)return;
     e.preventDefault();
-    if(d)step(d,!film.paused);
+    if(d)step(d);
   },{passive:false});
   let touch;
-  film.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null;},{passive:true});
-  film.addEventListener('touchend',e=>{
-    if(!touch || document.fullscreenElement || touch.clientY>film.getBoundingClientRect().bottom-58)return;
-    const dy=touch.clientY-e.changedTouches[0].clientY,dx=touch.clientX-e.changedTouches[0].clientX;
-    if(Math.abs(dy)>Math.max(62,Math.abs(dx)*1.5) && index+Math.sign(dy)>=0 && index+Math.sign(dy)<queue.length){
-      step(Math.sign(dy),!film.paused);
-    }
+  const pad=$('zhToggle');
+  pad.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  pad.addEventListener('touchcancel',()=>{touch=null;});
+  pad.addEventListener('touchend',e=>{
+    if(!touch || document.fullscreenElement)return;
+    const end=e.changedTouches[0];
+    const d=P.swipe(end.clientX-touch.clientX,end.clientY-touch.clientY,pad.offsetHeight);
     touch=null;
-  });
+    if(d) {swallowClickUntil=performance.now()+350;step(d);}
+  },{passive:true});
   document.addEventListener('keydown',e=>{
     if(asking||review||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
       document.querySelector('dialog[open]')||e.target.closest?.('select,input,textarea,video'))return;
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){
       e.preventDefault();
-      if(!e.repeat && (e.key==='ArrowUp'||index+1<queue.length))step(e.key==='ArrowUp'?-1:1,!film.paused);
+      if(!e.repeat)step(e.key==='ArrowUp'?-1:1);
     }
+    if(e.key===' '&&!e.target.closest?.('button,summary,a')){e.preventDefault();if(!e.repeat)toggle();}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  window.addEventListener('pagehide',stop);
+  window.addEventListener('pagehide',()=>{
+    stop();
+    const current=history.state?.zhQueue;
+    if(current?.active===videoId && !film.ended) {
+      history.replaceState({...history.state,zhQueue:{...current,at:film.currentTime}},'');
+    }
+  });
   window.addEventListener('pageshow',e=>{
     if(e.persisted&&storage){
       state=P.read(storage,lang);
       preferred=state.captions;
       if(preview)state.captions=params.get('cc');
-      sync();start(review,location.hash.slice(1));
+      sync();start(review,location.hash.slice(1),history.state?.zhQueue);
     }
   });
+  const saved=params.get('mode')==='saved';
   sync();
-  start(review,location.hash.slice(1)||(!review&&!state.answers[state.activeId]?.correct?state.activeId:null));
+  const initial=!freshPrefs&&!review&&!saved?C.plan(source,state,'C02')[0]:null;
+  start(review,location.hash.slice(1)||initial?.item.id,history.state?.zhQueue);
+  if(saved){$('zhSaved').checked=true;openDialog(shelf);}
 };

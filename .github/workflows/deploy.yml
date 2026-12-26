@@ -33,6 +33,14 @@ jobs:
       - name: Check learning catalog and progression
         run: node --test tests/*.test.cjs
 
+      - name: Test the three interfaces and learner journeys
+        env:
+          NODE_PATH: ${{ runner.temp }}/learning-qa/node_modules
+        run: |
+          cp -R .github/qa "$RUNNER_TEMP/learning-qa"
+          npm ci --prefix "$RUNNER_TEMP/learning-qa" --ignore-scripts --no-fund --no-audit
+          node --test tests/*-flows.cjs
+
       - name: Name Pages artifact for this attempt
         id: artifact
         run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"

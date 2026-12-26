@@ -40,85 +40,261 @@
     return;
   }
 
-  let storage, dialog, toast, timer, state;
-  try { storage=root.localStorage; } catch { /* Keep this tab usable. */ }
-  state=read(storage);
-  function save() {
-    try { storage.setItem(KEY,JSON.stringify(state)); }
-    catch { storage=null; }
+  let storage, dialog, toast, timer, midnight;
+  try { storage=root.localStorage; } catch { /* Keep this page usable. */ }
+  let state=read(storage), displayedDay;
+  const summary=()=>({...stats(state),goal:state.goal});
+  const fire='<svg aria-hidden="true" class="jt-fire" viewBox="0 0 24 24"><path fill="currentColor" d="M13 1C9 3 11 9 6 11L5 6C-3 17 6 23 12 23c9 0 14-10 5-17 1 3-1 5-1 5 0-5-1-8-3-10Z"/><path fill="#ffd698" d="M12 12c0 3-5 4-4 7 1 4 8 4 8-1 0-3-3-6-4-6Z"/></svg>';
+  function save(){
+    try{ storage.setItem(KEY,JSON.stringify(state)); }
+    catch{ storage=null; }
+    paint(true);
   }
-  const fire='<svg aria-hidden="true" class="streak-icon" viewBox="0 0 24 24"><path fill="#d55322" d="M13 1C9 3 11 9 6 11L5 6C-3 17 6 23 12 23c9 0 14-10 5-17 1 3-1 5-1 5 0-5-1-8-3-10Z"/><path fill="#ffcf65" d="M12 12c0 3-5 4-4 7 1 4 8 4 8-1 0-3-3-6-4-6Z"/></svg>';
-  function paint() {
-    const {tr,icon}=root.tiktalk;
-    const {xp,streak,today,week,level,counts}=stats(state);
-    const goalLabel=tr('Daily goal','每日目标','الهدف اليومي');
-    const heading=tr('Your progress','我的进度','تقدّمك');
-    const arabicDays=streak===1?'يوم واحد':streak===2?'يومان متتاليان':streak+' '+(streak>=3&&streak<=10?'أيام متتالية':'يومًا متتاليًا');
-    const streakLabel=tr(streak+' day streak','连续学习 '+streak+' 天',arabicDays);
-    const days=week.map(d=>'<i class="'+(d?'met':'')+'"></i>').join('');
-    for (const host of document.querySelectorAll('[data-journey]')) {
-      host.innerHTML=`<button type="button" class="journey-line" aria-haspopup="dialog" title="${heading}">
-        <span>${fire}${streakLabel}</span>
-        <span class="journey-week" aria-hidden="true">${days}</span>
-        <span class="journey-goal"><span>${goalLabel}</span><progress max="${state.goal}" value="${today}"></progress><bdi dir="ltr">${today} / ${state.goal}</bdi></span>
-        <span dir="ltr">${xp} XP</span>${icon('down')}</button>`;
-      host.firstElementChild.onclick=()=>dialog.showModal();
+  function labels(values=summary()){
+    const {tr}=root.tiktalk;
+    const {xp,streak,today,goal}=values;
+    const streakText=streak===0?tr('Start a streak','开始打卡','ابدأ سلسلتك'):
+      tr(streak+'-day streak','已连续 '+streak+' 天',streak===1?'يوم واحد':streak===2?'يومان متتاليان':
+        streak+' '+(streak<=10?'أيام متتالية':'يومًا متتاليًا'));
+    return {streakText,heading:tr('Your progress','学习进度','تقدّمك'),goalText:tr('Daily goal','每日目标','الهدف اليومي'),
+      points:`<bdi dir="ltr">${xp} XP</bdi>`,fraction:`<bdi dir="ltr">${today} / ${goal}</bdi>`};
+  }
+  function bar(){
+    const {icon,tr}=root.tiktalk;
+    const values=summary();
+    const {today,goal,xp}=values;
+    const {streakText,heading,goalText,points,fraction}=labels(values);
+    for(const host of document.querySelectorAll('[data-journey]')){
+      let button=host.querySelector('.jt-bar');
+      if(!button){
+        button=document.createElement('button');
+        button.type='button';
+        button.className='jt-bar';
+        button.title=heading;
+        button.setAttribute('aria-haspopup','dialog');
+        button.onclick=open;
+        host.append(button);
+      }
+      button.setAttribute('aria-label',[heading,streakText,goalText+' '+today+' / '+goal,xp+' XP'].join(' · '));
+      button.innerHTML=`<span class="jt-streak">${fire}${streakText}</span>
+        <span class="jt-daily"><span>${goalText}</span><progress aria-hidden="true" max="${goal}" value="${Math.min(today,goal)}"></progress>${fraction}${today>=goal?icon('check'):''}</span>
+        <span class="jt-total">${points}</span><span class="jt-open"><span>${tr('Progress','进度','التقدّم')}</span>${icon('down')}</span>`;
     }
-    if (!dialog) {
-      dialog=document.createElement('dialog');
-      dialog.className='journey-dialog';
-      dialog.setAttribute('aria-labelledby','journeyHeading');
-      document.body.append(dialog);
-      dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
+  }
+  function courseLinks(counts){
+    const {lang,tr,icon}=root.tiktalk;
+    const names=tr(['Chinese','English','Music','Quran Arabic'],['学中文','学英语','学音乐','古兰经阿语'],['الصينية','الإنجليزية','الموسيقى','لغة القرآن']);
+    return names.map((name,i)=>{
+      const query=new URLSearchParams({lang});
+      let action=tr('Practice','练习','تدرّب');
+      try{
+        if(i<2){
+          const data=JSON.parse(storage.getItem('tiktalk.'+['chinese','learning'][i]+'.v1'));
+          const due=Object.values(data?.answers||{}).filter(a=>a&&(!a.correct||!(a.dueAt>Date.now()))).length;
+          if(due){
+            query.set('mode','review');
+            action=tr('Review '+due,'复习 '+due+' 项','راجع '+due);
+          }
+        }else if(i===2){
+          const recent=JSON.parse(storage.getItem('tiktalk.music.v1'))?.at(-1);
+          const match=/^(lake|path)-(melody|rhythm|ear)-\d$/.exec(recent);
+          if(match){query.set('song',match[1]);query.set('mode',match[2]);}
+        }
+      }catch{ /* Use the standard practice link. */ }
+      const href=['chinese','learn','music','quran'][i]+'.html?'+query.toString().replaceAll('&','&amp;');
+      return `<a href="${href}"><strong>${name}</strong><bdi dir="ltr">${counts[i]*10} XP</bdi><span>${action} ${icon('arrow')}</span></a>`;
+    }).join('');
+  }
+  function calendar(week){
+    const {tr,lang}=root.tiktalk;
+    const now=new Date();
+    const format=opts=>new Intl.DateTimeFormat(lang,{calendar:'gregory',...opts});
+    const short=format({weekday:lang==='ar'?'narrow':'short'});
+    const full=format({weekday:'long',day:'numeric',month:'long'});
+    return week.map((yes,i)=>{
+      const d=new Date(now);
+      d.setDate(now.getDate()+i-6);
+      const label=full.format(d)+' · '+(yes?tr('Practiced','已练习','تمرّنت'):tr('No practice','未练习','لم تتمرّن'));
+      return `<time datetime="${dateKey(d)}" title="${label}" aria-label="${label}" class="${yes?'is-done':''}" ${i===6?'aria-current="date"':''}>
+        ${short.format(d)}<b>${d.getDate()}</b></time>`;
+    }).join('');
+  }
+  function dashboard(){
+    const {tr,lang}=root.tiktalk;
+    const values=summary();
+    const {xp,week,today,goal,level,counts}=values;
+    const {points,fraction,streakText,goalText}=labels(values);
+    const remaining=100-xp%100;
+    const date=new Date().toLocaleDateString(lang,{month:'short',day:'numeric',calendar:'gregory'});
+    const pane=dialog.querySelector('.jt-pane');
+    const goalFocused=pane.contains(document.activeElement)&&document.activeElement.matches('input[name="jt-goal"]');
+    pane.innerHTML=`<div class="jt-today">
+      <div class="jt-ring" style="--jt-fill:${Math.min(1,today/goal)*100}%"><strong>${fraction}</strong></div>
+      <div><span>${date} · ${tr('Today','今日','اليوم')}</span>
+        <h3>${today>=goal?tr('Goal reached!','今日目标已达成！','حقّقت هدفك!'):tr('Daily practice','今日练习','تمارين اليوم')}</h3>
+        <p>${tr('Level '+level,'等级 '+level,'المستوى '+level)} · ${points} · ${tr(remaining+' XP to level up','再得 '+remaining+' XP 升级','تبقّى '+remaining+' نقطة للترقية')}</p>
+      </div></div>
+      <fieldset><legend>${goalText}</legend><div class="jt-goals">${goals.map(g=>`<label>
+        <input type="radio" name="jt-goal" value="${g}" ${goal===g?'checked':''}><span>${g} <small dir="ltr">${g*10} XP</small></span></label>`).join('')}</div></fieldset>
+      <p>${tr('Earn 10 XP the first time you pass each exercise every day.','每道练习每天首次答对可得 10 XP。','تكسب ١٠ نقاط عند اجتياز كل تمرين لأول مرة في اليوم.')}</p>
+      <div class="jt-days"><h3>${fire}${streakText}</h3><span>${tr('Last 7 days','最近七天','آخر ٧ أيام')}</span></div>
+      <div class="jt-calendar">${calendar(week)}</div>
+      <p>${tr('Pass one exercise each day to keep your streak.','每天完成一项练习即可延续打卡。','اجتز تمرينًا واحدًا كل يوم لمواصلة سلسلتك.')}</p>
+      <h3>${tr('Today by course','今日各课程进度','تقدّم اليوم حسب الدورة')}</h3>
+      <div class="jt-links">${courseLinks(counts)}</div>`;
+    if(goalFocused)pane.querySelector('input:checked').focus({preventScroll:true});
+    dialog.querySelector('.jt-local').textContent=storage?tr('Saved only in this browser','仅存于当前浏览器','محفوظ في هذا المتصفّح فقط'):
+      tr('Temporary progress. This page can’t save changes.','当前页面无法保存进度，关闭后将丢失。','التقدّم مؤقت. يتعذّر حفظ التغييرات في هذه الصفحة.');
+    dialog.querySelector('details').hidden=!storage||!root.JourneyTransfer;
+  }
+  function transfer(){
+    const {tr,lang}=root.tiktalk;
+    const api=root.JourneyTransfer;
+    const box=dialog.querySelector('details');
+    box.innerHTML=`<summary>${tr('Move progress to another device','迁移学习记录','نقل التقدّم إلى جهاز آخر')}</summary>
+      <p>${tr('Save a private file with your learning history, settings and saved words. Import it here on your other device.',
+        '导出文件含学习历史、偏好及生词，请妥善保管。在另一台设备的此处导入即可。',
+        'احفظ ملفًا خاصًا يضم سجلّ تعلّمك وتفضيلاتك وكلماتك المحفوظة، ثم استورده هنا على جهازك الآخر.')}</p>
+      <div class="jt-actions"><button data-export>${tr('Save file','导出文件','حفظ الملف')}</button>
+      <button data-select>${tr('Import file','导入文件','استيراد الملف')}</button><input hidden type="file" accept=".json,application/json"></div>
+      <p role="status" aria-live="polite"></p>
+      <div class="jt-preview" hidden><p>${tr('Merge both histories and saved items. Newer reviews win. Keep settings on this device. The page will reload.',
+        '合并练习和收藏，重复项保留最新复习进度，已有本机设置优先。确认后刷新页面。','سندمج السجلّين والمحفوظات ونحتفظ بأحدث مراجعة وبإعدادات هذا الجهاز. ستُعاد تحميل الصفحة.')}</p>
+        <div class="jt-actions"><button data-cancel>${tr('Cancel','取消','إلغاء')}</button><button data-merge>${tr('Merge & reload','合并并刷新','دمج وإعادة تحميل')}</button></div></div>`;
+    const status=box.querySelector('[role=status]');
+    const input=box.querySelector('input');
+    const preview=box.querySelector('.jt-preview');
+    const select=box.querySelector('[data-select]');
+    box.ontoggle=()=>{if(box.open)box.scrollIntoView?.({block:'nearest'});};
+    let pending;
+    function clear(){
+      pending=null;
+      preview.hidden=true;
+      input.value='';
+      status.textContent='';
     }
-    const paths=tr(['Chinese','English','Music','Quran Arabic'],['学中文','学英语','学音乐','古兰经阿语'],['الصينية','الإنجليزية','الموسيقى','لغة القرآن']);
-    dialog.innerHTML=`<section>
-      <form method="dialog"><h2 id="journeyHeading">${heading}</h2><button aria-label="${tr('Close','关闭','إغلاق')}">×</button></form>
-      <div class="journey-level">${tr('Level','等级','المستوى')} ${level} <bdi dir="ltr">${xp} XP</bdi></div>
-      <progress max="100" value="${xp%100}"></progress>
-      <p>${tr('Next level in '+(100-xp%100)+' XP','再得 '+(100-xp%100)+' XP 升级','تبقّى '+(100-xp%100)+' نقطة للمستوى التالي')}</p>
-      <h3>${fire} ${streakLabel}</h3>
-      <div class="journey-week">${days}</div>
-      <p>${tr('Last 7 days. Complete one exercise to keep your streak.','最近七天。每天完成一题即可延续连续学习记录。','آخر سبعة أيام. أكمل تمرينًا كل يوم لتواصل سلسلتك.')}</p>
-      <label>${goalLabel} <select>${goals.map(g=>`<option value="${g}" ${state.goal===g?'selected':''}>${g} · ${g*10} XP</option>`).join('')}</select></label>
-      <p>${tr('Each exercise earns 10 XP once a day.','同一练习每天首次成功可得 10 XP。','تكسب ١٠ نقاط لكل تمرين تنجح فيه مرة واحدة في اليوم.')}</p>
-      <div class="journey-counts">${paths.map((p,i)=>`<a href="${['chinese','learn','music','quran'][i]}.html">${p}<strong>${counts[i]}</strong></a>`).join('')}</div>
-      <p>${storage?tr('Today · Saved in this browser','今日完成 · 仅保存在此浏览器','اليوم · محفوظ في هذا المتصفح'):tr('Progress only lasts in this tab.','进度仅在当前页面有效。','التقدّم مؤقت في هذه الصفحة.')}</p>
-    </section>`;
-    dialog.querySelector('select').onchange=e=>{
-      state.goal=Number(e.target.value);
-      save(); paint(); dialog.querySelector('select').focus();
+    box.querySelector('[data-export]').onclick=()=>{
+      clear();
+      try{
+        const url=URL.createObjectURL(new Blob([api.snapshot(storage)],{type:'application/json'}));
+        const a=document.createElement('a');
+        a.download='tiktalk-'+dateKey(Date.now())+'.json';
+        a.href=url;
+        box.append(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      }catch(e){
+        status.textContent=e.message==='empty'?tr('Complete an exercise first.','先完成一项练习吧。','أكمل تمرينًا أولًا.'):
+          tr('Couldn’t export these records.','无法导出当前记录。','تعذّر تصدير هذا السجلّ.');
+      }
+    };
+    select.onclick=()=>{clear();input.click();};
+    input.onchange=async()=>{
+      const file=input.files[0];
+      if(!file)return;
+      select.disabled=true;
+      try{
+        if(file.size>api.limit)throw Error('size');
+        const raw=await file.text();
+        if(!dialog.open||!input.isConnected||!box.open)return;
+        const {records,exportedAt}=api.parse(raw);
+        const xp=Object.values(records.journey?.days||{}).reduce((n,ids)=>n+new Set(ids).size*10,0);
+        const words=records.vocabulary?.length||0;
+        const date=new Date(exportedAt).toLocaleDateString(lang,{dateStyle:'medium',calendar:'gregory'});
+        status.textContent=tr('File from '+date,date+' 的记录','ملف بتاريخ '+date)+' · '+xp+' XP · '+tr(words+' saved words',words+' 个生词','كلمات محفوظة '+words);
+        pending=raw;
+        preview.hidden=false;
+        box.querySelector('[data-cancel]').focus();
+      }catch(error){
+        status.textContent=error.message==='size'?tr('Choose a file under 4 MB.','请选择小于 4 MB 的文件。','اختر ملفًا أصغر من ٤ ميغابايت.'):
+          tr('Choose a valid tiktalk progress file.','请选择有效的 tiktalk 学习记录文件。','اختر ملف تقدّم صالحًا من tiktalk.');
+      }finally{select.disabled=false;}
+    };
+    box.querySelector('[data-cancel]').onclick=()=>{clear();select.focus();};
+    box.querySelector('[data-merge]').onclick=()=>{
+      if(!pending)return;
+      try{api.restore(storage,pending);}
+      catch{
+        status.textContent=tr('Couldn’t merge. Check browser storage and try again.','合并失败，请检查浏览器存储空间后重试。','تعذّر الدمج. تحقّق من مساحة التخزين في المتصفّح وحاول مجددًا.');
+        return;
+      }
+      clear();
+      refresh();
+      root.location.reload();
     };
   }
-  function award(course,id,silent=false) {
-    if (storage) state=read(storage);
+  function open(){
+    if(dialog?.open)return;
+    const {tr}=root.tiktalk;
+    if(!dialog){
+      dialog=document.createElement('dialog');
+      dialog.className='jt-dialog';
+      dialog.setAttribute('aria-labelledby','jt-title');
+      document.body.append(dialog);
+      dialog.innerHTML=`<section>
+        <form method="dialog"><h2 id="jt-title">${labels().heading}</h2><button aria-label="${tr('Close','关闭','إغلاق')}" autofocus>×</button></form>
+        <div class="jt-pane"></div><p class="jt-local"></p><details></details></section>`;
+      dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+      dialog.onchange=e=>{
+        if(e.target.name!=='jt-goal')return;
+        if(storage)state=read(storage);
+        state.goal=Number(e.target.value);
+        save();
+      };
+      dialog.onclose=()=>{
+        const filePanel=dialog.querySelector('details');
+        filePanel.open=false;
+        filePanel.replaceChildren();
+      };
+    }
+    if(storage)state=read(storage);
+    dashboard();
+    transfer();
+    document.querySelectorAll('video,audio').forEach(el=>{if(!el.paused)el.pause();});
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  function award(course,id,silent=false){
+    if(storage)state=read(storage);
     const gained=credit(state,course,id);
-    if (!gained) return 0;
-    save(); paint();
-    if(silent) return gained;
+    if(!gained)return 0;
+    save();
+    if(silent)return gained;
     const {tr}=root.tiktalk;
     const {today,xp,level}=stats(state);
-    if (!toast) {
+    if(!toast){
       toast=document.createElement('div');
       toast.className='journey-toast';
       toast.setAttribute('role','status');
     }
     (document.querySelector('dialog[open]')||document.body).append(toast);
-    toast.textContent='+10 XP · '+ (xp%100===0 ? tr('Level ','等级 ','المستوى ')+level :
-      today===state.goal ? tr('Daily goal reached!','每日目标达成！','حققت هدف اليوم!') :
-      today===1 ? tr('Streak started for today','今天已打卡','أنجزت تمرين اليوم') :
+    toast.textContent='+10 XP · '+(xp%100===0?tr('Level ','等级 ','المستوى ')+level:
+      today===state.goal?tr('Daily goal reached!','每日目标达成！','حققت هدف اليوم!'):
+      today===1?tr('Today’s streak secured','今天已打卡','أنجزت تمرين اليوم'):
       tr(today+' completed today','今天完成 '+today+' 项','أنجزت اليوم '+today));
     clearTimeout(timer);
     timer=setTimeout(()=>toast.remove(),2600);
     return gained;
   }
-  function refresh() {
-    if (storage) state=read(storage);
-    paint();
+  function paint(changed=false){
+    displayedDay=dateKey(Date.now());
+    bar();
+    if(dialog?.open)dashboard();
+    if(changed)document.dispatchEvent(new CustomEvent('journeychange',{detail:summary()}));
+    clearTimeout(midnight);
+    const next=new Date();
+    next.setHours(24,0,0,50);
+    midnight=setTimeout(refresh,Math.max(100,next-Date.now()));
   }
-  document.addEventListener('DOMContentLoaded',paint,{once:true});
-  root.addEventListener('pageshow',e=>{ if(e.persisted) refresh(); });
-  root.addEventListener('storage',e=>{ if(e.key===KEY || !e.key) refresh(); });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh();});
-  root.Journey={award,refresh};
+  function refresh(){
+    const previous=state;
+    if(storage)state=read(storage);
+    paint(displayedDay!==dateKey(Date.now())||JSON.stringify(previous)!==JSON.stringify(state));
+  }
+  document.addEventListener('DOMContentLoaded',()=>paint(),{once:true});
+  root.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+  root.addEventListener('storage',e=>{if(e.key===KEY||!e.key)refresh();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  root.Journey={award,refresh,open,summary};
 })(typeof window==='undefined'?globalThis:window);

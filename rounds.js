@@ -1,7 +1,7 @@
 'use strict';
 /* Each round uses the editorial example, then a new situation with the same expression.
    The spoken examples are local recordings, separate from the original clip soundtrack. */
-window.createRounds = function({items, getState, visit, update, pause, resume, topicName}) {
+window.createRounds = function({items, getState, visit, update, pause, resume, topicName, nextRound, translationControl, renderTranslation}) {
 
   const {tr,lang,icon}=window.tiktalk, R=window.TikRounds, C=window.LearningCore;
   const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -57,7 +57,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
       if(sound!==audio || stopped || !dlg.open)return;
       stop();
       if($('.round-error'))$('.round-error').textContent=t.model;
-      if(view==='build'){assisted=true;$('.round-clue').hidden=false;}
+      if(view==='build'){showing=assisted=true;$('.round-clue').hidden=false;}
     };
     sound.onended=()=>{if(sound===audio)stop();};
     sound.onerror=failed;
@@ -74,6 +74,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
       <h2 tabindex="-1" id="roundTitle">${title}</h2>${body}
       <p role="status" class="round-error"></p>
     </div>`;
+    renderTranslation();
     if(!dlg.open){pause(); dlg.showModal();}
     dlg.scrollTop=0;
     $('#roundTitle').focus({preventScroll:true});
@@ -102,7 +103,11 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
         <button data-r="tiles" aria-pressed="${!typing}">${t.tiles}</button>
         <button data-r="type" aria-pressed="${typing}">${t.type}</button>
       </div></div>
-      <p class="round-instruction">${typing?t.phrase:t.tap}</p>
+      <div class="round-directions">
+        <p class="round-instruction">${typing?t.phrase:t.tap}</p>
+        ${translationControl('roundLanguage')}
+      </div>
+      <p class="example-translation" hidden></p>
       ${typing ? `<textarea id="roundInput" dir="ltr" lang="en" maxlength="250" rows="2" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="${t.phrase}">${esc(typed)}</textarea>` :
       `<div class="round-answer" dir="ltr" lang="en" role="group" aria-label="${t.title}"></div>
       <div class="round-bank" dir="ltr" lang="en">${tiles.map((w,j)=>`<button class="word-tile" data-tile="${j}">${esc(w)}</button>`).join('')}</div>`}
@@ -167,7 +172,8 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
     stop();step=2;view='context';
     const [prompts,answers]=window.REVIEW_QUESTIONS[item.id];
     shell(t.quiz,`<button class="round-reveal" data-r="recall">${icon('sound')} ${t.hint}</button>
-      <p class="round-right" hidden>${icon('check')} <bdi lang="en">${esc(item.example)}</bdi></p>
+      <div class="round-right" hidden>${icon('check')} <div><bdi lang="en">${esc(item.example)}</bdi>
+        <p class="example-translation" hidden></p></div></div>
       <p class="round-situation">${esc(prompts[lang])}</p>
       <div class="round-options" dir="ltr" lang="en">${C.questionChoices({answers}).map(({text,index},pos)=>`<button data-pick="${index}"><span>${String.fromCharCode(65+pos)}</span>${esc(text)}</button>`).join('')}</div>
       <div class="round-message" role="status"></div>`,
@@ -193,6 +199,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
   function reward() {
     stop();step=0;view='won';
     const scene=window.MANDARIN.find(s=>s.id===R.pairs[item.id]);
+    const canContinue=!!nextRound(item.id);
     const prompts={
       tea:tr('Order milk tea in Mandarin','用中文点奶茶','اطلب شاي الحليب بالصينية'),
       market:tr('Ask the price in Mandarin','用中文问价','اسأل عن السعر بالصينية'),
@@ -204,13 +211,16 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
     shell(fresh?tr('You earned a postcard!','收到了一张明信片！','حصلت على بطاقة!'):tr('That one stuck!','又记牢了一句！','تذكّرتها!'),
       `<div class="won-card">${card(item)}
         <div><button data-r="hear" aria-label="${t.normal}">${icon('sound')}</button>
-        <p dir="ltr" lang="en">${esc(item.example)}</p><small>${esc(item.meaning)}</small></div>
+        <p dir="ltr" lang="en">${esc(item.example)}</p>
+        <p class="example-translation" hidden></p>
+        <small>${esc(item.meaning)}</small></div>
       </div>
       <p class="round-return">${!stored?t.now:assisted?t.due:tr('It’s yours to keep, even if you take a break.','休息几天，明信片也会一直在。','ستبقى معك حتى لو أخذت استراحة.')}</p>
       ${scene?`<a class="round-bridge" href="mandarin.html?lesson=${scene.id}&amp;from=${item.id}">${prompts[scene.id]} ${icon('arrow')}</a>`:''}
       <footer class="round-bottom"><button data-r="album">${t.album} · ${count()}</button>
-        <button class="round-primary" data-r="next">${t.next} ${icon('arrow')}</button></footer>
-      <button class="round-done" data-r="close">${t.done}</button>`,topicName(item.topic));
+        ${canContinue ? `<button class="round-primary" data-r="next">${t.next} ${icon('arrow')}</button>`
+          : `<button class="round-primary" data-r="close">${t.done}</button>`}</footer>
+      ${canContinue ? `<button class="round-done" data-r="close">${t.done}</button>` : ''}`,topicName(item.topic));
   }
   function album() {
     stop();step=0;view='album';
@@ -228,7 +238,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
     peek:()=>{showing=!showing;assisted=true;$('.round-clue').hidden=!showing;},
     undo:()=>{picked.pop();sync();},
     next:()=>{
-      const i=R.recommend(C.rank(items,getState()),getState(),view==='won'?item.id:null);
+      const i=nextRound(view==='won'?item.id:null);
       if(i){visit(i);start(i);}
     },
     watch:()=>{dlg.close();visit(item);},

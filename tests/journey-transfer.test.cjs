@@ -1,0 +1,141 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const T=require('../journey-transfer.js');
+const J=require('../journey.js');
+const C=require('../learning-core.js');
+const P=require('../chinese-core.js');
+const M=require('../music-core.js');
+const R=require('../rounds-core.js');
+const now=new Date(2026,11,26,12).getTime();
+const key=name=>'tiktalk.'+name+'.v1';
+function memory(records={}){
+  const store=new Map([['unrelated','private'],['lang','ar']]);
+  for(const [name,data] of Object.entries(records))store.set(key(name),JSON.stringify(data));
+  return {store,getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k),
+    read:name=>JSON.parse(store.get(key(name)))};
+}
+function packet(records){return JSON.stringify({format:'tiktalk-progress',version:1,exportedAt:now,records});}
+function setup(){
+  const storage=memory();
+  const w={localStorage:storage,Date};
+  w.window=w;
+  const ctx=vm.createContext(w);
+  for(const script of ['assets/vendor/fsrs','study-core','mandarin-data','study-data','quran-core','video-data','chinese-data']){
+    vm.runInContext(fs.readFileSync(script+'.js','utf8'),ctx);
+  }
+  const zh=P.read(storage,'ar');
+  const en=C.defaults();
+  const progress=J.read(storage);
+  const piano=[];
+  for(const {id} of w.CHINESE_CLIPS){
+    C.answer(zh,{id,correctIndex:1},1,now);
+    J.credit(progress,'zh',id,now);
+  }
+  for(const item of w.LEARN_VIDEO_DATA.items){
+    C.answer(en,item,item.correctIndex,now);
+    R.finish(en,item,false,now);
+    J.credit(progress,'en',item.id,now);
+  }
+  for(const [song,data] of Object.entries(M.songs)){
+    for(const mode of M.modes)for(let bar=1;bar<=data.bars.length;bar++){
+      const k=M.keyFor(song,mode,bar);
+      piano.push(k);
+      J.credit(progress,'music',k,now);
+    }
+  }
+  for(const turn of w.TikStudyData.turns){
+    J.credit(progress,'zh',turn.id,now);
+    J.credit(progress,'zh',turn.scene,now);
+  }
+  const word={zh:'早上好',meaning:'صباح الخير',pinyin:'Zǎoshang hǎo',lang:'ar'};
+  w.TikStudy.toggle(word);
+  w.TikStudy.grade(word,'Good',new Date(now));
+  const Q=w.QuranStudy;
+  const quran={saved:['OD-121'],last:'113',cards:{}};
+  for(const {m,skill} of Q.exercises){
+    Q.grade(quran.cards,m.id,skill,true,new Date(now));
+    J.credit(progress,'quran',m.id,now);
+  }
+  return memory({journey:progress,chinese:{...zh,captions:'both',rate:.75,muted:false},
+    learning:{...en,exampleLanguage:'ar',loops:{A001:{start:1,end:4}}},
+    quran,music:piano,mandarin:{saved:['tea-2'],done:['tea'],last:'tea',pinyin:true,meaning:false,slow:true},
+    vocabulary:storage.read('vocabulary'),routine:{lesson:'tea',practice:'words',line:1,word:2}});
+}
+test('all playable exercises and real review cards round-trip, unrelated local keys never transfer',()=>{
+  const source=setup();
+  const raw=T.snapshot(source);
+  assert.ok(!raw.includes('private'));
+  const target=memory();
+  const preview=T.parse(raw);
+  assert.equal(Object.keys(preview.records).length,8);
+  assert.equal(target.store.size,2);
+  T.restore(target,raw);
+  assert.deepEqual(target.store,source.store);
+  T.restore(target,raw);
+  assert.deepEqual(target.store,source.store);
+  assert.deepEqual(J.stats(J.read(target),now).counts,[50,28,36,6]);
+});
+test('a second browser preserves its goal, language settings, and newest reviews without extra XP',()=>{
+  const common={correct:true,at:now};
+  const local=memory({
+    journey:{goal:1,days:{[J.dateKey(now)]:['zh:C01']}},
+    chinese:{captions:'ar',answers:{C01:common},favorites:{C03:true}},
+    learning:{answers:{A001:{...common,recognizedAt:now-2,recognizedDay:J.dateKey(now),recalledAt:now-1}},exampleLanguage:'en'}
+  });
+  const raw=packet({
+    journey:{goal:5,days:{[J.dateKey(now)]:['zh:C01','en:A001','en:A001']}},
+    chinese:{captions:'en',answers:{C01:{correct:false,at:now-1},C02:common},favorites:{C01:true}},
+    learning:{answers:{A001:{correct:false,at:now+1}},exampleLanguage:'zh'}
+  });
+  T.parse(raw);
+  const current=J.read(local);
+  J.credit(current,'music','lake-ear-2',now);
+  local.setItem(J.KEY,JSON.stringify(current));
+  T.restore(local,raw);
+  assert.equal(J.stats(J.read(local),now).xp,30);
+  assert.equal(J.read(local).goal,1);
+  const zh=P.read(local,'zh'),en=C.read(local);
+  assert.equal(zh.captions,'ar');
+  assert.deepEqual(zh.answers,{C01:{...common,firstAt:now-1,firstCorrect:false},C02:common});
+  assert.deepEqual(zh.favorites,{C03:true,C01:true});
+  assert.equal(en.answers.A001.correct,false);
+  assert.equal(en.answers.A001.recalledAt,now-1);
+  assert.equal(en.answers.A001.recognizedDay,J.dateKey(now));
+  assert.equal(en.exampleLanguage,'en');
+  assert.equal(local.store.get('lang'),'ar');
+});
+test('reviews and favorites alone do not create credits',()=>{
+  const local=memory();
+  T.restore(local,packet({learning:{answers:{A001:{correct:true,at:now}},likes:{A001:true}}}));
+  assert.equal(local.getItem(J.KEY),null);
+  assert.equal(J.stats(J.read(local),now).xp,0);
+});
+test('reject malformed dates, IDs, fields, executable markup, unsupported formats and oversized files before writing',()=>{
+  const target=memory({music:['path-ear-7']});
+  const before=new Map(target.store);
+  const invalid=[{admin:true},{constructor:'x'},{['__proto__']:{polluted:true}},{journey:{goal:1,days:{'2026-02-30':[]}}},
+    {journey:{goal:3,days:{'2026-12-25':['zh:A012']}}},{chinese:{focus:'<img onerror=x>'}},
+    {chinese:{answers:{constructor:{correct:true,at:1}}}},{learning:{activeId:'C01'}},
+    {learning:{loops:{A001:{start:0,end:'3'}}}},{vocabulary:[{zh:'你好',meaning:'<script>alert(1)</script>'}]},
+    {music:['lake-ear-7']},{quran:{cards:{'say-listen':{stability:0}}}}];
+  for(const raw of [...invalid.map(packet),'[]','{}','{','x'.repeat(T.limit+1),packet({music:[]}).replace('"version":1','"version":2')]){
+    assert.throws(()=>T.restore(target,raw));
+    assert.deepEqual(target.store,before);
+  }
+  assert.equal({}.polluted,undefined);
+});
+test('failed writes restore earlier keys and existing unsupported local records stay intact',()=>{
+  const local=memory({music:['lake-ear-1']});
+  const before=new Map(local.store);
+  const raw=packet({music:['path-ear-1'],mandarin:{done:['tea']},learning:{focus:'balanced'}});
+  const write=local.setItem;
+  local.setItem=(k,v)=>{if(k===C.KEY)throw Error('quota');write(k,v);};
+  assert.throws(()=>T.restore(local,raw),/quota/);
+  assert.deepEqual(local.store,before);
+  write(C.KEY,'{"other":1}');
+  assert.throws(()=>T.restore(local,raw),/local/);
+  assert.equal(local.getItem(C.KEY),'{"other":1}');
+  assert.deepEqual(local.read('music'),['lake-ear-1']);
+});

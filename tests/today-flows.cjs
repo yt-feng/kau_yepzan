@@ -1,0 +1,314 @@
+// Integration tests for the real homepage script order. Run with jsdom 26 on
+// NODE_PATH and node --test tests/today-flows.cjs. No server or media downloads.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM, VirtualConsole} = require('jsdom');
+const base = path.resolve(__dirname, '..');
+const file = name => fs.readFileSync(path.join(base, name), 'utf8');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const C = require('../learning-core.js');
+const Z = require('../chinese-core.js');
+const J = require('../journey.js');
+const M = require('../music-core.js');
+
+async function home(t, query, {records={}, blocked=false, failSound=false}={}) {
+  const errors=[], played=[], paused=[];
+  const virtualConsole=new VirtualConsole();
+  virtualConsole.on('jsdomError', error=>errors.push(error));
+  const dom=new JSDOM(file('index.html'),{
+    url:'https://localhost/index.html?'+query, runScripts:'outside-only',
+    pretendToBeVisual:true, virtualConsole
+  });
+  const w=dom.window, d=w.document;
+  t.after(()=>{w.close();assert.deepEqual(errors,[]);});
+  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  w.HTMLMediaElement.prototype.play=async function(){
+    played.push(this);
+    if(failSound&&played.length===1)throw new w.DOMException('Playback denied','NotAllowedError');
+  };
+  w.HTMLMediaElement.prototype.pause=function(){paused.push(this);};
+  if(blocked)Object.defineProperty(w,'localStorage',{get(){throw new w.DOMException('Unavailable','SecurityError');}});
+  for(const [key,value] of Object.entries(records)){
+    w.localStorage.setItem(key,typeof value==='string'?value:JSON.stringify(value));
+  }
+  for(const node of d.querySelectorAll('script[src]'))w.eval(file(node.getAttribute('src').split('?')[0]));
+  await tick();
+  const $=s=>d.querySelector(s);
+  const all=s=>Array.from(d.querySelectorAll(s));
+  const click=s=>{assert.ok($(s),s);$(s).click();};
+  const select=(s,value)=>{
+    const control=$(s);
+    assert.ok(control,s);
+    control.value=value;
+    assert.equal(control.value,value,s);
+    control.dispatchEvent(new w.Event('change',{bubbles:true}));
+  };
+  function course(id){
+    click('.tt-courses [data-course="'+id+'"]');
+    assert.equal($('.tt-courses [aria-pressed=true]').dataset.course,id);
+    assert.equal(new URL(w.location.href).searchParams.get('course'),id);
+  }
+  function entry(){
+    const link=$('.tt-start');
+    assert.equal(link.href,$('.tt-visual').href);
+    return new URL(link.href);
+  }
+  return {w,d,$,all,click,select,course,entry,played,paused};
+}
+
+for(const [lang,heading] of [['ar','دوراتك'],['en','Your courses'],['zh','我的课程']]){
+  test(lang+' • localized home opens on Arabic-led Mandarin, plays C02 and honors subtitle choices',async t=>{
+    const {w,d,$,all,entry,click,select,played,paused}=await home(t,'lang='+lang);
+    const clip=w.CHINESE_CLIPS.find(x=>x.id==='C02');
+    const initial=lang==='ar'?'ar':'en';
+    assert.equal(d.documentElement.lang,lang);
+    assert.equal(d.documentElement.dir,lang==='ar'?'rtl':'ltr');
+    assert.ok(!$('#today').hidden&&$('#conversationLibrary').hidden);
+    assert.equal($('#today .tt-subhead h2').textContent,heading);
+    assert.equal($('.tt-courses [aria-pressed=true]').dataset.course,'zh');
+    assert.equal(all('.tt-courses button').length,4);
+    assert.equal(all('.tt-next-row').length,3);
+    assert.equal(entry().pathname,'/chinese.html');
+    assert.equal(entry().hash,'#C02');
+    assert.equal($('#tt-title').textContent,clip.zh);
+    assert.equal($('.tt-reading').textContent,clip.pinyin);
+    assert.equal($('.tt-cc select').value,initial);
+    assert.equal($('.tt-meaning').textContent,clip[initial]);
+    assert.equal($('dialog[open]'),null);
+    assert.equal(played.length,0);
+    click('.tt-listen');
+    const audio=played.at(-1);
+    assert.equal(new URL(audio.src).pathname,'/assets/chinese/C02.mp3');
+    assert.ok(fs.statSync(path.join(base,'assets/chinese/C02.mp3')).size>0);
+    assert.ok($('.tt-listen.tt-on'));
+    click('.tt-listen');
+    assert.equal(paused.at(-1),audio);
+    assert.equal($('.tt-listen.tt-on'),null);
+    select('.tt-cc select','both');
+    assert.equal($('.tt-meaning [lang=ar]').textContent,clip.ar);
+    assert.equal($('.tt-meaning [lang=en]').textContent,clip.en);
+    select('.tt-cc select','off');
+    assert.equal($('.tt-meaning'),null);
+    select('.tt-cc select','en');
+    assert.equal($('.tt-meaning').textContent,clip.en);
+    assert.equal(Z.read(w.localStorage,'ar').captions,'en');
+    assert.equal(w.localStorage.getItem(C.KEY),null);
+    assert.equal(w.Journey.summary().xp,0);
+    // Exercise shared-link locale propagation without navigating away in jsdom.
+    $('.tt-start').addEventListener('click',e=>e.preventDefault(),{once:true});
+    click('.tt-start');
+    assert.equal(new URL($('.tt-start').href).searchParams.get('lang'),lang);
+  });
+}
+
+test('food interest and practice focus produce different Mandarin lessons without changing English',async t=>{
+  const {w,$,entry,click,select,course}=await home(t,'lang=ar');
+  select('.tt-cc select','en');
+  for(const [focus,id] of [['listening','C05'],['conversation','C11']]){
+    click('.tt-preferences');
+    select('.tt-form [name=topic]','food');
+    select('.tt-form [name=focus]',focus);
+    click('.tt-form .button-primary');
+    assert.equal($('.tt-form[open]'),null);
+    assert.equal(entry().hash,'#'+id);
+    const saved=Z.read(w.localStorage,'ar');
+    assert.equal(saved.focus,focus);
+    assert.deepEqual(saved.topics,['food']);
+    assert.equal(saved.captions,'en');
+    assert.equal($('.tt-meaning').textContent,w.CHINESE_CLIPS.find(x=>x.id===id).en);
+  }
+  course('en');
+  assert.equal(entry().hash,'#A010');
+  assert.equal(entry().searchParams.get('play'),'round');
+  assert.equal($('.tt-meaning [lang=ar]').textContent,w.TikExamples.find(x=>x.id==='A010').ar);
+  select('.tt-cc select','zh');
+  assert.equal(C.read(w.localStorage).exampleLanguage,'zh');
+  assert.equal($('.tt-meaning [lang=zh]').textContent,w.TikExamples.find(x=>x.id==='A010').zh);
+  course('zh');
+  assert.equal(entry().hash,'#C11');
+  assert.equal($('.tt-cc select').value,'en');
+});
+
+test('four course routes resume the correct recording, piano bar and Arabic passage',async t=>{
+  const records={
+    'tiktalk.lastPath':'en',
+    [C.KEY]:{activeId:'A012'},[Z.KEY]:{activeId:'C13'},
+    'tiktalk.piano.resume':'song=path&mode=rhythm&bar=4',
+    'tiktalk.music.v1':['path-rhythm-4'],
+    'tiktalk.quran.v1':{last:'114'}
+  };
+  const {w,$,entry,click,course,played,paused}=await home(t,'lang=en',{records});
+  assert.equal(entry().hash,'#A012');
+  assert.equal($('.tt-start').textContent.trim(),'Continue');
+  click('.tt-listen');
+  assert.equal(new URL(played.at(-1).src).pathname,'/assets/listening/A012.mp3');
+  course('music');
+  assert.equal(paused.at(-1),played.at(-1));
+  assert.equal(entry().pathname,'/music.html');
+  assert.deepEqual(M.readLesson(entry().searchParams),{song:'path',mode:'rhythm',bar:5});
+  assert.equal($('.tt-listen'),null);
+  course('quran');
+  assert.equal(entry().pathname,'/quran.html');
+  assert.equal(entry().searchParams.get('clip'),'114');
+  assert.equal($('.tt-cc'),null);
+  course('zh');
+  assert.equal(entry().hash,'#C13');
+  assert.equal($('.tt-start').textContent.trim(),'Continue');
+  assert.equal(w.localStorage.getItem('tiktalk.lastPath'),'zh');
+  assert.equal(w.Journey.summary().xp,0);
+  const total=Object.values(M.songs).reduce((n,s)=>n+s.bars.length*M.modes.length,0);
+  const progress=$('[data-course=music] small').textContent;
+  assert.ok(progress.includes('1 / '+total),progress);
+});
+
+test('preferences preserve newer answers and saved clips from another tab and outlive a locale change',async t=>{
+  const {w,$,click,select,entry}=await home(t,'lang=ar');
+  select('.tt-cc select','en');
+  click('.tt-preferences');
+  select('.tt-form [name=topic]','food');
+  select('.tt-form [name=focus]','conversation');
+  const other=Z.read(w.localStorage,'ar');
+  other.favorites.C02={at:Date.now()};
+  C.answer(other,{id:'C03',correctIndex:0},0);
+  Z.save(w.localStorage,other);
+  w.dispatchEvent(new w.StorageEvent('storage',{key:Z.KEY,newValue:w.localStorage.getItem(Z.KEY)}));
+  assert.equal($('.tt-form [name=focus]').value,'conversation');
+  click('.tt-form .button-primary');
+  const saved=Z.read(w.localStorage,'ar');
+  assert.deepEqual(saved.favorites,other.favorites);
+  assert.deepEqual(saved.answers,other.answers);
+  assert.equal(entry().hash,'#C11');
+  const second=await home(t,'lang=zh',{records:{[Z.KEY]:saved}});
+  assert.equal(second.$('.tt-cc select').value,'en');
+  assert.equal(second.entry().hash,entry().hash);
+  assert.equal(second.w.Journey.summary().xp,0);
+});
+
+test('overdue quizzes outrank unfinished clips without showing the answer, pinyin or translation',async t=>{
+  const due={correct:true,at:Date.now()-2*86400000,dueAt:Date.now()-1000};
+  const records={
+    [Z.KEY]:{activeId:'C01',captions:'both',answers:{C02:due}},
+    [C.KEY]:{activeId:'A012',answers:{A010:due}}
+  };
+  const {w,$,entry,course,click,played}=await home(t,'lang=ar',{records});
+  for(const [id,path,clip] of [['zh','chinese','C02'],['en','learn','A010']]){
+    course(id);
+    assert.equal(entry().pathname,'/'+path+'.html');
+    assert.equal(entry().searchParams.get('mode'),'review');
+    assert.equal(entry().hash,'#'+clip);
+    assert.equal($('#tt-title').textContent,'ماذا سمعت؟');
+    assert.equal($('.tt-reading'),null);
+    const answer=id==='zh'?w.CHINESE_CLIPS.find(x=>x.id===clip).zh:w.LESSON_NOTES[clip][2];
+    assert.ok(!$('.tt-hero').textContent.includes(answer));
+    assert.equal($('.tt-meaning bdi'),null);
+    click('.tt-listen');
+    assert.ok(played.at(-1).src.endsWith('/'+clip+'.mp3'));
+  }
+  assert.equal(w.Journey.summary().xp,0);
+});
+
+test('goal changes and unique daily credits refresh the homepage and survive a progress export',async t=>{
+  const {w,$,all,click,select}=await home(t,'lang=zh');
+  select('.tt-cc select','both');
+  click('.tt-progress');
+  assert.ok($('.jt-dialog').open);
+  assert.equal(all('.jt-calendar time').length,7);
+  assert.equal(all('.jt-links a').length,4);
+  click('.jt-goals input[value="1"]');
+  assert.equal($('.tt-progress bdi').textContent,'0 / 1');
+  $('.jt-dialog').close();
+  assert.equal(w.Journey.award('zh','C02'),10);
+  assert.equal(w.Journey.award('zh','C02'),0);
+  assert.equal($('.tt-progress bdi').textContent,'1 / 1');
+  assert.equal($('.tt-next h2').textContent,'加练');
+  click('.jt-bar');
+  assert.ok($('.jt-calendar .is-done[aria-current]'));
+  assert.equal($('.jt-total').textContent,'10 XP');
+  assert.equal(J.read(w.localStorage).goal,1);
+  click('.jt-dialog summary');
+  assert.ok($('.jt-dialog details').open);
+  const raw=w.JourneyTransfer.snapshot(w.localStorage);
+  const {records}=w.JourneyTransfer.parse(raw);
+  assert.equal(records.chinese.captions,'both');
+  assert.equal(J.stats(records.journey).xp,10);
+  assert.equal(records.journey.goal,1);
+  const input=$('.jt-dialog input[type=file]');
+  Object.defineProperty(input,'files',{value:[{size:raw.length,text:async()=>raw}]});
+  await input.onchange();
+  assert.equal($('.jt-preview').hidden,false);
+  click('[data-cancel]');
+  assert.ok($('.jt-preview').hidden);
+  assert.equal(w.Journey.summary().xp,10);
+});
+
+test('with storage unavailable, audio failure is recoverable and credit remains in this page only',async t=>{
+  const {w,$,course,entry,click,select}=await home(t,'lang=ar',{blocked:true,failSound:true});
+  assert.equal(entry().hash,'#C02');
+  click('.tt-listen');
+  await tick();
+  assert.equal($('.tt-listen.tt-on'),null);
+  assert.equal($('#tt-status').textContent,w.LEARNING_COPY.ar.sampleError);
+  click('.tt-listen');
+  assert.ok($('.tt-listen.tt-on'));
+  assert.equal($('#tt-status').textContent,'');
+  click('.tt-listen');
+  select('.tt-cc select','en');
+  assert.equal($('#tt-status').textContent,w.LEARNING_COPY.ar.storageError);
+  assert.equal($('.tt-meaning').textContent,w.CHINESE_CLIPS.find(x=>x.id==='C02').en);
+  assert.equal(entry().searchParams.get('cc'),'en');
+  course('en');
+  assert.equal(entry().pathname,'/learn.html');
+  assert.equal(w.Journey.award('en','A010'),10);
+  click('.tt-progress');
+  assert.ok($('.jt-dialog').open);
+  assert.ok($('.jt-dialog details').hidden);
+  assert.equal(w.Journey.summary().xp,10);
+});
+test('shared Dubai entry previews English CC on Arabic UI until the learner makes a choice',async t=>{
+  const records={[Z.KEY]:{captions:'ar',favorites:{C02:true}}};
+  const {w,$,entry,select,click,course}=await home(t,'lang=ar&cc=en',{records});
+  assert.equal($('.tt-cc select').value,'en');
+  assert.equal($('.tt-meaning').textContent,'How much is it?');
+  assert.equal(entry().searchParams.get('cc'),'en');
+  assert.equal(new URL($('#navHome').href).searchParams.get('cc'),'en');
+  assert.equal(entry().hash,'#C02');
+  course('en');
+  assert.equal(entry().searchParams.get('cc'),null);
+  course('zh');
+  click('.tt-preferences');
+  select('.tt-form [name=topic]','food');
+  click('.tt-form .button-primary');
+  assert.equal($('.tt-cc select').value,'en');
+  assert.equal(Z.read(w.localStorage,'ar').captions,'ar');
+  select('.tt-cc select','both');
+  assert.equal(entry().searchParams.get('cc'),null);
+  assert.equal(new URL(w.location.href).searchParams.get('cc'),null);
+  assert.equal(Z.read(w.localStorage,'ar').captions,'both');
+  assert.ok(Z.read(w.localStorage,'ar').favorites.C02);
+});
+
+test('shared navigation opens the matching collection and original dialogue links remain usable',async t=>{
+  const {w,$,all,click}=await home(t,'lang=en',{
+    records:{[Z.KEY]:{favorites:{C02:true}},[C.KEY]:{favorites:{A010:true}},'tiktalk.quran.v1':{saved:['113']}}
+  });
+  click('#phrasebook');
+  const links=all('.beta-saved a');
+  assert.deepEqual(links.map(x=>x.getAttribute('href')),['chinese.html?mode=saved','learn.html?mode=saved','mandarin.html?saved','quran.html?mode=saved']);
+  assert.deepEqual(links.map(x=>x.querySelector('b').textContent),['1','1','0','1']);
+  $('.beta-saved').close();
+  for(const id of ['conversations','dailyRoute','lessons','journalShelf']){
+    w.history.replaceState(null,'','#'+id);
+    w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+    assert.equal($('#conversationLibrary').hidden,false);
+    assert.equal($('#today').hidden,true);
+    assert.ok($('#'+id));
+  }
+  w.history.replaceState(null,'','index.html');
+  w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+  assert.equal($('#today').hidden,false);
+});

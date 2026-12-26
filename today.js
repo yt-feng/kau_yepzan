@@ -1,0 +1,291 @@
+// Today is a launcher for the same lessons and records used in each course.
+window.startToday=function(root,signal){
+  'use strict';
+  const {lang,tr,icon}=window.tiktalk;
+  const C=window.LearningCore, Z=window.ChinesePractice, M=window.PianoPractice, Q=window.QuranStudy;
+  const c=window.LEARNING_COPY[lang], goals=window.practiceLabels();
+  const titles={zh:tr('Chinese','学中文','الصينية'),en:tr('English','学英语','الإنجليزية'),
+    music:tr('Piano','钢琴','البيانو'),quran:tr('Quran Arabic','古兰经阿语','لغة القرآن')};
+  const topics=id=>c.topics[C.TOPICS.indexOf(id)];
+  const captions={ar:'العربية',en:'English',both:'العربية + English', off:tr('Off','关闭','إيقاف')};
+  const modes={melody:tr('Melody','弹旋律','اللحن'),ear:tr('By ear','听辨','بالسمع'),rhythm:tr('Rhythm','打节奏','الإيقاع')};
+  const pieces={lake:tr('Star Lake','星湖','بحيرة النجوم'),path:tr('A Path of Light','浮光小径','درب من نور')};
+  const catalog={zh:Z.catalog(window.CHINESE_CLIPS),en:window.LEARN_VIDEO_DATA.items.map(i=>{
+    const [level,topic,phrase,example]=window.LESSON_NOTES[i.id];
+    return {...i,level,topic,phrase,example};
+  })};
+  const query=new URLSearchParams(location.search);
+  // A shared subtitle choice is temporary until the learner changes the selector.
+  let preview=Z.captions.includes(query.get('cc'))?query.get('cc'):null;
+  let storage;
+  try {storage=window.localStorage;} catch {}
+  function get(key){try{return storage?.getItem('tiktalk.'+key);}catch{return null;}}
+  function remember(key,value){try{storage.setItem('tiktalk.'+key,value);return true;}catch{return false;}}
+  const valid=x=>Object.hasOwn(titles,x);
+  let course=[query.get('course'),get('lastPath'),'zh'].find(valid);
+  const settings=`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>`;
+  const paths={
+    zh:'<path d="M5 8h14v8H5zM12 4v16"/>',
+    en:'<path d="M4 12v-1m4 6V7m4 14V3m4 14V7m4 6v-2"/>',
+    music:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/><path d="M9 5v8m6-8v8" stroke-width="3.8"/>',
+    quran:'<path d="M12 8Q7 5 2 6v12q5-1 10 2 5-3 10-2V6q-5-1-10 2v12"/>'
+  };
+  const symbol=x=>`<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">${paths[x]}</svg>`;
+  const q=sel=>root.querySelector(sel);
+  let audio, state, english, zh, current, plan;
+  const temporary = {};
+  const options=(values,name,selected)=>values.map(v=>`<option value="${v}" ${selected===v?'selected':''}>${name(v)}</option>`).join('');
+  const bar=n=>tr('Bar '+n,'第 '+n+' 小节','المازورة '+n);
+  const back=tr('Continue','继续学习','تابع');
+  const playLesson=tr('Watch & practice','看视频，做练习','شاهد وتدرّب');
+  const review=tr('Review now','现在复习','راجِع الآن');
+  const listen=tr('Listen','听发音','استمع');
+  function languageLesson({item,kind}){
+    const isZh=course==='zh', due=kind==='review';
+    const hint=goals.reason(item,state,topics);
+    const cc=state.captions;
+    const meaning=isZh?(cc==='both'?`<bdi lang="ar">${item.ar}</bdi> · <bdi lang="en">${item.en}</bdi>`:
+      cc==='off'?'':`<bdi lang="${cc}">${item[cc]}</bdi>`):item.example;
+    const translation=window.TikExamples.find(e=>e.id===item.id);
+    const code=['ar','en','zh'].includes(state.exampleLanguage)?state.exampleLanguage:lang;
+    const pic=item.id==='C02'||item.topic==='culture'?'souk.webp':
+      item.topic==='food'||item.id==='A010'||item.id==='C03'?'cafe.webp':'city.webp';
+    const params=new URLSearchParams();
+    if(due)params.set('mode','review');
+    else if(!isZh)params.set('play','round');
+    if(isZh&&preview)params.set('cc',preview);
+    if(isZh && temporary.zh){
+      params.set('cc',cc);
+      params.set('focus',state.focus);
+      if(state.topics.length===1)params.set('topic',state.topics[0]);
+    }
+    const url=(isZh?'chinese.html':'learn.html')+(params.size?'?'+params:'')+'#'+item.id;
+    const question=tr('What did you hear?','听到了什么？','ماذا سمعت؟');
+    return {kind,url,pic,thumb:isZh&&!due?'chinese/'+item.id+'.jpg':pic,
+      title:due?question:isZh?item.zh:item.phrase, target:!due?course:lang,
+      subtitle:due?'':isZh?(state.pinyin?item.pinyin:''):item.example,
+      meaning:due?topics(item.topic):isZh?meaning:code!=='en'&&translation?`<bdi lang="${code}">${translation[code]}</bdi>`:'',
+      action:due?review:kind==='resume'?back:isZh?playLesson:tr('Listen & build','听音拼句','استمع ورتّب'),
+      meta:due?c.due:kind==='resume'?back:kind==='repeat'?tr('Practice again','再练一遍','تدرّب مجددًا'):hint,
+      reason:hint,seconds:isZh&&!due?Math.ceil(item.seconds):0,
+      sample:(isZh?'chinese/':'listening/')+item.id+'.mp3'};
+  }
+  function piano(){
+    let done;
+    try{done=JSON.parse(get('music.v1'));}catch{}
+    const solved=new Set(Array.isArray(done)?done:[]);
+    const saved=M.readLesson(new URLSearchParams(get('piano.resume')||''));
+    const all=[];
+    for(const song of Object.keys(pieces))for(const mode of M.modes){
+      for(let i=1;i<=M.songs[song].bars.length;i++)all.push({song,mode,bar:i,key:M.keyFor(song,mode,i)});
+    }
+    const first=all.findIndex(x=>x.key===M.keyFor(saved.song,saved.mode,saved.bar));
+    const order=all.slice(first).concat(all.slice(0,first));
+    const fresh=order.filter(x=>!solved.has(x.key));
+    return {total:all.length,count:all.length-fresh.length,rows:(fresh.length?fresh:order).map(({song,mode,bar:n})=>({
+      url:`music.html?song=${song}&mode=${mode}&bar=${n}`,pic:'music/'+song+'.jpg',title:pieces[song],target:lang,
+      subtitle:bar(n)+' · '+modes[mode],reason:modes[mode]+' · '+bar(n),meta:M.songs[song].bpm+' BPM',
+      action:tr('Play this bar','练这一小节','اعزف هذه المازورة')
+    }))};
+  }
+  function scripture(){
+    const list=window.QuranCatalog, reels=window.QuranReels, s=Q.read(storage,list);
+    let deck;
+    try {deck=JSON.parse(get('quran.deck.1'));} catch {}
+    const last=deck?.whole?null:reels.find(r=>r.key===deck?.last && r.id===s.last);
+    const start=list.findIndex(x=>x.id===s.last);
+    const due=Q.queue(s.cards).length;
+    const rows=list.slice(start).concat(list.slice(0,start)).slice(0,4).map((track,i)=>{
+      const reel=(!i&&last)||reels.find(r=>r.id===track.id);
+      const cue=track.cues.find(x=>x.n===reel?.first)||track.cues[0];
+      const hint=tr(...cue.hint);
+      const target=!i&&last?'reel='+last.key:'clip='+track.id;
+      return {url:'quran.html?'+target+(due&&!i?'&mode=review':''),pic:'quran/'+(reel?.scene||Q.themes[track.id])+'.jpg',
+        title:tr(...track.title),target:lang,subtitle:hint,reason:hint,meta:due&&!i?c.due:titles.quran,
+        action:due&&!i?review:tr('Listen & learn','听诵练习','استمع وتعلّم')};
+    });
+    return {rows,due};
+  }
+  function load(){
+    zh=temporary.zh||Z.read(storage,lang);
+    if(preview)zh={...zh,captions:preview};
+    english=temporary.en||C.read(storage);
+    const pianoPlan=piano(), scripturePlan=scripture();
+    state=course==='zh'?zh:english;
+    plan=catalog[course]?C.plan(catalog[course],state,course==='zh'?'C02':'A010').map(languageLesson):
+      course==='music'?pianoPlan.rows:scripturePlan.rows;
+    current=plan[0];
+    // Opening a course from the header should lead to the same lesson as the cover.
+    for(const [id,url] of Object.entries({navHome:'chinese.html',navLearn:'learn.html',
+      navMusic:pianoPlan.rows[0].url,navQuran:scripturePlan.rows[0].url})){
+      document.getElementById(id).href=id==='navHome'&&preview?url+'?cc='+preview:url;
+    }
+    if(catalog[course])document.getElementById(course==='zh'?'navHome':'navLearn').href=current.url.replace('?play=round','');
+    const counts={zh:C.metrics(catalog.zh,zh),en:C.metrics(catalog.en,english)};
+    const total=(n,d)=>`<bdi dir="ltr">${n} / ${d}</bdi>`;
+    const status=(x,empty)=>counts[x].due?c.due+' · '+counts[x].due:
+      counts[x].recognized?total(counts[x].recognized,catalog[x].length)+' '+tr('learned','已学习','تمّ تعلّمها'):empty;
+    return {zh:status('zh',tr('Taught in Arabic','阿语讲解','بشرح عربي')),
+      en:status('en',tr('Listening games','听力游戏','ألعاب الاستماع')),
+      music:pianoPlan.count?total(pianoPlan.count,pianoPlan.total)+' '+tr('exercises','练习','تمرينًا'):tr('Two pieces','两首曲子','مقطوعتان'),
+      quran:scripturePlan.due?c.due+' · '+scripturePlan.due:tr('Recitations & duas','诵读与祈求','تلاوات وأدعية')};
+  }
+  function render(){
+    stop();
+    const status=load();
+    const lesson=current, st=window.Journey.summary();
+    const greeting=tr('Today','今天','اليوم');
+    const tune=tr('Personalize','调整推荐','خصّص دروسك');
+    const label=tr('Subtitles','字幕','الترجمة');
+    const translation=course==='zh'?captions:{ar:'العربية',zh:'中文',en:c.original};
+    const selected=course==='zh'?zh.captions:['ar','zh','en'].includes(english.exampleLanguage)?english.exampleLanguage:lang;
+    const pre=course==='zh'&&lesson.kind!=='review'?tr('Chinese in Arabic','阿语学中文','الصينية بالعربية'):titles[course];
+    const isLanguage=!!catalog[course];
+    const heroLink=`<a class="button button-primary tt-start" href="${lesson.url}">${icon('play')} ${lesson.action}</a>`;
+    root.innerHTML=`<div class="container tt-landing">
+      <section class="tt-hero" aria-labelledby="tt-title">
+        <div class="tt-copy">
+          <div class="tt-say">
+            <h1 id="tt-title" lang="${lesson.target}" dir="auto" class="${lesson.target==='zh'&&course==='zh'?'tt-han':''}">${lesson.title}</h1>
+            ${lesson.sample?`<button class="tt-listen" aria-label="${listen}" title="${listen}">${icon('sound')}</button>`:''}
+          </div>
+          ${lesson.subtitle?`<p class="tt-reading"><bdi>${lesson.subtitle}</bdi></p>`:''}
+          ${lesson.meaning?`<p class="tt-meaning">${lesson.meaning}</p>`:''}
+          <div class="tt-context"><span>${pre}</span>${pre===lesson.meta?'':' · <bdi>'+lesson.meta+'</bdi>'}</div>
+          <div class="tt-actions">${heroLink}
+            ${isLanguage?`<label class="tt-cc"><span>${course==='zh'?label:c.translation}</span>
+              <bdi>${translation[selected]||translation[lang]}</bdi>${icon('down')}
+              <select aria-label="${course==='zh'?label:c.translation}">${options(Object.keys(translation),v=>translation[v],selected)}</select></label>`:''}
+          </div>
+        </div>
+        <a class="tt-visual" href="${lesson.url}" aria-label="${lesson.action}" tabindex="-1">
+          <img src="assets/${lesson.pic}" fetchpriority="high" width="1536" height="1024" alt="">
+          ${lesson.seconds?`<span dir="ltr">${icon('play')} 0:${String(lesson.seconds).padStart(2,'0')}</span>`:''}
+        </a>
+      </section>
+      <div role="status" id="tt-status">${temporary[course]?c.storageError:''}</div>
+      <div class="tt-subhead">
+        <h2>${tr('Your courses','我的课程','دوراتك')}</h2>
+        ${isLanguage?`<button class="tt-preferences">${settings} ${tune}</button>`:''}
+      </div>
+      <div class="tt-courses" role="group" aria-label="${tr('Choose a course','选择课程','اختر دورة')}">
+        ${Object.entries(titles).map(([x,title])=>`<button data-course="${x}" aria-pressed="${x===course}">
+          ${symbol(x)}<span><strong>${title}</strong><small>${status[x]}</small></span></button>`).join('')}
+      </div>
+      <section class="tt-next">
+        <div class="tt-subhead"><h2>${st.today>=st.goal?tr('Extra practice','加练','تدريب إضافي'):tr('Up next','接下来','التالي')}</h2>
+          <button class="tt-progress">${greeting} <bdi dir="ltr">${st.today} / ${st.goal}</bdi> ${icon('arrow')}</button>
+        </div>
+        ${plan.slice(1,4).map(row=>`<a class="tt-next-row" href="${row.url}">
+          <img src="assets/${row.thumb||row.pic}" alt="" width="62" height="62" loading="lazy"><span><strong><bdi lang="${row.target}">${row.title}</bdi></strong>
+          <small>${row.reason}</small></span>${icon('arrow')}</a>`).join('')}
+      </section>
+      <div class="tt-more">
+        <a href="#conversations">${tr('Six Mandarin conversations','六节中文对话课','ست محادثات صينية')} ${icon('arrow')}</a>
+        <a href="learn.html?play=album">${tr('English postcards','英语明信片','بطاقات الإنجليزية')} ${icon('arrow')}</a>
+        <a href="journal.html">${tr('Learning journal','学习手记','مدوّنة التعلّم')} ${icon('arrow')}</a>
+      </div>
+    </div>`;
+    q('.tt-progress').onclick=()=>window.Journey.open();
+    if(isLanguage){
+      q('.tt-preferences').onclick=preferences;
+      q('.tt-listen').onclick=sample;
+      q('.tt-cc select').onchange=e=>{
+        const key=course==='zh'?'captions':'exampleLanguage';
+        const value=e.target.value;
+        if(course==='zh' && preview){
+          preview=null;
+          const url=new URL(location.href);
+          url.searchParams.delete('cc');
+          try{history.replaceState(null,'',url);}catch{}
+        }
+        update({[key]:value},'.tt-cc select');
+      };
+    }
+    for(const button of root.querySelectorAll('[data-course]'))button.onclick=()=>{
+      course=button.dataset.course;
+      remember('lastPath',course);
+      const url=new URL(location.href);
+      url.searchParams.set('course',course);
+      try{ history.replaceState(null,'',url); }catch{}
+      render();
+      q('.tt-start').focus({preventScroll:true});
+      q('.tt-hero').scrollIntoView({block:'nearest'});
+    };
+  }
+  function update(change,focus){
+    // Merge into a fresh copy so a tab that was already open keeps its answers.
+    const next={...(temporary[course] || (course==='zh'?Z.read(storage,lang):C.read(storage))),...change};
+    const ok=course==='zh'?Z.save(storage,next):C.write(storage,next);
+    temporary[course]=ok?null:next;
+    render();
+    if(!ok)q('#tt-status').textContent=c.storageError;
+    q(focus)?.focus({preventScroll:true});
+  }
+  function preferences(){
+    stop();
+    const dialog=document.createElement('dialog');
+    dialog.className='beta-dialog tt-form';
+    dialog.setAttribute('aria-labelledby','tt-form-title');
+    const single=course==='zh';
+    dialog.innerHTML=`<form><div><h2 id="tt-form-title">${titles[course]}</h2>
+      <button type="button" aria-label="${c.close}">×</button></div>
+      <p>${c.prefLead}</p>
+      <label>${goals.label}<select name="focus">${options(C.FOCUS,goals.goal,state.focus)}</select></label>
+      <label>${c.levelLabel}<select name="level">${options([1,2,3],i=>c.levels[i-1],state.level)}</select></label>
+      ${single?`<label>${c.topicLabel}<select name="topic">${options(['',...Z.topics],v=>v?topics(v):c.anyTopic,state.topics.length===1?state.topics[0]:'')}</select></label>`:
+        `<fieldset><legend>${c.topicLabel}</legend>${C.TOPICS.map(id=>`<label><input type="checkbox" name="topic" value="${id}" ${state.topics.includes(id)?'checked':''}>${topics(id)}</label>`).join('')}</fieldset>`}
+      <button class="button button-primary">${c.savePrefs} ${icon('arrow')}</button></form>`;
+    root.append(dialog);
+    dialog.querySelector('[type=button]').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const level=Number(f.get('level'));
+      const selected=f.getAll('topic').filter(Boolean);
+      dialog.close();
+      update({level,focus:f.get('focus'),topics:selected.length?selected:C.TOPICS.slice(),onboarded:true,
+        activeId:'',levelSetAt:level===state.level?state.levelSetAt:Date.now()},'.tt-preferences');
+      q('.tt-hero').scrollIntoView({block:'nearest'});
+    };
+    dialog.showModal();
+  }
+  function stop(){
+    if(audio){audio.onended=null;audio.pause();audio=null;}
+    const button=q('.tt-listen');
+    if(button){
+      button.innerHTML=icon('sound');
+      button.setAttribute('aria-label',listen);
+      button.title=listen;
+      button.classList.remove('tt-on');
+    }
+  }
+  function sample(){
+    if(audio){stop();return;}
+    const player=new Audio('assets/'+current.sample);
+    audio=player;
+    const button=q('.tt-listen');
+    button.innerHTML=icon('stop');
+    button.title=c.stop;
+    button.setAttribute('aria-label',c.stop);
+    button.classList.add('tt-on');
+    q('#tt-status').textContent='';
+    player.onended=stop;
+    player.play().catch(()=>{
+      if(player===audio){stop();q('#tt-status').textContent=c.sampleError;}
+    });
+  }
+  window.addEventListener('pagehide',stop,{signal});
+  window.addEventListener('hashchange',stop,{signal});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stop();
+    else if(catalog[course]&&!q('dialog[open]')&&plan.some(row=>row.kind==='review')!==catalog[course].some(item=>C.due(item,state)))render();
+  },{signal});
+  document.addEventListener('studyopen',stop,{signal});
+  document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
+  window.addEventListener('storage',e=>{
+    if(!q('dialog[open]') && ['tiktalk.chinese.v1',C.KEY,'tiktalk.music.v1',Q.key].includes(e.key))render();
+  },{signal});
+  render();
+};

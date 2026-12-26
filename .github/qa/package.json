@@ -1,0 +1,5 @@
+{
+  "name":"tiktalk-browser-tests",
+  "private":true,
+  "dependencies":{"jsdom":"26.1.0"}
+}

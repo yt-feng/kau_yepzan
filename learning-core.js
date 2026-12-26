@@ -104,6 +104,25 @@
   function review(items, s, at = Date.now()) {
     return items.filter(i => s.favorites[i.id] || due(i,s,at)).sort((a,b) => Number(due(b,s,at))-Number(due(a,s,at)));
   }
+  // One overdue question, then the unfinished lesson and fresh recommendations.
+  // Don't reveal the target when the learner returns for an unaided review.
+  function plan(items, state, starter, at = Date.now()) {
+    const ranked=rank(items,state,at);
+    const pending=ranked.filter(i=>state.feedback[i.id]!=='less' && due(i,state,at))
+      .sort((a,b)=>(state.answers[a.id].dueAt||0)-(state.answers[b.id].dueAt||0));
+    const fresh=ranked.filter(i=>state.feedback[i.id]!=='less' && !state.answers[i.id]);
+    const active=fresh.find(i=>i.id===state.activeId && !state.completed[i.id]);
+    const first=!state.onboarded && !state.activeId && !Object.keys(state.answers).length &&
+      !Object.keys(state.likes).length && !Object.keys(state.feedback).length &&
+      state.focus==='balanced' && state.level===1 &&
+      (state.topics.length===TOPICS.length || (starter==='A010' && state.topics.join(',')==='daily,food'))
+      ? fresh.find(i=>i.id===starter) : null;
+    const order=[pending[0],active,first,...fresh,...pending,...ranked.filter(i=>state.feedback[i.id]!=='less')];
+    const choices=Array.from(new Set(order.filter(Boolean)));
+    return (choices.length?choices:ranked).map(item=>({
+      item, kind:due(item,state,at)?'review':item===active?'resume':item===first?'starter':state.answers[item.id]?.correct?'repeat':'new'
+    }));
+  }
   function questionChoices(item, random = Math.random) {
     const choices = item.answers.map((text, index) => ({text, index}))
       .filter(choice => typeof choice.text === 'string' && choice.text.trim());
@@ -158,7 +177,7 @@
       return direction;
     };
   }
-  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, questionChoices, answer, metrics, due, createWheelPager };
+  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, plan, questionChoices, answer, metrics, due, createWheelPager };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LearningCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -50,12 +50,12 @@ window.startLearning = function (lang) {
       <h1>${c.title}</h1>
       <div class="learning-utilities">
         <button id="myCards"><img src="./logo.svg" width="26" height="26" alt=""><span>${tr('Postcards','明信片','البطاقات')}</span><bdi id="cardCount"></bdi></button>
-        <button id="openPreferences">${icon('sliders')}${c.preferences}</button></div>
+        <button id="openPreferences" aria-label="${c.preferences}">${icon('sliders')}<span>${c.preferences}</span></button></div>
     </header>
     <div class="learning-tabs">
       <button id="discoverTab">${c.discover}</button>
       <button id="reviewTab">${c.review} <span id="reviewCount"></span></button>
-      <button id="jumpToLibrary">${icon('search')}${c.library}</button>
+      <button id="jumpToLibrary" aria-label="${c.library}">${icon('search')}${c.library}</button>
       <div class="feed-pagination" role="group">
         <button id="previousVideo">${icon('prev')}</button>
         <span id="feedPosition" dir="ltr" aria-live="polite" aria-atomic="true"></span>
@@ -66,6 +66,10 @@ window.startLearning = function (lang) {
       <div class="video-stage">
         <div id="feedViewport" class="lesson-viewport" tabindex="0" aria-label="${c.discover}">
           <div id="feedTrack"></div>
+        </div>
+        <div class="short-actions">
+          <button data-action="round">${window.tiktalk.icon('sound')}${c.game}</button>
+          <button data-action="quiz">${c.quiz}</button>
         </div>
         <div id="clipLoop" class="clip-loop" hidden></div>
       </div>
@@ -178,7 +182,8 @@ window.startLearning = function (lang) {
   }
   function renderLibrary() {
     const q = searchText($('clipSearch').value);
-    const items = source.filter(i =>
+    const catalog = [...ordered, ...source.filter(i => !ordered.includes(i))];
+    const items = catalog.filter(i =>
       (!$('loopsFilter').checked || state.loops[i.id]) &&
       (!$('savedFilter').checked || state.favorites[i.id]) &&
       (!$('levelFilter').value || i.level === Number($('levelFilter').value)) &&
@@ -189,8 +194,10 @@ window.startLearning = function (lang) {
     $('clipList').innerHTML = items.map(i => `
       <button data-clip="${i.id}">
         <span><b lang="en" dir="ltr">${e(i.phrase)}</b><small>${topicName(i.topic)} · ${c.levels[i.level-1]}</small></span>
-        <small dir="ltr">${state.loops[i.id]?'↻ ':''}${clock(i.durationSeconds)}</small>
-      </button>`).join('') || `<p>${c.noMatch}</p><button class="text-link" data-action="clear">${c.clear}</button>`;
+        <small dir="ltr">${state.answers[i.id]?.recognizedAt ? '<span class="recognized" role="img" aria-label="'+c.recognized+'">✓</span> ' : ''}${state.loops[i.id]?'↻ ':''}${clock(i.durationSeconds)}</small>
+      </button>`).join('') || (mode === 'saved' && !source.some(i=>state.favorites[i.id])
+        ? `<p>${tr('Save a phrase during a lesson to find it here.','在课程中收藏的短语会出现在这里。','احفظ عبارة أثناء الدرس لتجدها هنا.')}</p><button class="text-link" data-action="discover">${c.discover}</button>`
+        : `<p>${c.noMatch}</p><button class="text-link" data-action="clear">${c.clear}</button>`);
     markCurrentClip();
   }
   for (const id of ['clipSearch','topicFilter','levelFilter','savedFilter','loopsFilter']) $(id).addEventListener('input',renderLibrary);
@@ -227,27 +234,99 @@ window.startLearning = function (lang) {
       button.setAttribute('aria-pressed',String(saved));
     });
   }
+  const examples = new Map(window.TikExamples.map(i => [i.id,i]));
+  const translationControl = id => `<select id="${id}" aria-label="${c.translation}" title="${c.translation}">
+    <option value="en">${c.original}</option>
+    <option value="ar" lang="ar">+ العربية</option>
+    <option value="zh" lang="zh">+ 中文</option>
+  </select>`;
+  function chooseTranslation(event) {
+    state.exampleLanguage = event.target.value;
+    renderTranslation();
+    if (!persist() && $('playRound')?.open) {
+      $('playRound').querySelector('.round-error').textContent = c.storageError;
+    }
+  }
+  function renderTranslation() {
+    const code = ['en','ar','zh'].includes(state.exampleLanguage) ? state.exampleLanguage : lang;
+    const translation = examples.get(getActive()?.id)?.[code];
+    for (const control of [$('exampleLanguage'),$('roundLanguage')]) {
+      if (!control) continue;
+      control.value = code;
+      control.onchange = chooseTranslation;
+    }
+    document.querySelectorAll('#learningApp .example-translation, #playRound .example-translation').forEach(node => {
+      node.lang = code;
+      node.dir = code === 'ar' ? 'rtl' : 'ltr';
+      node.hidden = code === 'en' || !translation;
+      node.textContent = node.hidden ? '' : translation;
+    });
+  }
+  // The short recordings follow the editorial examples, not the video soundtrack.
+  let sample, sampleTimeout;
+  function syncSample() {
+    root.querySelectorAll('[data-action="example"]').forEach(button => {
+      button.innerHTML = window.tiktalk.icon(sample ? 'stop' : 'sound') + (sample ? c.stop : c.listen);
+    });
+  }
+  function stopSample() {
+    if (!sample) return;
+    clearTimeout(sampleTimeout);
+    sample.onended = sample.onerror = null;
+    sample.pause();
+    sample = null;
+    syncSample();
+    const message = root.querySelector('.is-current .video-message');
+    if (message?.dataset.status === 'ready') revealVideo(message);
+  }
+  function pauseMedia() {
+    stopSample();
+    currentVideo()?.pause();
+  }
+  function playSample(item) {
+    if (sample) { stopSample(); return; }
+    currentVideo()?.pause();
+    manuallyPaused = true;
+    const sound = new Audio('assets/listening/' + item.id + '.mp3');
+    sample = sound;
+    syncSample();
+    const fail = () => {
+      if (sample !== sound) return;
+      stopSample();
+      toast(c.sampleError);
+    };
+    sound.onended = stopSample;
+    sound.onerror = fail;
+    sampleTimeout = setTimeout(fail,15000);
+    sound.play().catch(fail);
+  }
   function renderNotes(i) {
     $('practice').hidden = true;
     $('lessonNotes').hidden = false;
     $('lessonNotes').innerHTML = `
-      <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
+      <div class="lesson-heading">
+        <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
+        <button data-action="save"></button>
+      </div>
       <h2 lang="en" dir="ltr">${e(i.phrase)}</h2>
       <p class="clip-meta">${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · <bdi>${clock(i.durationSeconds)}</bdi></p>
       <button class="why-english" data-action="settings">${icon('sliders')}${goals.reason(i,state,topicName)}</button>
       <button class="round-launch" data-action="round">
         <span class="round-art"><span class="scene-art art-${window.TikRounds.picture(i.id)}"></span></span>
-        <span><strong>${state.postcards[i.id]?.earned ? tr('Play again','再玩一局','العب من جديد') : tr('Play a round','玩一局','العب جولة')}</strong>
+        <span><strong>${state.postcards[i.id]?.earned ? tr('Play again','再玩一局','العب من جديد') : c.game}</strong>
         <small>${tr('Listen, build and reply','听一句，拼一句，答一句','استمع ورتّب وأجب')}</small></span>
         ${window.tiktalk.icon('arrow')}
       </button>
       <div class="lesson-actions">
         <button class="button button-secondary" data-action="quiz">${c.quiz}</button>
-        <button data-action="save"></button>
       </div>
       <div class="clip-example">
-        <small>${c.example}</small>
+        <div class="example-controls">
+          <button data-action="example"></button>
+          ${translationControl('exampleLanguage')}
+        </div>
         <p lang="en" dir="ltr">${e(i.example)}</p>
+        <p class="example-translation" hidden></p>
         <button class="clip-translate" data-study-line="${e(i.id)}">${window.tiktalk.icon('book')} ${window.tiktalk.tr('Translate & practice','翻译和练习','ترجم وتدرّب')}</button>
         <details id="clipMeaning"><summary>${c.meaning}</summary><p>${e(i.meaning)}</p></details>
       </div>
@@ -260,17 +339,19 @@ window.startLearning = function (lang) {
           <button data-action="less">${c.less}</button>
         </div>
       </details>`;
+    renderTranslation();
+    syncSample();
     syncSave();
   }
   let hintUsed=false;
-  $('lessonHint').addEventListener('toggle',()=>{if($('lessonHint').open)hintUsed=true;});
+  $('lessonHint').addEventListener('toggle',event=>{if(event.currentTarget.open)hintUsed=true;});
   function openQuiz() {
     hintUsed=false;
     const i = getActive(), reviewing = mode === 'review';
     const review = reviewing && window.REVIEW_QUESTIONS[i.id];
     quizItem = reviewing ? {...i,prompt:review[0][lang],answers:review[1],correctIndex:0} : i;
     lastAnswer = null;
-    currentVideo()?.pause();
+    pauseMedia();
     $('lessonNotes').hidden = true;
     $('practice').hidden = false;
     $('quizLabel').textContent = reviewing ? topicName(i.topic) + ' · ' + (C.due(i,state) ? c.due : c.savedButton) : c.checkTitle;
@@ -282,7 +363,8 @@ window.startLearning = function (lang) {
       `<button class="learning-answer" data-answer="${index}"><span aria-hidden="true">${String.fromCharCode(65+position)}</span>${e(text)}</button>`).join('');
     $('lessonFeedback').textContent = '';
     $('lessonHint').open = false;
-    $('lessonTakeaway').innerHTML = `<strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><p lang="en" dir="ltr">${e(i.example)}</p>`;
+    $('lessonTakeaway').innerHTML = `<strong lang="en" dir="ltr">${e(i.phrase)}</strong><p>${e(i.meaning)}</p><p lang="en" dir="ltr">${e(i.example)}</p><p class="example-translation" hidden></p>`;
+    renderTranslation();
     $('retryQuestion').hidden = $('continueLearning').hidden = true;
     $('closeQuiz').textContent = reviewing ? c.watchAgain : c.back;
     syncSave();
@@ -296,6 +378,7 @@ window.startLearning = function (lang) {
     persist();
     dirty = true;
     renderProgress();
+    if (mode === 'discover') renderLibrary();
     $('lessonAnswers').querySelectorAll('button').forEach(button => {
       const index = Number(button.dataset.answer);
       button.disabled = true;
@@ -328,11 +411,15 @@ window.startLearning = function (lang) {
   };
 
   // Keep just the current video mounted. Swipes and search share the same player.
-  let request, timeout, manuallyPaused = false;
+  let request, manuallyPaused = false;
+  function revealVideo(message) {
+    const moveFocus = message.contains(document.activeElement);
+    message.hidden = true;
+    if (moveFocus) message.parentElement.querySelector('[data-action="play"]').focus({preventScroll:true});
+  }
   function stopPlayer() {
     request?.abort();
-    clearTimeout(timeout);
-    currentVideo()?.pause();
+    pauseMedia();
     const previous = root.querySelector('.is-current');
     if (previous) {
       previous.classList.remove('is-current');
@@ -341,7 +428,7 @@ window.startLearning = function (lang) {
   }
   function playCurrent() {
     const v = currentVideo();
-    if (!v?.getAttribute('src') || v.error || v.hidden || prefs.open || rounds.awake() || document.querySelector('.study-drawer[open]') || document.hidden ||
+    if (!v?.getAttribute('src') || v.error || v.hidden || sample || document.querySelector('dialog[open]') || document.hidden ||
         !$('practice').hidden || manuallyPaused) return;
     v.play().catch(() => { /* A browser may require a tap on the play button. */ });
   }
@@ -352,13 +439,19 @@ window.startLearning = function (lang) {
     manuallyPaused = false;
     node.classList.add('is-current');
     node.innerHTML = `
-      <video playsinline loop muted preload="none" aria-label="${e(i.phrase)}" poster="${e(i.coverUrl)}"></video>
-      <div class="video-status" role="status">${c.loading}</div>
-      <div class="video-message" hidden>
-        <p lang="en" dir="ltr">${e(i.example)}</p>
-        <small role="status">${c.unavailable}</small>
-        <div><button data-action="retry">${c.reload}</button>
-        <a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${c.originalVideo}</a></div>
+      <video playsinline loop muted preload="none" aria-label="${e(i.phrase)}"></video>
+      <div class="video-message" data-status="loading">
+        <div class="preview-picture" aria-hidden="true"><div class="scene-art art-${window.TikRounds.picture(i.id)}"></div></div>
+        <div class="example-preview">
+          <p lang="en" dir="ltr">${e(i.example)}</p>
+          <p class="example-translation" hidden></p>
+          <button data-action="example"></button>
+        </div>
+        <div class="video-status">
+          <small role="status">${c.loading}</small>
+          <div hidden><button data-action="retry">${c.reload}</button>
+          <a href="${e(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${c.originalVideo}</a></div>
+        </div>
       </div>
       <div class="playback-bar" hidden>
         <input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="${c.seek}">
@@ -370,6 +463,9 @@ window.startLearning = function (lang) {
       </div>`;
     const v = currentVideo(), seek = node.querySelector('input');
     const bar = node.querySelector('.playback-bar'), toggle = node.querySelector('[data-action="play"]');
+    const message = node.querySelector('.video-message');
+    renderTranslation();
+    syncSample();
     const controller = new AbortController();
     request = controller;
     const unmountLoop=window.ClipLoop.mount({
@@ -388,18 +484,30 @@ window.startLearning = function (lang) {
         return true;
       },
       onRate:rate=>{state.rate=rate;persist();},
-      onPlay:()=>{manuallyPaused=false;playCurrent();}
+      onPlay:()=>{stopSample();manuallyPaused=false;playCurrent();}
     });
-    controller.signal.addEventListener('abort',unmountLoop,{once:true});
+    let timeout;
+    controller.signal.addEventListener('abort',()=>{
+      clearTimeout(timeout);
+      unmountLoop();
+      v.pause();
+      if (v.hasAttribute('src')) {
+        v.removeAttribute('src');
+        v.load();
+      }
+    },{once:true});
     function status(value) {
       if (controller.signal.aborted || currentVideo() !== v) return;
       clearTimeout(timeout);
-      node.querySelector('.video-status').hidden = true;
-      node.querySelector('.video-message').hidden = value !== 'error';
+      message.dataset.status = value;
       bar.hidden = v.hidden = value === 'error';
       if (value === 'error') {
-        v.pause();
+        message.hidden = false;
+        message.querySelector('small').textContent = c.unavailable;
+        message.querySelector('.video-status div').hidden = false;
         controller.abort();
+      } else if (!sample) {
+        revealVideo(message);
       }
     }
     function updatePlay() {
@@ -408,6 +516,12 @@ window.startLearning = function (lang) {
     }
     v.onloadeddata = () => status('ready');
     v.onplaying = () => { status('ready'); updatePlay(); };
+    v.onwaiting = () => {
+      if (controller.signal.aborted || message.dataset.status !== 'ready') return;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => status('error'),8000);
+    };
+    v.oncanplay = () => status('ready');
     v.onpause = updatePlay;
     v.onerror = () => status('error');
     v.onclick = () => toggle.click();
@@ -425,7 +539,7 @@ window.startLearning = function (lang) {
     const endpoint = new URL('https://tiktalk-media-resolver.vercel.app/api/lesson');
     endpoint.searchParams.set('id',i.id);
     if (force) endpoint.searchParams.set('t',String(Date.now()));
-    timeout = setTimeout(() => status('error'),12000);
+    timeout = setTimeout(() => status('error'),8000);
     try {
       const response = await fetch(endpoint,{signal:controller.signal,credentials:'omit'});
       if (!response.ok) throw Error('Video unavailable');
@@ -437,6 +551,7 @@ window.startLearning = function (lang) {
       v.preload = 'auto';
       v.muted = state.muted;
       v.playbackRate = state.rate;
+      v.load();
       playCurrent();
     } catch { status('error'); }
   }
@@ -448,9 +563,10 @@ window.startLearning = function (lang) {
     $('nextVideo').disabled = active >= ordered.length-1;
     $('feedPosition').textContent = item ? `${active+1} / ${ordered.length}` : '';
     if (mode === 'discover') params.delete('mode');
-    else params.set('mode','review');
+    else params.set('mode',mode);
     const hash = item ? '#' + encodeURIComponent(item.id) : '';
     history.replaceState(null,'',location.pathname + (params.size ? '?' + params : '') + hash);
+    if (mode === 'saved') return;
     if (!item) {
       $('practice').hidden = true;
       $('lessonNotes').hidden = false;
@@ -487,20 +603,29 @@ window.startLearning = function (lang) {
     for (const slide of track.children) observer.observe(slide);
   }
   function switchMode(value,keepId) {
+    if (mode === 'saved') $('savedFilter').checked = false;
     mode = value;
     dirty = false;
-    const reviewing = mode === 'review';
-    ordered = reviewing ? C.review(source,state) : C.rank(source,state);
+    const reviewing = mode === 'review', saved = mode === 'saved';
+    ordered = saved ? [] : reviewing ? C.review(source,state) : C.rank(source,state);
     // A shared link may point outside the personalized queue. Keep saved interests intact.
     const selected = source.find(i => i.id === keepId);
-    if (!reviewing && selected && !ordered.includes(selected)) ordered.unshift(selected);
+    if (mode === 'discover' && selected && !ordered.includes(selected)) ordered.unshift(selected);
+    // A review deep link starts a full session, keeping the rest of the queue reachable.
+    if (reviewing && selected && ordered.includes(selected)) ordered = [selected, ...ordered.filter(i=>i !== selected)];
     active = Math.max(0,ordered.findIndex(i => i.id === keepId));
-    $('discoverTab').setAttribute('aria-pressed',String(!reviewing));
+    $('discoverTab').setAttribute('aria-pressed',String(mode === 'discover'));
     $('reviewTab').setAttribute('aria-pressed',String(reviewing));
     $('previousVideo').setAttribute('aria-label',reviewing ? c.recallPrevious : c.previous);
     $('nextVideo').setAttribute('aria-label',reviewing ? c.recallNext : c.next);
     root.classList.toggle('is-reviewing',reviewing);
-    stage.hidden = viewport.hidden = $('clipLibrary').hidden = $('jumpToLibrary').hidden = reviewing;
+    root.classList.toggle('is-saved',saved);
+    stage.hidden = viewport.hidden = $('jumpToLibrary').hidden = reviewing || saved;
+    $('lessonStudy').hidden = pager.hidden = saved;
+    $('clipLibrary').hidden = reviewing;
+    $('clipLibrary').querySelector('h2').textContent = saved ? tr('Saved English lessons','收藏的英语课','دروس الإنجليزية المحفوظة') : c.library;
+    $('savedFilter').disabled = saved;
+    if (saved) $('savedFilter').checked = true;
     placePager();
     paintFeed();
     renderProgress();
@@ -534,7 +659,8 @@ window.startLearning = function (lang) {
     if (action === 'settings') { $('openPreferences').click(); return; }
     if (action === 'clear') {
       $('clipSearch').value = $('topicFilter').value = $('levelFilter').value = '';
-      $('loopsFilter').checked = $('savedFilter').checked = false;
+      $('loopsFilter').checked = false;
+      $('savedFilter').checked = mode === 'saved';
       renderLibrary();
       return;
     }
@@ -551,17 +677,22 @@ window.startLearning = function (lang) {
       if (mode === 'discover' && $('savedFilter').checked) renderLibrary();
     }
     if (action === 'play') {
+      stopSample();
       manuallyPaused = !v.paused;
       if (manuallyPaused) v.pause();
       else playCurrent();
     }
+    if (action === 'example') playSample(i);
     if (action === 'mute') {
       v.muted = state.muted = !state.muted;
       b.textContent = state.muted ? c.mute : c.sound;
       persist();
     }
     if (action === 'round') rounds.start(i);
-    if (action === 'retry') void loadCurrentVideo(true);
+    if (action === 'retry') {
+      void loadCurrentVideo(true);
+      viewport.focus({preventScroll:true});
+    }
     if (['easy','hard','like','less'].includes(action)) {
       if (action === 'easy' || action === 'hard') {
         state.level = Math.max(1,Math.min(3,C.targetLevel(state)+(action === 'easy' ? 1 : -1)));
@@ -583,7 +714,7 @@ window.startLearning = function (lang) {
     }
   });
   $('openPreferences').onclick = () => {
-    currentVideo()?.pause();
+    pauseMedia();
     const f = $('preferencesForm');
     f.elements.focus.value = state.focus;
     f.elements.level.value = state.level;
@@ -631,7 +762,10 @@ window.startLearning = function (lang) {
     const onFilm = target === viewport || target === currentVideo();
     if (onFilm && event.key === ' ') {
       event.preventDefault();
-      if (!event.repeat) root.querySelector('[data-action="play"]')?.click();
+      if (!event.repeat) {
+        const preview = stage.querySelector('.video-message:not([hidden]) [data-action="example"]');
+        (preview || stage.querySelector('[data-action="play"]'))?.click();
+      }
       return;
     }
     const arrow = event.key === 'ArrowUp' || event.key === 'ArrowDown';
@@ -647,20 +781,27 @@ window.startLearning = function (lang) {
     event.preventDefault();
     if (!event.repeat) next(event.key.endsWith('Up') ? -1 : 1);
   });
-  document.addEventListener('visibilitychange',() => document.hidden ? currentVideo()?.pause() : playCurrent());
+  document.addEventListener('visibilitychange',() => document.hidden ? pauseMedia() : playCurrent());
+  document.addEventListener('focusin',event=>{
+    if (event.target.closest?.('dialog[open]') && (sample || currentVideo()?.paused === false)) pauseMedia();
+  });
+  document.addEventListener('studyopen',pauseMedia);
+  window.addEventListener('pagehide',pauseMedia);
   window.addEventListener('resize',() => { viewport.scrollTop = active*viewport.clientHeight; });
+  // Use the same topic, goal, review and unfinished-lesson order as Today.
+  const nextRound = except => window.TikRounds.recommend(C.plan(source,state,'A010').map(x=>x.item),state,except);
   const rounds=window.createRounds({
-    items:source, getState:()=>state, topicName,
-    pause:()=>currentVideo()?.pause(),
+    items:source, getState:()=>state, topicName, nextRound, translationControl, renderTranslation,
+    pause:pauseMedia,
     resume:()=>{
       if(mode==='discover' && $('practice').hidden) {
-        const launch=getActive() && root.querySelector('[data-action="round"]');
+        const launch=getActive() && root.querySelector('.round-launch');
         if(launch && state.postcards[getActive().id]?.earned)
           launch.querySelector('strong').textContent=tr('Play again','再玩一局','العب من جديد');
         playCurrent();
       }
     },
-    update:()=>{const ok=persist();dirty=true;renderProgress();return ok;},
+    update:()=>{const ok=persist();dirty=true;renderProgress();if(mode==='discover')renderLibrary();return ok;},
     visit:i=>{if(mode!=='discover'||getActive()?.id!==i.id||!$('practice').hidden)switchMode('discover',i.id);}
   });
   $('myCards').onclick=rounds.album;
@@ -668,13 +809,14 @@ window.startLearning = function (lang) {
   params.delete('play');
   let hashId;
   try { hashId = decodeURIComponent(location.hash.slice(1)); } catch { /* Malformed share link. */ }
-  if(entry==='round' && !hashId) hashId=window.TikRounds.recommend(C.rank(source,state),state)?.id;
-  switchMode(!entry && params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam && !state.answers[state.activeId]?.correct ? state.activeId : null));
+  if(entry==='round' && !hashId) hashId=nextRound()?.id;
+  const initial = !entry && ['review','saved'].includes(params.get('mode')) ? params.get('mode') : 'discover';
+  switchMode(initial, hashId || (initial === 'discover' && !topicParam && !state.answers[state.activeId]?.correct ? state.activeId : null));
   if(entry==='round' && getActive()) rounds.start(getActive(),false);
   else if(entry==='album') rounds.album();
   window.addEventListener('pageshow',ev=>{
     if(!ev.persisted)return;
     if(storage)state=C.read(storage);
-    rounds.refresh();renderProgress();syncSave();if(mode==='discover')renderLibrary();
+    rounds.refresh();renderProgress();syncSave();renderTranslation();if(mode!=='review')renderLibrary();
   });
 };

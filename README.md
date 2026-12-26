@@ -13,6 +13,12 @@ This repository contains the multilingual website for:
 - Paddle checkout for the existing digital-course bundle
 - email-based learning inquiries and human services
 
+## Beta
+
+[Arabic interface with English study subtitles](https://tiktalk.ac/?lang=ar&course=zh&cc=en) · [English interface](https://tiktalk.ac/?lang=en) · [Design decisions and acceptance checks](docs/beta-product.md)
+
+The first visit opens a playable example. The next visit uses local learning records to suggest a due review, an unfinished lesson or a new exercise. Open Progress to change the daily goal or transfer records using a local JSON file.
+
 ## Local preview
 
 Run `node scripts/preview.cjs` and open [the local home page](http://127.0.0.1:8628/). The preview only listens on loopback. An optional port can be supplied as the first argument. No access keys or build step are required. English streaming and the original creator links require internet access.
@@ -77,7 +83,7 @@ This repository is a static GitHub Pages site, so it does not yet contain a serv
 
 The Mandarin reader uses two alternating synthesized voices, `zh-CN-XiaoxiaoNeural` and `zh-CN-YunxiNeural`, recorded in advance using the [edge-tts client](https://github.com/rany2/edge-tts). Learners play the static audio without contacting the speech service. The normal playback gap is 340 ms, with 950 ms for slow practice. Bump the track version in `mandarin.js` and the matching script versions on the home and reader pages when updating voice files. For every line keep `assets/audio/{lesson-id}-{zero-based-line-number}.mp3` in sync with the text. Lessons use the six cells in `assets/scenes.webp` in reading order. Display settings, saved lines and solved checks use the separate `tiktalk.mandarin.v1` browser storage key.
 
-The Mandarin demo uses 20 TikHub-sourced Arabic-led videos from nine accounts with 135 timed learning cues. These are concise translations for study. The text in the source frames remains visible. A shared `cc=ar|en|both|off` parameter previews an option until the learner switches it. With no override, the app restores the saved preference or defaults to Arabic for the Arabic interface and English otherwise. `lang` only picks the interface. The English catalog has 28 teaching clips with its original captions and phrase notes. Editorial labels do not certify proficiency.
+The Mandarin course uses 20 TikHub-sourced Arabic-led videos from nine accounts with 135 timed learning cues. These are concise translations for study. The text in the source frames remains visible. A shared `cc=ar|en|both|off` parameter previews an option until the learner switches it. With no override, the app restores the saved preference or defaults to Arabic for the Arabic interface and English otherwise. `lang` only picks the interface. The English catalog has 28 teaching clips with its original captions and phrase notes. Editorial labels do not certify proficiency.
 
 Browser records are separate for Mandarin videos (`tiktalk.chinese.v1`), English videos (`tiktalk.learning.v1`), piano (`tiktalk.music.v1`), Quran Arabic (`tiktalk.quran.v1`) and daily rewards (`tiktalk.journey.v1`). Chinese and English videos are selected from their own course before scoring. The ranking uses goal fit, topic, level, recent first attempts, feedback, exposure, overdue reviews and creator/subject variety. These are hand-set weights. A separate delayed recall count credits a distinct phrase when a learner answers a due review correctly on a later day without a hint or retry.
 

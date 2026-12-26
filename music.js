@@ -37,6 +37,14 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProgress();
 
   const query = new URLSearchParams(location.search);
+  if(!['song','mode','bar'].some(k=>query.has(k))){
+    try{
+      const last = new URLSearchParams(localStorage.getItem('tiktalk.piano.resume'));
+      for(const key of ['song','mode']) if(last.has(key))query.set(key,last.get(key));
+      const saved=readLesson(last);
+      if(!completed.has(keyFor(saved.song,saved.mode,saved.bar)))query.set('bar',saved.bar);
+    }catch{}
+  }
   let { song, mode, bar } = readLesson(query);
   if (!query.has('bar')) bar = resumeBar(song,mode,completed);
   const notes = () => songs[song].bars[bar - 1];
@@ -239,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     restart();
     const url = new URL(location.href);
     for (const [field, value] of Object.entries({song, mode, bar})) url.searchParams.set(field, value);
+    try { localStorage.setItem('tiktalk.piano.resume', new URLSearchParams({song, mode, bar}).toString()); } catch {}
     try { history.replaceState(null, '', url); } catch { /* Local file preview. */ }
   }
 
