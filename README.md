@@ -23,7 +23,7 @@ The first visit opens a playable example. The next visit uses local learning rec
 
 ## Arabic listening
 
-[Browse short clips](https://tiktalk.ac/arabic.html?lang=zh) or [open silently](https://tiktalk.ac/arabic.html?lang=zh&mute=1). Playback starts with a tap. The first pass shows the entire scene. Two short replays focus on the spoken expression. The default level is beginner and all four interests are selected. Each author link leads to the source video. The on-screen tips and Latin prompts follow the recording, including regional speech.
+[Browse short clips](https://tiktalk.ac/arabic.html?lang=zh). Tap to play with sound. Muting applies only while browsing the current feed. The first pass shows the entire scene. Two short replays focus on the spoken expression. The default level is beginner and all four interests are selected. Each author link leads to the source video. The on-screen tips and Latin prompts follow the recording, including regional speech.
 
 The queue in `arabic-review.js` groups variants by expression. It prioritizes a new encounter after two intervening clips, then five, then on a later day. A quick swipe or a muted preview earns no listening credit. The learner can request earlier repetition. Stage, interests, playback preferences and phrase history stay on the device and support manual progress transfer.
 

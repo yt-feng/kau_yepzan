@@ -58,7 +58,7 @@ function videoStub(w,denyOnce){
   };
   proto.play=async function(){
     if(denyOnce){denyOnce=false;throw new w.DOMException('Tap required','NotAllowedError');}
-    starts.push({src:this.src,time:this.currentTime,rate:this.playbackRate});
+    starts.push({src:this.src,time:this.currentTime,rate:this.playbackRate,muted:this.muted});
     this.complete=false;
     if(this.paused){this.running=true;emit(this,'play');emit(this,'playing');}
   };
@@ -499,10 +499,33 @@ test('resuming a pause in the first gap starts round two and never replays the f
   assert.notEqual(current(),clip);
 });
 
-test('opening a short never starts playback and a silent link stays muted across skips and loops',async t=>{
-  const {video,starts,start,click,end,advance,state}=await open(t,{query:'lang=zh&short=D01&mute=1'});
+test('the feed and previously shared mute links both start with sound on the first tap',async t=>{
+  for(const query of ['lang=zh','lang=zh&short=D01&mute=1']){
+    const {w,$,video,starts,start,end,advance,time,current}=await open(t,{query});
+    assert.equal(starts.length,0);
+    assert.equal(video.autoplay,false);
+    assert.equal(video.hasAttribute('muted'),false);
+    assert.equal(video.muted,false);
+    assert.equal($('#shortMute').getAttribute('aria-label'),'静音');
+    assert.equal(new URL(w.location.href).searchParams.has('mute'),false);
+    const clip=current();
+    await start();await end();
+    for(let i=0;i<2;i++){
+      await advance(900);
+      await time(clip.end+.05);
+    }
+    await advance(900);
+    assert.notEqual(current(),clip);
+    assert.deepEqual(starts.map(p=>p.muted),[false,false,false,false]);
+  }
+});
+
+test('explicitly muting stays local across skips and loops and leaves the link clean',async t=>{
+  const {w,video,starts,start,click,end,advance,state}=await open(t);
+  await click('#shortMute');
   assert.equal(starts.length,0);
   assert.ok(video.muted);
+  assert.equal(new URL(w.location.href).searchParams.has('mute'),false);
   await start();await end();await advance(800);
   assert.ok(video.muted);
   assert.equal(state().step,0);
@@ -510,6 +533,11 @@ test('opening a short never starts playback and a silent link stays muted across
   assert.ok(video.muted);
   await click('#shortAgain');
   assert.ok(video.muted);
+  assert.ok(starts.every(p=>p.muted));
+  const url=new URL(w.location.href);
+  assert.equal(url.searchParams.has('mute'),false);
+  const reopened=await open(t,{query:url.searchParams.toString()});
+  assert.equal(reopened.video.muted,false);
   await click('#shortMute');
   assert.equal(video.muted,false);
 });

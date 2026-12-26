@@ -8,17 +8,16 @@ window.startArabicShorts=function(){
   const prefsKey='tiktalk.arabic.shorts.v1';
   let storage,raw;
   try{storage=localStorage;raw=JSON.parse(storage.getItem(prefsKey));}catch{}
-  let silent=params.get('mute')==='1';
+  // Muting is a choice for this viewing session only. Ignore old shared mute links.
+  params.delete('mute');
+  let silent=false;
   function updateMute(){
     video.muted=silent;
-    video.defaultMuted=silent;
     $('shortMute').setAttribute('aria-label',silent?'打开声音':'静音');
     $('shortMute').innerHTML=silent?'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></svg> 静音中':icon('sound');
   }
   $('shortMute').onclick=()=>{
     silent=!silent;
-    if(silent)params.set('mute','1');else params.delete('mute');
-    try{history.replaceState(null,'',url);}catch{}
     updateMute();
     if(!live&&!done)status(silent?'点一下，静音看':'点一下，听原声');
   };
