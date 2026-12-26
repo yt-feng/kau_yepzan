@@ -143,6 +143,7 @@
     }
     function answer(b, keyboard) {
       const right = Number(b.dataset.meaning)===word;
+      if (right) window.Journey?.award('zh',cards[word].turn.id);
       b.disabled = true;
       b.classList.add(right?'correct':'incorrect');
       b.querySelector('span').textContent = right ? '✓' : '×';

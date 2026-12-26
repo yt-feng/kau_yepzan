@@ -80,7 +80,8 @@ const $ = id => document.getElementById(id);
 const pageKey = document.body.dataset.page;
 const path = location.pathname.split('/').pop();
 const pageTitles = {
-  home: tr('Relax and keep learning','放轻松，慢慢学','استرخِ وواصل التعلّم'),
+  home: tr('Chinese, English, music & Quran Arabic','中文、英语、音乐与古兰经阿语','الصينية والإنجليزية والموسيقى ولغة القرآن'),
+  chinese: tr('Chinese in Arabic','阿语学中文','تعلّم الصينية بالعربية'),
   learn: t.navLearn, products: t.productsPageTitle, services: t.servicesPageTitle,
   enrollment: t.checkoutTitle, success: tr('Checkout','结账','الدفع')
 };
@@ -200,7 +201,7 @@ document.addEventListener('keydown', event => {
     navToggle.focus();
   }
 });
-const active = { home:'navHome', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
+const active = { chinese:'navHome', music:'navMusic', quran:'navQuran', mandarin:location.search.includes('saved') ? 'phrasebook' : 'navHome',
   products:'navProducts', enrollment:'navProducts', services:'navServices', learn:'navLearn', journal:'navJournal' };
 $(active[pageKey])?.setAttribute('aria-current', 'page');
 setText('navJournal',tr('Journal','学习手记','المدوّنة'));
@@ -340,6 +341,7 @@ function renderSuccess() {
 if (pageKey === 'home' || pageKey === 'mandarin') window.startMandarin();
 if (pageKey === 'journal') window.tiktalkJournal.read();
 if (pageKey === 'learn') window.startLearning(currentLang);
+if (pageKey === 'chinese') window.startChinese();
 renderProducts();
 renderServices();
 renderCheckout();

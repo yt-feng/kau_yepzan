@@ -78,3 +78,22 @@ window.LEARNING_COPY = {
     recallFinish: 'إنهاء المراجعة', recallHint: 'عرض تلميح', watchAgain: 'شاهد المقطع'
   }
 };
+
+// The same practice goals are offered independently in each language course.
+window.practiceLabels = function () {
+  const {tr}=window.tiktalk, C=window.LearningCore;
+  const labels=tr(['Mix it up','Conversation','Listening','Vocabulary'],
+    ['综合练习','日常交流','听力辨音','积累词汇'],['تدريب متنوع','المحادثة','الاستماع','المفردات']);
+  const label=tr('Practice goal','想练什么','هدف التدريب');
+  const goal=id=>labels[C.FOCUS.indexOf(id)];
+  function reason(item,state,topic) {
+    const s=C.signals(item,state);
+    const parts=[];
+    if(s.due) parts.push(tr('Due for review','到期复习','حان وقت المراجعة'));
+    if(s.focus) parts.push(goal(state.focus));
+    if(s.interest) parts.push(topic(item.topic));
+    if(!parts.length) parts.push(s.fit ? tr('At your level','适合你的程度','يناسب مستواك') : tr('Explore a new topic','试试其他主题','جرّب موضوعًا آخر'));
+    return parts.join(' · ');
+  }
+  return {label,goal,reason};
+};

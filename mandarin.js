@@ -64,16 +64,41 @@ window.startMandarin = function () {
     let library;
     try { library=window.LearningCore.read(localStorage); } catch { library=window.LearningCore.defaults(); }
     const count=Object.keys(library.postcards).filter(k=>window.TikRounds.picture(k)&&library.postcards[k]?.earned>0).length;
-    root.innerHTML = `<div class="home-cover"><section class="container home-hero">
+    root.innerHTML = `<section class="path-start container">
+        <h1>${tr('What will you learn today?','今天想学什么？','ماذا تريد أن تتعلّم اليوم؟')}</h1>
+        <div class="path-grid">
+          <a class="path-card" href="chinese.html">
+            <div class="path-photo path-zh" aria-hidden="true" dir="ltr"><img src="assets/chinese/C20.jpg" alt=""><img src="assets/chinese/C08.jpg" alt=""><img src="assets/chinese/C13.jpg" alt=""></div>
+            <div><h2>${tr('Chinese','学中文','الصينية')} ${icon('arrow')}</h2>
+            <p>${tr('20 clips taught in Arabic. Choose Arabic or English subtitles.','20 条阿语讲解短片，阿语、英语字幕自由选。','٢٠ مقطعًا بشرح عربي. اختر الترجمة العربية أو الإنجليزية.')}</p></div>
+          </a>
+          <a class="path-card" href="learn.html">
+            <div class="path-photo path-en" aria-hidden="true"><div class="scene-art art-tea"></div><span lang="en" dir="ltr">As you like!</span></div>
+            <div><h2>${tr('English','学英语','الإنجليزية')} ${icon('arrow')}</h2>
+            <p>${tr('28 short videos. Listen, build a sentence and test yourself.','28 条英语短片，练听力、拼句子、做小测。','٢٨ فيديو قصيرًا. استمع ورتّب الكلمات واختبر نفسك.')}</p></div>
+          </a>
+          <a class="path-card" href="music.html">
+            <div class="path-photo path-music"><img src="assets/music/lake.jpg" alt=""></div>
+            <div><h2>${tr('Music','学音乐','الموسيقى')} ${icon('arrow')}</h2>
+            <p>${tr('Play two piano pieces, one bar at a time. Train your ear and rhythm.','从两首钢琴曲开始，逐小节练旋律、听辨和节拍。','اعزف مقطوعتين على البيانو خطوة بخطوة وتمرّن على السمع والإيقاع.')}</p></div>
+          </a>
+          <a class="path-card" href="quran.html">
+            <div class="path-photo path-quran"><img src="assets/quran/night.jpg" alt=""></div>
+            <div><h2>${tr('Quran Arabic','古兰经阿语','لغة القرآن')} ${icon('arrow')}</h2>
+            <p>${tr('Hear a word in one surah. Recognize it in another or in a daily dua.','听一节经文，在下一章或日常祈求词里认出同一个词。','استمع إلى كلمة في سورة ثم تعرّف عليها في سورة أخرى أو في دعاء يومي.')}</p></div>
+          </a>
+        </div>
+      </section>
+      <div class="home-cover" id="conversations"><section class="container home-hero">
         <div class="introduction">
-          <div class="eyebrow">${tr('Mandarin & English','中文与英语','الصينية والإنجليزية')}</div>
-          <h1>${tr('Relax and<br><em>keep learning.</em>','放轻松，<br><em>慢慢学。</em>','استرخِ<br><em>وواصل التعلّم</em>')}</h1>
+          <div class="eyebrow">${tr('Six free lessons','六节免费小课','ستة دروس مجانية')}</div>
+          <h2>${tr('Everyday Mandarin','日常中文对话','محادثات صينية يومية')}</h2>
           <p class="cover-prompt"></p>
           <div class="hero-actions">
             <a class="button button-primary" href="${url(target || first)}">${returning && target ? tr('Continue Mandarin','继续学中文','تابع الصينية') : tr('Try Mandarin','练中文','جرّب الصينية')} ${icon('arrow')}</a>
-            <a class="button english-play" href="learn.html?play=round">${icon('play')} ${tr('Play in English','玩英语听力','العب بالإنجليزية')}</a>
+            <a class="button english-play" href="#lessons">${tr('All lessons','全部小课','كل الدروس')}</a>
           </div>
-          <a class="home-album" href="learn.html?play=album"><img src="./logo.svg" alt="">${count?tr('My postcards','我的明信片','بطاقاتي البريدية')+' · '+count+' / 28':tr('Collect a postcard with each new phrase','每学一句，收集一张明信片','اجمع بطاقة بريدية مع كل عبارة جديدة')} ${icon('arrow')}</a>
+
         </div>
         <div class="cover-print" role="group" aria-label="${tr('Preview a lesson','小课试听','معاينة درس')}">
           <div class="cover-preview" aria-live="polite" aria-atomic="true"></div>
@@ -104,12 +129,12 @@ window.startMandarin = function () {
       </section>
       <section class="container next-paths">
         <a href="products.html"><h2>${tr('Chinese courses','系统中文课程','دورات الصينية')} ${icon('arrow')}</h2><p>${tr('Study pronunciation, characters and word formation.','系统学习发音、汉字和构词。','ادرس النطق والحروف وتكوين الكلمات.')}</p></a>
-        <a href="learn.html"><h2>${tr('English videos','英语视频','فيديوهات الإنجليزية')} ${icon('arrow')}</h2><p>${tr('Practice English with 28 short clips and quizzes.','看 28 条短视频，练听力、做小测、复习英文表达。','تدرّب على الإنجليزية عبر ٢٨ مقطعًا قصيرًا واختبارات.')}</p></a>
+        <a href="learn.html?play=album"><h2>${tr('English postcards','英语明信片','بطاقات الإنجليزية')} ${icon('arrow')}</h2><p>${count} / 28 · ${tr('Collect a postcard with each listening round.','完成听力挑战，收集明信片。','اجمع بطاقة بريدية مع كل جولة استماع.')}</p></a>
       </section>
       <div id="journalShelf"></div>`;
     window.tiktalkJournal.home(root.querySelector('#journalShelf'));
     mountPreview(target || first);
-    if (['#lessons','#dailyRoute','#journalShelf'].includes(location.hash))
+    if (['#lessons','#conversations','#dailyRoute','#journalShelf'].includes(location.hash))
       requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
   }
 
@@ -142,9 +167,9 @@ window.startMandarin = function () {
       const lnk = url(scene);
       const prompt = prompts[scene.id];
       root.querySelector('.cover-prompt').textContent = tr(
-        prompt+' in Mandarin or catch a line from an English video. Start with one sentence.',
-        '用中文'+prompt+'，或是听懂英语短片里的一句台词。先从一句话开始。',
-        prompt+' بالصينية أو التقط جملة من مقطع إنجليزي. ابدأ بجملة واحدة.');
+        prompt+' in Mandarin. Listen and try both sides of the conversation.',
+        '用中文'+prompt+'。听一听，再试着扮演对话里的两个人。',
+        prompt+' بالصينية. استمع ثم جرّب دور كلّ متحدث.');
       link.href = scene===resume ? lnk+'&practice='+saved.practice : lnk;
       link.innerHTML = scene===resume ? tr('Resume practice','继续练习','تابع التدريب')+' '+icon('arrow') :
         scene===target ? original : tr('Open lesson','进入小课','افتح الدرس')+' '+icon('arrow');
@@ -208,6 +233,7 @@ window.startMandarin = function () {
     document.title = phrasebook + ' | tiktalk';
     root.innerHTML = `<div class="container book">${back}<h1>${phrasebook}</h1>
       <div class="book-languages"><strong>${tr('Mandarin','中文','الصينية')}</strong>
+        <a class="text-link" href="chinese.html?mode=review">${tr('Review Chinese videos','复习中文短片','راجع مقاطع الصينية')} ${icon('arrow')}</a>
         <a class="text-link" href="learn.html?mode=review">${tr('Review English phrases','复习英语表达','راجع عبارات الإنجليزية')} ${icon('arrow')}</a>
       </div><p>${local}</p>
       <a href="tools.html?mode=review" class="book-review" data-tool="review">${icon('book')} ${tr('My words','生词本','كلماتي')}<span data-word-count></span><small data-word-due hidden></small>${icon('arrow')}</a>
@@ -237,7 +263,8 @@ window.startMandarin = function () {
             ${related ? `<a class="text-link" href="journal.html?story=${related.id}">${icon('book')} ${related[lang].title} ${icon('arrow')}</a>` : ''}
           </aside>
           <a class="routine-link text-link" ${guided() ? 'hidden' : ''} href="${url(lesson)}&practice=listen">${icon('audio')} ${tr('Try the 15-minute routine','练习 15 分钟','جرّب تدريب الـ١٥ دقيقة')} ${icon('arrow')}</a>
-          ${clip?`<a class="lesson-english" href="learn.html#${clip}">${icon('play')} ${params.get('from')===clip ? tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي'):tr('Try an English clip','试试英语短片','جرّب فيديو بالإنجليزية')} ${icon('arrow')}</a>`:''}
+          <a class="lesson-english" href="chinese.html#${['C11','C05','C02','C02','C08','C10'][i]}">${icon('play')} ${tr('Watch a Chinese clip','看中文短片','شاهد مقطعًا لتعلّم الصينية')} ${icon('arrow')}</a>
+          ${clip && params.get('from')===clip ? `<a class="text-link" href="learn.html#${clip}">${tr('Back to the English clip','回到英语短片','العودة إلى الفيديو الإنجليزي')}</a>`:''}
         </div>
         <div class="dialogue">
           ${controls()}
@@ -271,6 +298,7 @@ window.startMandarin = function () {
     root.querySelectorAll('[data-choice]').forEach(b => { b.disabled = true; });
     button.insertAdjacentHTML('beforeend',icon('check'));
     feedback.innerHTML = `<strong>${tr('That’s right.','答对了！','صحيح!')}</strong> ${lesson.quiz.why[lang]}`;
+    window.Journey?.award('zh',lesson.id);
     if (!state.done.includes(lesson.id)) state.done.push(lesson.id);
     root.querySelector('[aria-current="step"]').classList.add('complete');
     write();

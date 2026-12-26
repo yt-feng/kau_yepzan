@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Relax and keep learning | tiktalk</title>
-  <meta name="description" content="Practice Mandarin in three five-minute sessions, listen to everyday conversations and play short English listening games on tiktalk.">
+  <title>Chinese, English, music &amp; Quran Arabic | tiktalk</title>
+  <meta name="description" content="Learn Mandarin with Arabic-speaking creators and optional English subtitles. Play English listening games, learn piano by ear and recognize Quranic Arabic in daily duas.">
   <meta property="og:image" content="https://tiktalk.ac/assets/noodle-shop.webp">
   <meta property="og:site_name" content="tiktalk">
   <meta name="theme-color" content="#191916">
   <link rel="icon" type="image/svg+xml" href="./logo.svg?v=tt-2">
-  <link rel="stylesheet" href="./styles.css?v=tt-2">
+  <link rel="stylesheet" href="./styles.css?v=paths-q1">
   <link rel="preload" as="image" href="./assets/noodle-shop.webp">
   <script defer src="./mandarin-data.js?v=tt-2"></script>
-  <script defer src="./mandarin.js?v=tt-2"></script>
-  <script defer src="./learning-core.js?v=tt-2"></script>
+  <script defer src="./mandarin.js?v=paths-q1"></script>
+  <script defer src="./learning-core.js?v=paths-1"></script>
   <script defer src="./rounds-core.js?v=tt-2"></script>
   <link rel="stylesheet" href="./study.css?v=tt-2">
   <script defer src="./dictionary-core.js?v=tt-2"></script>
@@ -26,8 +26,9 @@
   <script defer src="./study.js?v=tt-2"></script>
   <script defer src="./journal-data.js?v=tt-2"></script>
   <script defer src="./journal.js?v=tt-2"></script>
-  <script defer src="./experience.js?v=tt-2"></script>
-  <script defer src="./main.js?v=tt-2"></script>
+  <script defer src="./journey.js?v=paths-q1"></script>
+  <script defer src="./experience.js?v=paths-q1"></script>
+  <script defer src="./main.js?v=paths-q1"></script>
   <link rel="stylesheet" href="./rounds.css?v=tt-2">
   <link rel="stylesheet" href="./journal.css?v=tt-2">
 </head>
@@ -36,11 +37,13 @@
     <div class="container nav-shell">
       <a class="brand" href="index.html" dir="ltr" aria-label="tiktalk"><img src="./logo.svg?v=tt-2" width="40" height="40" alt="">tiktalk</a>
       <nav id="site-nav" class="site-nav" aria-label="Main">
-        <a id="navHome" href="index.html#lessons">Chinese lessons</a>
+        <a id="navHome" href="chinese.html">Chinese</a>
+        <a id="navLearn" href="learn.html">English</a>
+        <a id="navMusic" href="music.html">Music</a>
+        <a id="navQuran" href="quran.html">Quran</a>
         <a id="navDict" href="tools.html?mode=dictionary">Dictionary</a>
         <a id="navTranslate" href="tools.html?mode=translate">Translate</a>
         <a id="navProducts" href="products.html">Courses</a>
-        <a id="navLearn" href="learn.html">English videos</a>
         <a id="navJournal" href="journal.html">Journal</a>
         <a id="navServices" href="services.html">Services</a>
       </nav>
@@ -56,7 +59,10 @@
       </div>
     </div>
   </header>
-  <main id="mandarinApp"><noscript><div class="container section"><h1>Chinese for everyday life.</h1><p>Enable JavaScript for audio and interactive lessons.</p><a href="products.html">Chinese courses</a></div></noscript></main>
+  <div data-journey></div>
+  <main id="mandarinApp"><noscript><div class="container section"><h1>What will you learn today?</h1>
+    <a href="chinese.html">Chinese</a> · <a href="learn.html">English</a> · <a href="music.html">Music</a> · <a href="quran.html">Quran Arabic</a>
+    <p>Enable JavaScript for interactive lessons.</p></div></noscript></main>
   <footer class="footer" id="site-footer">
     <div class="container footer-inner">
       <small dir="ltr">© <span id="year"></span> tiktalk</small>

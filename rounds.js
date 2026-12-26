@@ -184,6 +184,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
     }
     fresh=R.finish(state,item,assisted);
     stored=update();refresh();reward();
+    window.Journey?.award('en',item.id);
   }
   function card(i) {
     return `<div class="round-picture"><div class="scene-art art-${R.picture(i.id)}"></div>

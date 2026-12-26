@@ -3,6 +3,7 @@ window.startLearning = function (lang) {
   if (!root) return;
   const {tr} = window.tiktalk;
   const C = window.LearningCore, c = window.LEARNING_COPY[lang];
+  const goals=window.practiceLabels();
   const languageDirection = lang === 'ar' ? 'rtl' : 'ltr';
   const e = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const $ = id => document.getElementById(id);
@@ -104,6 +105,7 @@ window.startLearning = function (lang) {
           <span><strong id="todayCount"></strong> ${c.today}</span>
           <span><strong id="recognizedCount"></strong> ${c.recognized}</span>
           <span><strong id="savedCount"></strong> ${c.saved}</span>
+          <span><strong id="recalledCount"></strong> ${tr('recalled on a later day','隔天复习答对','تذكّرتها في يوم لاحق')}</span>
         </div>
         <progress id="learningMeter" aria-label="${c.today}"></progress>
         <p id="progressCaption"></p><p id="localNote">${c.storage}</p>
@@ -116,6 +118,9 @@ window.startLearning = function (lang) {
       </div>
       <p>${c.prefLead}</p>
       <form id="preferencesForm">
+        <fieldset><legend>${goals.label}</legend><div class="choice-grid">
+          ${C.FOCUS.map(id=>`<label><input type="radio" name="focus" value="${id}"><span>${goals.goal(id)}</span></label>`).join('')}
+        </div></fieldset>
         <fieldset><legend>${c.levelLabel}</legend><div class="choice-grid">
           ${c.levels.map((label,i)=>`<label><input type="radio" name="level" value="${i+1}"><span>${label}</span></label>`).join('')}
         </div></fieldset>
@@ -123,7 +128,7 @@ window.startLearning = function (lang) {
           ${C.TOPICS.map((id,i)=>`<label><input type="checkbox" name="topic" value="${id}"><span>${c.topics[i]}</span></label>`).join('')}
         </div></fieldset>
         <div class="pref-selects">
-          <label>${c.goalLabel}<select name="goal">${[3,5,10].map(n=>`<option value="${n}">${n} ${c.goalUnit}</option>`).join('')}</select></label>
+          <label>${tr('New English expressions per day','每天新学英语表达','تعبيرات إنجليزية جديدة يوميًا')}<select name="goal">${[3,5,10].map(n=>`<option value="${n}">${n} ${c.goalUnit}</option>`).join('')}</select></label>
           <label>${c.supportLabel}<select name="support">${['any','english','arabic'].map((x,i)=>`<option value="${x}">${c.supportOptions[i]}</option>`).join('')}</select></label>
         </div>
         <button type="submit" class="button button-primary">${c.savePrefs}</button>
@@ -206,6 +211,7 @@ window.startLearning = function (lang) {
     $('todayCount').textContent = m.today + ' / ' + state.goal;
     $('recognizedCount').textContent = m.recognized;
     $('savedCount').textContent = m.saved;
+    $('recalledCount').textContent = m.recalled;
     $('reviewCount').textContent = C.review(source,state).length;
     $('learningMeter').max = state.goal;
     $('learningMeter').value = Math.min(m.today,state.goal);
@@ -228,6 +234,7 @@ window.startLearning = function (lang) {
       <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
       <h2 lang="en" dir="ltr">${e(i.phrase)}</h2>
       <p class="clip-meta">${i.voice === 'Pure English' ? c.englishAudio : c.arabicAudio} · <bdi>${clock(i.durationSeconds)}</bdi></p>
+      <button class="why-english" data-action="settings">${icon('sliders')}${goals.reason(i,state,topicName)}</button>
       <button class="round-launch" data-action="round">
         <span class="round-art"><span class="scene-art art-${window.TikRounds.picture(i.id)}"></span></span>
         <span><strong>${state.postcards[i.id]?.earned ? tr('Play again','再玩一局','العب من جديد') : tr('Play a round','玩一局','العب جولة')}</strong>
@@ -255,7 +262,10 @@ window.startLearning = function (lang) {
       </details>`;
     syncSave();
   }
+  let hintUsed=false;
+  $('lessonHint').addEventListener('toggle',()=>{if($('lessonHint').open)hintUsed=true;});
   function openQuiz() {
+    hintUsed=false;
     const i = getActive(), reviewing = mode === 'review';
     const review = reviewing && window.REVIEW_QUESTIONS[i.id];
     quizItem = reviewing ? {...i,prompt:review[0][lang],answers:review[1],correctIndex:0} : i;
@@ -281,7 +291,8 @@ window.startLearning = function (lang) {
     const option = event.target.closest('[data-answer]');
     if (!option || lastAnswer !== null) return;
     lastAnswer = Number(option.dataset.answer);
-    const {correct} = C.answer(state,quizItem,lastAnswer);
+    const {correct} = C.answer(state,quizItem,lastAnswer,Date.now(),mode==='review'&&!hintUsed);
+    if (correct) window.Journey?.award('en',quizItem.id);
     persist();
     dirty = true;
     renderProgress();
@@ -520,6 +531,7 @@ window.startLearning = function (lang) {
     }
     const action = b.dataset.action;
     if (!action) return;
+    if (action === 'settings') { $('openPreferences').click(); return; }
     if (action === 'clear') {
       $('clipSearch').value = $('topicFilter').value = $('levelFilter').value = '';
       $('loopsFilter').checked = $('savedFilter').checked = false;
@@ -573,6 +585,7 @@ window.startLearning = function (lang) {
   $('openPreferences').onclick = () => {
     currentVideo()?.pause();
     const f = $('preferencesForm');
+    f.elements.focus.value = state.focus;
     f.elements.level.value = state.level;
     f.querySelectorAll('[name="topic"]').forEach(i => i.checked = state.topics.includes(i.value));
     f.elements.goal.value = state.goal;
@@ -582,7 +595,7 @@ window.startLearning = function (lang) {
   $('preferencesForm').onsubmit = event => {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
-    state = C.normalize({...state,level:Number(f.get('level')),levelSetAt:Date.now(),topics:f.getAll('topic'),goal:Number(f.get('goal')),support:f.get('support'),onboarded:true});
+    state = C.normalize({...state,focus:f.get('focus'),level:Number(f.get('level')),levelSetAt:Number(f.get('level'))===state.level?state.levelSetAt:Date.now(),topics:f.getAll('topic'),goal:Number(f.get('goal')),support:f.get('support'),onboarded:true});
     persist();
     prefs.close();
     params.delete('topic');
@@ -656,7 +669,7 @@ window.startLearning = function (lang) {
   let hashId;
   try { hashId = decodeURIComponent(location.hash.slice(1)); } catch { /* Malformed share link. */ }
   if(entry==='round' && !hashId) hashId=window.TikRounds.recommend(C.rank(source,state),state)?.id;
-  switchMode(!entry && params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam ? state.activeId : null));
+  switchMode(!entry && params.get('mode') === 'review' ? 'review' : 'discover', hashId || (!topicParam && !state.answers[state.activeId]?.correct ? state.activeId : null));
   if(entry==='round' && getActive()) rounds.start(getActive(),false);
   else if(entry==='album') rounds.album();
   window.addEventListener('pageshow',ev=>{

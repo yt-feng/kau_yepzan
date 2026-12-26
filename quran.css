@@ -156,3 +156,19 @@ body:has(#qSheet[open]){overflow:hidden}
 #qContext{font-size:13px;min-height:36px;font-weight:600}
 #qContext:hover{text-decoration:underline}
 #qContext .icon{width:16px}
+.q-meaning #qContext bdi{font:inherit}
+@media(min-width:761px) and (max-height:795px){
+  .quran{padding-top:24px}
+  .q-head h1{font-size:41px}
+  .q-panel{padding-top:0}
+  .q-shortcuts{margin-block:14px 10px}
+  .q-words{margin-block:14px 6px}
+  .q-pairs{margin-block:5px 11px}
+  .q-pairs>div{padding-block:9px}
+  .q-meta{margin-top:14px}
+}
+#qPlayer #qToWords{display:none}
+@media(max-width:760px){
+  #qPlayer #qToWords{display:flex;min-width:44px;padding:0 9px;font-size:13px;margin-inline-start:auto}
+  #qToWords .icon{width:16px}
+}

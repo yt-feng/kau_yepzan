@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const langTitle=tr('Quran Arabic','古兰经阿语','لغة القرآن');
   const again=tr('Listen again','再听一遍','أعد الاستماع');
   const listen=tr('Listen for a word','听辨单词','ميّز الكلمة');
-  const recall=tr('Recall from memory','凭记忆想一想','استرجع من الذاكرة');
+  const recall=tr('Recall a word','回忆单词','استرجع الكلمة');
   const err=tr('Audio unavailable. Try again or open the recording.','暂时无法播放，请重试或打开原录音。','تعذّر التشغيل. حاول مجددًا أو افتح التسجيل.');
   const close=tr('Close','关闭','إغلاق');
   const review=tr('Review','复习','مراجعة');
@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     <section id="qPlayer" aria-label="${langTitle}">
       <video muted loop playsinline preload="none" aria-hidden="true" id="qScene"></video>
       <div class="q-top"><button id="qLibrary">${grid}<span></span>${icon('down')}</button>
+        <button id="qToWords">${tr('Practice','练习','تدرّب')}${icon('down')}</button>
         <button id="qFav" aria-label="${tr('Save this clip','收藏这段','احفظ المقطع')}">${icon('bookmark')}</button></div>
       <div id="qSwipe" aria-hidden="true"></div>
       <div id="qVerse"><div id="qText" class="q-ar" lang="ar" dir="rtl"></div><p id="qHint"></p></div>
@@ -76,7 +77,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div class="q-shortcuts"><button id="qBed">${moon} ${tr('Bedtime · 3 surahs','睡前三章','سور قبل النوم')} <bdi>1:32</bdi></button>
       <button id="qDaily">${icon('book')} ${dua}</button></div>
       <div class="q-tabs">
-        <button id="qLearn" aria-pressed="true">${tr('Word connections','串词听辨','روابط الكلمات')}</button>
+        <button id="qLearn" aria-pressed="true">${tr('Word connections','对照听辨','روابط الكلمات')}</button>
         <button id="qFollow" aria-pressed="false">${tr('Read along','逐句跟读','تابع النص')}</button>
         <button id="qReview" aria-pressed="false"></button>
       </div>
@@ -301,6 +302,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   function bringPlayer(){
     if($('qPlayer').getBoundingClientRect().top<0) $('qPlayer').scrollIntoView({block:'start'});
   }
+  $('qToWords').onclick=()=>{
+    tab='Learn';
+    renderTab();
+    $('qLearn').focus({preventScroll:true});
+    $('qLearn').closest('.q-panel').scrollIntoView({block:'start'});
+  };
   $('qBrowse').onclick=()=>library();
   $('qDaily').onclick=()=>library('daily');
   $('qTitle').onclick=$('qLibrary').onclick=()=>library(track.kind==='surah'?'all':'daily');
@@ -386,7 +393,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     body.innerHTML=`
       <div class="q-words">${related.map(x=>`<button aria-pressed="${m===x}" data-motif="${x.id}">${ar(x.ar)}</button>`).join('')}</div>
       <div class="q-meaning"><span><bdi dir="ltr">${m.latin}</bdi> · ${t(m.hint)}</span>
-        ${m.refs.length>2?'<button id="qContext">'+tr('Another passage','换一段对听','سياق آخر')+' <bdi>'+(context+1)+' / '+(m.refs.length-1)+'</bdi> '+icon('arrow')+'</button>':''}
+        ${m.refs.length>2?'<button id="qContext">'+tr('Another passage','换个场景','سياق آخر')+' <bdi>'+(context+1)+' / '+(m.refs.length-1)+'</bdi> '+icon('arrow')+'</button>':''}
       </div>
       <div class="q-pairs">${pair.map((r,i)=>`<div><button class="q-sample" data-ref="${i}" aria-label="${play+' '+t(item(r[0]).title)}">${icon('play')}</button>
         <div><button class="q-link" data-jump="${i}">${name(r)} ↗</button>${ref(r,m)}</div></div>`).join('')}</div>
@@ -437,10 +444,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       $('qGoto').onclick=()=>{dismiss();choose(item(r[0]),false,false,cue(r).start);bringPlayer();};
     }
     function answer(yes) {
+      if(hearing && yes) window.Journey.award('quran',m.id,true);
       const {card,changed}=Q.grade(state.cards,m.id,skill,yes);
       save();
       $('qAnswers').innerHTML='';
-      $('qFeedback').innerHTML='<strong>'+(yes?tr('Remembered','已认出','تذكّرت'):tr('Try it again soon','稍后再练一次','حاول مجددًا بعد قليل'))+
+      $('qFeedback').innerHTML='<strong>'+(yes?tr('Remembered','记住了','تذكّرت'):tr('Try it again soon','稍后再练一次','حاول مجددًا بعد قليل'))+
         '</strong><p>'+(changed?tr('Next review','下次复习','المراجعة التالية'):tr('Review date unchanged','复习时间保持不变','موعد المراجعة لم يتغيّر'))+' · '+format(card.due)+'</p>';
     }
     if(hearing){

@@ -24,8 +24,10 @@ window.tiktalk = (() => {
   };
   const icon = name => `<svg class="icon icon-${name}" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none">${shapes[name]}</svg>`;
   const labels = {
-    navHome: tr('Chinese lessons','中文小课','دروس الصينية'),
-    navLearn: tr('English videos','英语视频','فيديوهات الإنجليزية'),
+    navHome: tr('Chinese','学中文','الصينية'),
+    navQuran: tr('Quran','古兰经','القرآن'),
+    navMusic: tr('Music','学音乐','الموسيقى'),
+    navLearn: tr('English','学英语','الإنجليزية'),
     navProducts: tr('Courses','系统课程','الدورات'),
     navServices: tr('Services','语言服务','الخدمات'),
     productsPageTitle: tr('Chinese courses','系统中文课程','دورات اللغة الصينية'),
