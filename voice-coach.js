@@ -70,12 +70,31 @@
     let target=-1,full=[],worklet,variants=[];
     // Accept a second rendition only for an exact short phrase, never
     // for longer examples that happen to teach the same vocabulary.
+    async function decode(url,signal=controller.signal){
+      const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!response.ok||closed)throw Error('reference');
+      return mono(await ac.decodeAudioData(await response.arrayBuffer()));
+    }
+    async function word(clip){
+      const signal=typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?
+        AbortSignal.any([controller.signal,AbortSignal.timeout(7500)]):controller.signal;
+      const pcm=await decode('assets/voice/words/'+clip.id+'.mp3',signal);
+      if(Math.abs(pcm.length/hz-(clip.end-clip.start))>.15)throw Error('cut');
+      return pcm;
+    }
     async function alternative(clip){
-      const response=await fetch('assets/arabic/shorts/'+clip.id+'.mp4',
-        {signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
-      if(!response.ok||closed)return;
-      const alt=mono(await ac.decodeAudioData(await response.arrayBuffer()));
-      if(!closed)variants.push(alt.slice(Math.floor(clip.start*hz),Math.round(clip.end*hz)));
+      const alt=await word(clip);
+      if(!closed)variants.push(alt);
+    }
+    async function example(){
+      const clip=root.ArabicShorts?.find(x=>x.id===o.key&&x.ar===o.text&&x.start===o.from&&x.end===o.to);
+      if(clip){
+        try{return await word(clip);}
+        catch(error){if(closed)throw error;}
+      }
+      // Older caches and unavailable cuts can still use the original clip.
+      const data=await decode(o.url);
+      return data.slice(Math.floor((o.from||0)*hz),o.to?Math.round(o.to*hz):undefined);
     }
     const controller=new AbortController();
     function silence(){
@@ -153,12 +172,9 @@
     async function prepare(){
       try{
         ac=new Context();
-        const request=await fetch(o.url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
-        if(!request.ok)throw Error();
-        const data=mono(await ac.decodeAudioData(await request.arrayBuffer()));
+        const data=await example();
         if(closed)return;
-        const from=Math.floor((o.from||0)*hz);
-        reference=data.slice(from,o.to?Math.round(o.to*hz):undefined);
+        reference=data;
         if(reference.length<1200)throw Error();
         full=segments(o,reference.length/hz);
         if(can&&/^D(01|02|04|05|07|08|10)$/.test(o.key)){

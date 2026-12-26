@@ -140,3 +140,21 @@ test('storage and asset failures do not block the regular player',()=>{
   assert.equal(plan.current(),null);
   assert.equal(plan.next(),null);
 });
+
+test('published teacher index matches the spoken scripts and ships every video, word cut and cover',()=>{
+  const ctx=vm.createContext({window:{}});
+  run(ctx,'arabic-shorts-data.js');
+  run(ctx,'assets/teacher/catalog.js');
+  const {TeacherVideos,ArabicShorts}=ctx.window;
+  const size=file=>fs.statSync(path.resolve(__dirname,'../assets',file)).size;
+  assert.equal(TeacherVideos.length,videos.length);
+  for(const [index,v] of TeacherVideos.entries()){
+    for(const k of ['source','focus','scene','guide','id'])assert.equal(v[k],videos[index][k]);
+    const clip=ArabicShorts.find(c=>c.id===v.source);
+    assert.ok(clip?.source&&clip?.creator&&clip?.ar&&clip?.latin);
+    assert.ok(v.intro>=3&&v.duration>=v.intro+clip.end-.1);
+    assert.ok(size('teacher/'+v.id+'.mp4')>10000);
+    assert.ok(size('arabic/shorts/'+v.source+'.jpg')>1024);
+  }
+  for(const c of ArabicShorts)assert.ok(size('voice/words/'+c.id+'.mp3')>1000);
+});

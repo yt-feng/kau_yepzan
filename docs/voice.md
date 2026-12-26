@@ -22,4 +22,4 @@
 
 在 GitHub 托管 runner 上执行 [.github/workflows/voice.yml](../.github/workflows/voice.yml)。从语音准备分支推送带 `[lessons only]` 的提交可重建带练视频。编辑 [teacher.json](../scripts/voice/teacher.json) 时保留已有编号，每行指定原片、目标、情境和中文口播，同时更新 teacher-plan.js 中的场景及前置关系。
 
-`[verify]` 执行真实示范的 WASM 评分并预处理词边界。`[worker]` 测试实际消息处理入口及多示范、变速、不同词和静音。准备模型时校验已知版本和校验和。许可及归属见 [Tilawa](../assets/voice/tilawa-NOTICE.txt)、[Whisper](../assets/voice/whisper-LICENSE.txt) 和 [ONNX Runtime](../assets/voice/ort/LICENSE.txt)。交互测试采用模拟媒体和权限，不替代真实设备与不同学习者的试读。
+`[verify]` 执行真实示范的 WASM 评分并预处理词边界。`[worker]` 生成单词级音频，并测试实际消息处理入口及多示范、变速、不同词和静音。带练优先读取单词音频，失败时从原片截取同一时段。准备模型时校验已知版本和校验和。许可及归属见 [Tilawa](../assets/voice/tilawa-NOTICE.txt)、[Whisper](../assets/voice/whisper-LICENSE.txt) 和 [ONNX Runtime](../assets/voice/ort/LICENSE.txt)。交互测试采用模拟媒体和权限，不替代真实设备与不同学习者的试读。

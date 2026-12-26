@@ -167,3 +167,26 @@ test('Voice • hiding releases the mic, uncertain and late worker responses nev
   assert.equal(state.outcomes.length,0);
   assert.equal($('#voiceCoach'),null);
 });
+
+test('Voice • use a small word recording and fall back to the exact movie cut if unavailable',async t=>{
+  const {w,open,close,state,$}=await mount(t,{key:'D02'});
+  close();
+  w.ArabicShorts=[{id:'D02',start:1,end:2,ar:'شُكْرًا',latin:'shuk · ran'}];
+  const requests=[];
+  let fail=false;
+  w.fetch=async url=>{
+    requests.push(url);
+    return {ok:!(fail&&url.endsWith('.mp3')),arrayBuffer:async()=>url};
+  };
+  w.AudioContext.prototype.decodeAudioData=async url=>({sampleRate:16000,getChannelData:()=>new Float32Array(url.endsWith('.mp3')?16000:48000)});
+  for(const blocked of [false,true]){
+    fail=blocked;
+    open();await tick();
+    assert.equal($('#vcSample').disabled,false);
+    $('#vcSample').click();
+    assert.equal(state.plays.at(-1).buffer.length,16000);
+    close();
+  }
+  assert.deepEqual(requests,['assets/voice/words/D02.mp3','assets/voice/words/D02.mp3','assets/arabic/shorts/D02.mp4']);
+  assert.equal(state.permissions,0);
+});

@@ -119,6 +119,9 @@ window.startArabicShorts=function(firstLesson){
     video.src=path+'.mp4';
     video.playbackRate=rate();
     $('shortMeter').firstElementChild.style.transform='scaleX(0)';
+    // D26 does not clear the signal gate. D06 and D27 have conflicting
+    // embedded captions. Keep ordinary playback and omit microphone scoring.
+    $('shortVoice').hidden=!window.VoiceCoach||['D06','D26','D27'].includes(current.id);
     $('shortMeaning').textContent=current.zh;
     $('shortLatin').textContent=current.latin;
     $('shortScript').textContent=current.ar;
@@ -255,7 +258,6 @@ window.startArabicShorts=function(firstLesson){
     save();paint();
   };
   if(window.VoiceCoach){
-    $('shortVoice').hidden=false;
     $('shortVoice').onclick=()=>{
       pause();
       const x=current,snapshot=before;
