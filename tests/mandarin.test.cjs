@@ -72,7 +72,7 @@ test('a local audio track exists for each turn and pronunciation is available fo
   }
 });
 
-test('static pages link to existing local resources and load the shared shell last', () => {
+test('static pages load the welcome before course data, use existing resources and run main last', () => {
   const root = path.join(__dirname, '..');
   for (const file of fs.readdirSync(root).filter(f => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -82,9 +82,15 @@ test('static pages link to existing local resources and load the shared shell la
     }
     if (file === 'checkout.html') continue;
     const scripts = Array.from(html.matchAll(/<script defer src="\.\/([\w-]+)\.js/g), m => m[1]);
-    assert.deepEqual(scripts.slice(-2), ['experience', 'main'], file);
+    const hasWelcome=['index.html','quran.html','chinese.html','learn.html','arabic.html'].includes(file);
+    if(hasWelcome){
+      assert.deepEqual(scripts.slice(0,3),['experience','learner','welcome'],file);
+      assert.equal(scripts.filter(name=>name==='experience').length,1,file);
+      assert.equal(scripts.at(-1),'main',file);
+    }else assert.deepEqual(scripts.slice(-2), ['experience', 'main'], file);
     if (['index.html', 'mandarin.html'].includes(file)) {
-      assert.deepEqual(scripts.slice(0,2), ['mandarin-data', 'mandarin']);
+      const offset=hasWelcome?3:0;
+      assert.deepEqual(scripts.slice(offset,offset+2), ['mandarin-data', 'mandarin']);
     }
     for (const name of scripts) new vm.Script(fs.readFileSync(path.join(root, name+'.js'), 'utf8'));
   }

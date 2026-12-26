@@ -387,3 +387,16 @@ test('English-led catalog • every video, poster, phrase recording, subtitle cu
   assert.equal(w.Journey.summary().xp,200);
   await tick();
 });
+
+test('welcome • Mandarin uses the selected instruction track and level',async t=>{
+  const {w,$,click}=launch(t,'lang=en&start=1');
+  const select=$('#ttWelcome [name=teach]');
+  select.value='ar';select.dispatchEvent(new w.Event('change',{bubbles:true}));
+  click('#ttWelcome [value=independent]');
+  const line=$('.tw-preview strong').textContent;
+  click('#ttWelcome [type=submit]');await tick();
+  assert.equal($('.zh-word h2').textContent,line);
+  assert.equal($('#zhCaptions').value,'ar');
+  assert.equal(w.ChinesePractice.items('ar').find(x=>x.id===w.location.hash.slice(1)).level,3);
+  assert.equal($('dialog[open]'),null);
+});

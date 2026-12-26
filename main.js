@@ -308,7 +308,10 @@ navToggle.addEventListener('click',()=>{
 });
 const pathCode = {chinese:'zh',learn:'en',music:'music',quran:'quran',arabic:'arabic'}[pageKey];
 if(pathCode){
-  const rememberPath=()=>{ try{ localStorage.setItem('tiktalk.lastPath',pathCode); }catch{} };
+  const rememberPath=()=>{
+    if(window.TikWelcome?.pending)return;
+    try{ localStorage.setItem('tiktalk.lastPath',pathCode); }catch{}
+  };
   rememberPath();
   window.addEventListener('pageshow', rememberPath);
 }

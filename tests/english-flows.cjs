@@ -108,6 +108,7 @@ test('A missing review ID falls back to the first due item',t=>{
 
 test('All 28 lessons work on stalled requests and keep their recordings in sync',t=>{
   const {w,$,click,played,paused,requests}=launch(t,'lang=zh');
+  click('#twSkip');
   assert.equal(w.TikExamples.length,28);
   let previous;
   for (const lesson of w.TikExamples) {
@@ -258,4 +259,15 @@ test('A learner who hid every other lesson can finish without a dead next button
   game.click('.round-primary[data-r="close"]');
   assert.equal(game.$('#playRound').open,false);
   assert.equal(game.w.Journey.summary().xp,10);
+});
+
+test('welcome • English opens the matching video before the listening game',t=>{
+  const {w,$,click}=launch(t,'lang=zh&start=1');
+  click('#ttWelcome [value=independent]');
+  const line=$('.tw-preview strong').textContent;
+  click('#ttWelcome [type=submit]');
+  assert.equal(w.location.hash,'#A021');
+  assert.equal($('.example-preview p').textContent,line);
+  assert.equal(C.read(w.localStorage).level,3);
+  assert.equal($('dialog[open]'),null);
 });

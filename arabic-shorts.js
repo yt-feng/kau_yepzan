@@ -1,13 +1,15 @@
 // Chinese-guided vertical video feed. One full scene, then its spoken hook.
-window.startArabicShorts=function(){
+window.startArabicShorts=function(firstLesson){
   'use strict';
   const url=new URL(location.href), params=url.searchParams, items=window.ArabicShorts, R=window.ArabicReview;
   if(!items?.length||!R||params.has('lesson')||['listen','saved'].includes(params.get('mode')))return false;
+  if(window.TikWelcome?.hold(window.startArabicShorts))return true;
   const $=id=>document.getElementById(id), icon=window.tiktalk.icon;
   const feed=$('shorts'), video=$('shortVideo'), dialog=$('shortSettings');
   const prefsKey='tiktalk.arabic.shorts.v1';
   let storage,raw;
   try{storage=localStorage;raw=JSON.parse(storage.getItem(prefsKey));}catch{}
+  if(firstLesson)raw={...raw,level:window.TikLearner.stages[window.TikLearner.levels.indexOf(firstLesson.profile.level)]};
   // Muting is a choice for this viewing session only. Ignore old shared mute links.
   params.delete('mute');
   let silent=false;
@@ -277,6 +279,6 @@ window.startArabicShorts=function(){
   function leave(){if(live)pause();}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();});
   window.addEventListener('pagehide',leave);
-  show(direct?{item:direct}:initial[0],false);
+  show(direct?{item:direct}:initial[0],!!firstLesson);
   return true;
 };

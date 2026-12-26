@@ -1,5 +1,6 @@
-window.startChinese = function () {
+window.startChinese = function (firstLesson) {
   'use strict';
+  if(window.TikWelcome?.hold(window.startChinese))return;
   const {lang,tr,icon}=window.tiktalk;
   const C=window.LearningCore, P=window.ChinesePractice, goals=window.practiceLabels();
   const c=window.LEARNING_COPY[lang];
@@ -44,6 +45,12 @@ window.startChinese = function () {
   try {storage=window.localStorage;} catch { /* Optional. */ }
   let teach=P.resolve(storage,lang,params,location.hash.slice(1));
   let source=P.items(teach), state=P.read(storage,lang,teach);
+  if(firstLesson){
+    state.level=window.TikLearner.levels.indexOf(firstLesson.profile.level)+1;
+    state.onboarded=true;
+    state.captions=teach;
+    document.dispatchEvent(new CustomEvent('chinesetrackchange',{detail:{teach}}));
+  }
   const sessions=new Map();
   P.remember(storage,teach);
   // A shared caption preview does not overwrite the viewer's saved preference.

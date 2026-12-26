@@ -1,4 +1,5 @@
-window.startLearning = function (lang) {
+window.startLearning = function (lang,firstLesson) {
+  if(window.TikWelcome?.hold(lesson=>window.startLearning(lang,lesson)))return;
   const root = document.getElementById('learningApp');
   if (!root) return;
   const {tr} = window.tiktalk;
@@ -21,6 +22,11 @@ window.startLearning = function (lang) {
   let storage;
   try { storage = window.localStorage; } catch { /* Private browsers may deny storage entirely. */ }
   let state = C.read(storage), mode = 'discover', ordered = [], active = 0, observer, toastTimer, dirty = false, quizItem, lastAnswer = null;
+  if(firstLesson){
+    state.level=window.TikLearner.levels.indexOf(firstLesson.profile.level)+1;
+    state.onboarded=true;
+    state.exampleLanguage=firstLesson.profile.teach;
+  }
   const params = new URLSearchParams(location.search);
   const topicParam = params.get('topic');
   if (C.TOPICS.includes(topicParam)) state.topics = [topicParam];

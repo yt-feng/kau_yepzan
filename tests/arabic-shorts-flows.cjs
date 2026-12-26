@@ -79,7 +79,7 @@ function videoStub(w,denyOnce){
   };
 }
 
-async function open(t,{query='lang=zh',records={},blocked=false,denyOnce=false}={}){
+async function open(t,{query='lang=zh',records={},blocked=false,denyOnce=false,first=false}={}){
   const errors=[],console=new VirtualConsole();
   console.on('jsdomError',error=>errors.push(error));
   const dom=new JSDOM(file('arabic.html'),{
@@ -99,6 +99,7 @@ async function open(t,{query='lang=zh',records={},blocked=false,denyOnce=false}=
   if(blocked)Object.defineProperty(w,'localStorage',{get(){throw new w.DOMException('Unavailable','SecurityError');}});
   for(const node of all('script[src]'))w.eval(file(node.getAttribute('src').split('?')[0]));
   await tick();
+  if(!first)$('#twSkip')?.click();
   const video=$('#shortVideo'),items=w.ArabicShorts;
   async function click(selector){
     const el=$(selector);
@@ -540,4 +541,16 @@ test('explicitly muting stays local across skips and loops and leaves the link c
   assert.equal(reopened.video.muted,false);
   await click('#shortMute');
   assert.equal(video.muted,false);
+});
+
+test('welcome • Arabic starts the exact selected practice level on tap',async t=>{
+  const {video,current,click,$,starts}=await open(t,{first:true});
+  assert.equal(starts.length,0);
+  await click('#ttWelcome [value=guided]');
+  const line=$('.tw-preview strong').textContent;
+  await click('#ttWelcome [type=submit]');
+  assert.equal(current().level,'word');
+  assert.equal(current().latin,line);
+  assert.equal(video.paused,false);
+  assert.equal($('#ttWelcome'),null);
 });

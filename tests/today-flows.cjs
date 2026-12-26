@@ -39,6 +39,8 @@ async function launch(t, query, {records={}, blocked=false, failSound=false, pag
   for(const node of d.querySelectorAll('script[src]'))w.eval(file(node.getAttribute('src').split('?')[0]));
   await tick();
   const $=s=>d.querySelector(s);
+  // These scenarios exercise the regular dashboard after declining setup.
+  $('#twSkip')?.click();
   const all=s=>Array.from(d.querySelectorAll(s));
   const click=s=>{assert.ok($(s),s);$(s).click();};
   const select=(s,value)=>{

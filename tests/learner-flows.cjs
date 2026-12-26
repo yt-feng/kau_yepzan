@@ -4,11 +4,11 @@ const fs=require('node:fs'),path=require('node:path');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const file=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function page(t,lang='zh',{records={},blocked=false}={}){
+async function page(t,lang='zh',{records={},blocked=false,query='',first=false}={}){
   const errors=[];
   const console=new VirtualConsole();
   console.on('jsdomError',e=>errors.push(e));
-  const dom=new JSDOM(file('index.html'),{url:'https://tiktalk.ac/index.html?lang='+lang,
+  const dom=new JSDOM(file('index.html'),{url:'https://tiktalk.ac/index.html?lang='+lang+query,
     runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
   const w=dom.window,d=w.document,$=s=>d.querySelector(s);
   t.after(()=>{w.close();assert.deepEqual(errors,[]);});
@@ -20,6 +20,7 @@ async function page(t,lang='zh',{records={},blocked=false}={}){
   for(const [k,v] of Object.entries(records))w.localStorage.setItem(k,JSON.stringify(v));
   for(const script of d.querySelectorAll('script[src]'))w.eval(file(script.getAttribute('src').split('?')[0]));
   await tick();
+  if(!first)$('#twSkip')?.click();
   const click=selector=>{assert.ok($(selector),selector);$(selector).click();};
   const choose=(name,value)=>{
     const input=$('.tl-settings [name='+name+']');
@@ -32,6 +33,40 @@ async function page(t,lang='zh',{records={},blocked=false}={}){
   const save=async()=>{click('.tl-settings [type=submit]');await tick();assert.equal($('dialog[open]'),null);};
   return {w,$,click,choose,save,api:w.TikLearner,entry:()=>new URL($('.tt-start').href)};
 }
+for(const lang of ['zh','en','ar'])test(lang+' • first visit offers real course links and a working skip',async t=>{
+  const {w,$,click}=await page(t,lang,{first:true,query:'&utm_source=bookmark'});
+  assert.ok($('#ttWelcome[open]'));
+  assert.equal($('.tw-lang select').value,lang);
+  assert.equal(w.localStorage.getItem('tiktalk.lastPath'),null);
+  assert.equal(w.localStorage.getItem('tiktalk.learner.v1'),null);
+  for(const [id,path] of Object.entries({quran:'quran',en:'learn',zh:'chinese',arabic:'arabic',music:'music'})){
+    const link=$('#ttWelcome [data-target='+id+']');
+    const dest=new URL(link.href);
+    assert.equal(dest.pathname,'/'+path+'.html');
+    assert.equal(dest.searchParams.get('lang'),id==='arabic'?'zh':lang);
+    assert.equal(dest.searchParams.get('start'),id==='music'?null:'1');
+  }
+  click('#twSkip');
+  assert.equal($('#ttWelcome'),null);
+  assert.equal(w.localStorage.getItem('tiktalk.welcome.v1'),'skipped');
+  assert.equal(w.localStorage.getItem('tiktalk.learner.v1'),null);
+  click('#ttLearner');assert.ok($('.tl-settings[open]'));
+});
+test('returning learners, direct lessons and shared caption links stay out of the flow',async t=>{
+  for(const options of [
+    {records:{'tiktalk.welcome.v1':'skipped'}},{records:{'tiktalk.learner.v1':{course:'quran'}}},
+    {records:{'tiktalk.quran.v1':{last:'27'}}},{query:'#conversations'},{query:'&teach=ar&cc=both'}
+  ]){
+    const {$}=await page(t,'zh',{...options,first:true});
+    assert.equal($('#ttWelcome'),null);
+  }
+});
+test('the back button restores the home page after finishing a lesson without reopening the welcome',async t=>{
+  const {w,$}=await page(t,'zh',{first:true});
+  w.localStorage.setItem('tiktalk.welcome.v1','started');
+  w.dispatchEvent(new w.PageTransitionEvent('pageshow',{persisted:true}));
+  assert.equal($('#ttWelcome'),null);
+});
 for(const lang of ['zh','en','ar'])test(lang+' • choose Quran support independently of UI and mother tongue',async t=>{
   const {w,$,click,choose,save,api,entry}=await page(t,lang);
   assert.equal($('dialog[open]'),null);

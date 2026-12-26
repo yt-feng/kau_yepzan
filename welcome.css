@@ -1,0 +1,85 @@
+/* A page-width first visit, with the same two steps on phones and desktop. */
+body:has(#ttWelcome[open]){overflow:hidden}
+#ttWelcome{
+  --tw-pine:#155449;--tw-shadow:#d8ded5;--tw-soft:#e8f1e9;
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+  border:0;background:var(--paper);color:var(--ink);padding:0;margin:0;
+  font:500 16px/1.45 var(--sans);overscroll-behavior:contain;overflow-y:auto
+}
+#ttWelcome::backdrop{background:var(--paper)}
+#ttWelcome[open]{display:flex}
+#ttWelcome .tw-box{width:min(100%,590px);margin:auto;padding:max(22px,env(safe-area-inset-top)) 24px max(26px,env(safe-area-inset-bottom))}
+#ttWelcome .tw-bar,#ttWelcome .tw-brand,#ttWelcome .tw-back,#ttWelcome .tw-lang{display:flex;gap:8px;align-items:center}
+#ttWelcome .tw-bar{min-height:44px;gap:20px;font-size:15px}
+#ttWelcome .tw-brand{font:700 25px/1 var(--sans);letter-spacing:-.07em;gap:6px;color:#2b2b27}
+#ttWelcome .tw-back,#ttWelcome .tw-brand{margin-inline-end:auto}
+#ttWelcome .tw-back{min-height:44px;color:var(--tw-pine);font-weight:660}
+#ttWelcome .tw-lang{gap:5px;position:relative}
+#ttWelcome .tw-lang svg{width:18px}
+#ttWelcome .tw-lang select{font-size:15px;min-height:44px;border:0;background:none;cursor:pointer}
+#twSkip{min-height:44px;font-weight:580;color:var(--muted)}
+#twSkip:hover,#ttWelcome .tw-back:hover{color:var(--red)}
+#ttWelcome .tw-progress{display:flex;gap:6px;margin:16px 0 26px}
+#ttWelcome .tw-progress i{height:5px;flex:1;border-radius:5px;background:var(--tw-shadow)}
+#ttWelcome .tw-progress i:first-child,#ttWelcome .tw-progress[aria-valuenow="2"] i{background:var(--tw-pine)}
+#ttWelcome .tw-step{font-size:14px;font-weight:700;color:var(--tw-pine);margin-bottom:6px}
+#ttWelcome h1{font:750 clamp(29px,5vw,38px)/1.16 var(--sans);letter-spacing:-.03em;outline:none;text-wrap:balance}
+#ttWelcome .tw-intro{color:var(--muted);font-weight:450;margin-top:8px}
+#ttWelcome .tw-courses,#ttWelcome .tw-levels{display:grid;gap:10px;margin:22px 0 0}
+#ttWelcome .tw-courses a,#ttWelcome .tw-levels label{position:relative;display:flex;align-items:center;gap:16px;border:1px solid var(--tw-shadow);
+  border-radius:17px;background:#fff;padding:9px;box-shadow:0 2px var(--tw-shadow);cursor:pointer}
+#ttWelcome .tw-courses a{padding-inline-end:20px}
+#ttWelcome .tw-courses a:hover,#ttWelcome .tw-levels label:hover{border-color:#87a79b;color:var(--tw-pine)}
+#ttWelcome .tw-courses img,#ttWelcome .tw-preview img{flex:none;border-radius:11px;object-fit:cover;background:#e8e6df}
+#ttWelcome .tw-courses span,#ttWelcome .tw-levels span{flex:1;min-width:0}
+#ttWelcome strong,#ttWelcome small,#ttWelcome .tw-preview span{display:block}
+#ttWelcome strong{font-size:19px;font-weight:710;line-height:1.28}
+#ttWelcome small{margin-top:3px;font-weight:480;font-size:15px;color:var(--muted)}
+#ttWelcome .tw-courses svg{color:var(--tw-pine)}
+#ttWelcome .tw-levels{border:0;padding:0;min-width:0}
+#ttWelcome .tw-levels label{padding:12px 18px}
+#ttWelcome .tw-levels input{width:100%;height:100%;inset:0;opacity:0;position:absolute;margin:0;cursor:pointer}
+#ttWelcome .tw-levels i{border-radius:50%;border:1px solid #a0b0a1;width:24px;height:24px;display:grid;place-items:center;color:transparent}
+#ttWelcome .tw-levels label:has(:checked){border-color:var(--tw-pine);box-shadow:0 2px var(--tw-pine);background:var(--tw-soft);color:var(--tw-pine)}
+#ttWelcome .tw-levels input:checked~i{color:white;background:var(--tw-pine);border-color:var(--tw-pine)}
+#ttWelcome .tw-levels i svg{width:16px;stroke-width:3}
+#ttWelcome .tw-levels label:has(:focus-visible){outline:3px solid #21718f;outline-offset:4px}
+#ttWelcome .tw-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+#ttWelcome .tw-selects label{display:flex;flex-direction:column;justify-content:flex-end;font-weight:650;font-size:15px;gap:6px}
+#ttWelcome .tw-selects select{display:block;min-height:46px;width:100%;border-radius:11px;padding-inline:10px;border:1px solid #c8ccc4;background:white;font:500 16px var(--sans);cursor:pointer}
+#ttWelcome .tw-selects select:disabled{color:var(--muted);opacity:1;background:var(--soft)}
+#ttWelcome .tw-note{color:var(--muted);font-size:14px;margin-top:8px}
+#ttWelcome .tw-preview{display:flex;gap:15px;align-items:center;margin:20px 0 16px;padding-top:18px;border-top:1px solid var(--line);min-height:97px}
+#ttWelcome .tw-preview small{font-size:14px;margin:0 0 4px;color:var(--tw-pine);font-weight:650}
+#ttWelcome .tw-preview strong{font-size:21px;overflow-wrap:anywhere;text-align:start}
+#ttWelcome .tw-preview span{color:var(--muted);margin-top:4px;font-size:15px}
+#ttWelcome .tw-preview span:empty{display:none}
+#ttWelcome button[type=submit]{background:var(--tw-pine);color:white;min-height:54px;font-size:18px;display:flex;gap:8px;align-items:center;justify-content:center;width:100%;border-radius:28px;font-weight:700}
+#ttWelcome button[type=submit]:enabled:hover{background:#0b4038}
+#ttWelcome button:disabled{opacity:.68}
+@media(max-width:570px),(max-height:800px){
+  #ttWelcome .tw-box{padding:max(12px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}
+  #ttWelcome .tw-progress{margin:10px 0 20px}
+  #ttWelcome .tw-bar{gap:14px}
+  #ttWelcome .tw-levels{gap:8px;margin-top:16px}
+  #ttWelcome .tw-levels label{padding:10px 14px;gap:8px}
+  #ttWelcome .tw-courses a{gap:12px;padding-inline-end:14px}
+  #ttWelcome .tw-courses img{width:59px;height:62px}
+  #ttWelcome strong{font-size:17px}
+  #ttWelcome small{font-size:14px}
+  #ttWelcome .tw-selects{margin-top:20px;gap:10px}
+  #ttWelcome .tw-note{font-size:13px}
+  #ttWelcome .tw-preview{padding-top:14px;margin:16px 0;gap:12px}
+  #ttWelcome .tw-preview strong{font-size:18px}
+}
+@media(max-height:720px){
+  #ttWelcome .tw-box{padding-block:8px max(12px,env(safe-area-inset-bottom))}
+  #ttWelcome .tw-progress{margin:4px 0 10px}
+  #ttWelcome .tw-courses,#ttWelcome .tw-levels{margin-top:12px;gap:7px}
+  #ttWelcome .tw-courses img{height:52px;width:52px}
+  #ttWelcome .tw-levels label{padding:7px 12px}
+  #ttWelcome .tw-selects{margin-top:14px}
+  #ttWelcome .tw-preview{margin:11px 0;min-height:74px;padding-top:10px}
+  #ttWelcome .tw-preview img{width:54px;height:66px}
+  #ttWelcome button[type=submit]{min-height:48px}
+}

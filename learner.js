@@ -85,6 +85,11 @@
       level:[tr('Beginner','零基础','مبتدئ'),tr('Some basics','有基础','لديّ أساسيات'),tr('Independent','能独立读','متقدّم')]
     };
   }
+  function nativeChoices(){
+    const {tr}=root.tiktalk, names=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([locale()],{type:'language'}):null;
+    const {languages}=labels();
+    return [['',tr('Skip for now','暂不选择','لاحقًا')],...nativeCodes.map(id=>[id,languages[id]||names?.of(id)||id]),['other',tr('Other','其他语言','أخرى')]];
+  }
   function homeButton(course,teach){
     const {tr,icon}=root.tiktalk;
     const chosen=Object.hasOwn(tracks,course);
@@ -116,8 +121,7 @@
     const choices=(items,selected)=>items.map(([value,label])=>`<option value="${value}"${value===selected?' selected':''}>${label}</option>`).join('');
     const radio=(group,value,label,checked)=>`<label><input type="radio" name="${group}" value="${value}"${checked?' checked':''}><span>${label}</span></label>`;
     const chars={quran:icon('book'),arabic:icon('audio'),en:'Aa',zh:'文'};
-    const names=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([locale()],{type:'language'}):null;
-    const nativeOptions=[['',tr('Skip for now','暂不选择','لاحقًا')],...nativeCodes.map(id=>[id,text.languages[id]||names?.of(id)||id]),['other',tr('Other','其他语言','أخرى')]];
+    const nativeOptions=nativeChoices();
     dialog.innerHTML=`<form>
       <header><h2 id="tl-heading">${tr('Learning settings','学习设置','إعدادات التعلّم')}</h2>
         <button type="button" aria-label="${tr('Close','关闭','إغلاق')}">×</button></header>
@@ -192,5 +196,5 @@
       dialog.showModal();
     });
   }
-  root.TikLearner={read,open,setLevel,reset,homeButton,key};
+  root.TikLearner={read,open,setLevel,reset,homeButton,key,apply,labels,nativeChoices,tracks,levels,stages};
 })(window);

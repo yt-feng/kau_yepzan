@@ -495,3 +495,37 @@ test('Self-assessment counts each verse once and never hides beginner aids witho
   assert.equal(w.TikLearner.read('quran').level,'starter');
   assert.equal($('#qLatin').hidden,false);
 });
+
+for(const [level,id] of [['starter','94-5-6'],['guided','20-25-28'],['independent','27-13-14']])
+test('welcome • '+level+' previews the same Quran reel that starts, with a working swipe',async t=>{
+  const {w,$,click,select,key,read,swipe,audio,requests}=await player(t,'lang=zh',{},true);
+  assert.ok($('#ttWelcome[open]'));
+  assert.equal(read('tiktalk.learner.v1'),null);
+  assert.equal(w.localStorage.getItem('tiktalk.lastPath'),null);
+  assert.equal(audio.length+requests.length,0);
+  select('#ttWelcome [name=native]','fr');
+  await click('#ttWelcome [name=level][value='+level+']');
+  const line=$('.tw-preview strong').textContent;
+  if(level==='starter')assert.match($('.tw-preview span').textContent,/与艰难相伴/);
+  await click('#ttWelcome [type=submit]');
+  assert.equal(key(),id);assert.equal($('#ttWelcome'),null);
+  assert.ok(!w.location.href.includes('native=')&&!w.location.href.includes('start='));
+  assert.equal(audio.length,1);
+  assert.equal($('#qLatin').hidden,level!=='starter');
+  assert.equal($('#qTranslate').hidden,level==='independent');
+  assert.equal($(level==='starter'?'#qLatin':'#qText').textContent,line);
+  assert.equal(read('tiktalk.learner.v1').native,'fr');
+  assert.equal(read('tiktalk.learner.v1').quran.level,level);
+  assert.equal(w.localStorage.getItem('tiktalk.welcome.v1'),'started');
+  await swipe(-180);assert.notEqual(key(),id);
+  assert.equal($('#qLatin').hidden,level!=='starter');
+  assert.equal($('#qTranslate').hidden,level==='independent');
+});
+test('welcome • deep links and returning listeners skip setup, even on a shared URL',async t=>{
+  for(const [route,records] of [['lang=zh&reel=27-13-14&start=1',{}],['lang=zh',{'tiktalk.quran.deck.1':{last:'27-13-14',mode:'all'}}]]){
+    const {$,key,audio}=await player(t,route,records,true);
+    assert.equal($('#ttWelcome'),null);
+    assert.equal(key(),'27-13-14');
+    assert.equal(audio.length,0);
+  }
+});

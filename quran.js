@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
+  if(!window.TikWelcome?.hold(startQuran))startQuran();
+});
+function startQuran(firstLesson){
   'use strict';
   const {tr,lang,icon}=window.tiktalk;
   const Q=window.QuranStudy, catalog=window.QuranCatalog;
@@ -887,8 +890,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(query.get('mode')==='times')nowPanel.settings();
   if(query.get('mode')==='tune')nowPanel.tune();
   if(requested||query.has('clip'))remember();
-  if(tab==='Review'){
+  if(firstLesson){
+    run();
+    if(mobile.active){
+      const tip=$('qTip');
+      tip.textContent=tr('Swipe up · Tap Learn to repeat','上滑换一条 · 点「学习」跟读','مرّر لأعلى · اضغط على تعلّم للتكرار');
+      tip.hidden=false;
+      setTimeout(()=>{tip.hidden=true;},4300);
+    }
+  }
+  else if(tab==='Review'){
     if(mobile.active)mobile.open('study');
     else $('qReview').scrollIntoView({block:'center'});
   }
-});
+}
