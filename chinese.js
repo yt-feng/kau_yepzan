@@ -279,15 +279,10 @@ window.startChinese = function (firstLesson) {
   film.ontimeupdate=()=>{
     if(asking||review||!active())return;
     updateTime();updateCaptions();
-    if(!document.hidden&&!state.completed[active().id]&&film.duration>0){
-      let watched=0;
-      const played=film.played;
-      for(let i=0;i<played.length;i++)watched+=played.end(i)-played.start(i);
-      if(watched>=film.duration*.8){
-        state.completed[active().id]={at:Date.now(),date:C.day()};
-        dirty=true;
-        save();
-      }
+    if(!document.hidden&&!state.completed[active().id]&&C.watched(film)){
+      state.completed[active().id]={at:Date.now(),date:C.day()};
+      dirty=true;
+      save();
     }
   };
   film.onseeked=()=>{updateTime();updateCaptions(true);};
@@ -315,7 +310,13 @@ window.startChinese = function (firstLesson) {
     take.loop=repeat;
     panel.querySelector('[data-do=loop]')?.setAttribute('aria-pressed',String(repeat));
     panel.querySelector('[data-do=hear]')?.classList.add('is-playing');
-    take.onended=()=>{if(audio===take)stopAudio();};
+    function readAlong(){
+      if(audio===take&&!document.hidden&&!asking&&!review)$('zhReadAlong').hidden=false;
+    }
+    if(repeat)take.ontimeupdate=()=>{
+      if(C.watched(take)){readAlong();take.ontimeupdate=null;}
+    };
+    take.onended=()=>{readAlong();if(audio===take)stopAudio();};
     take.play().catch(()=>{if(audio===take){stopAudio();hint(c.sampleError);}});
   }
   function renderList() {
@@ -343,6 +344,7 @@ window.startChinese = function (firstLesson) {
   function notes() {
     const item=active();
     const liked=!!state.likes[item.id], saved=!!state.favorites[item.id];
+    const rating=state.shadowing[item.id]?.ok;
     const translation=state.captions==='both'?line('en',item.en)+line('ar',item.ar):
       state.captions==='off'||state.captions==='zh'?'':line(state.captions,item[state.captions]);
     const expanded=$('zhScript')?.open;
@@ -355,6 +357,13 @@ window.startChinese = function (firstLesson) {
       <div class="zh-translation">${translation}</div></div>
       <div class="zh-actions"><button class="button button-primary" data-do="test">${practice} ${icon('arrow')}</button>
         <button class="zh-repeat" data-do="loop" aria-pressed="${looping}">${symbol('loop')} ${loopText}</button></div></div>
+      <div id="zhReadAlong" ${rating===undefined?'hidden':''}>
+        <div class="zh-tune">
+          <small>${tr('Can you repeat it?','试着跟读这句','هل استطعت ترديد الجملة؟')}</small>
+          <button data-do="shadow" data-ok="yes" aria-pressed="${rating===true}">${tr('I kept up','跟上了','ردّدتها بسهولة')}</button>
+          <button data-do="shadow" data-ok="no" aria-pressed="${rating===false}">${tr('Needs practice','还需练习','أحتاج إلى تدريب')}</button>
+        </div>
+      </div>
       <details id="zhScript" ${expanded?'open':''}><summary>${follow} ${icon('down')}</summary>
         <div>${item.cues.map(cue=>`<button data-seek="${cue[0]}"><bdi dir="ltr">${seconds(cue[0])}</bdi><span>${state.captions==='off'?line('zh',cue[2]):subtitle(cue)}</span></button>`).join('')}</div>
         <small class="zh-burned">${tr('The CC menu changes the study subtitles. Text in the original video remains visible.','可切换的是教学字幕，原画面中的文字会保留。','يمكن تغيير ترجمة الدرس. تبقى الكتابة الموجودة داخل الفيديو الأصلي ظاهرة.')}</small>
@@ -398,7 +407,7 @@ window.startChinese = function (firstLesson) {
   function answer(b) {
     const item=active();
     if (!asking || b.disabled) return;
-    const {correct}=C.answer(state,item,b.dataset.answer,Date.now(),review && !attempted && !hintUsed);
+    const {correct}=C.answer(state,item,b.dataset.answer,Date.now(),review && !attempted && !hintUsed,hintUsed);
     b.disabled=true;
     b.classList.add(correct?'zh-right':'zh-wrong');
     if(correct) {
@@ -644,6 +653,13 @@ window.startChinese = function (firstLesson) {
       else film.webkitEnterFullscreen?.();
     }
     if(action==='loop')hearPhrase(true);
+    if(action==='shadow'&&!$('zhReadAlong').hidden){
+      state.shadowing[item.id]={at:Date.now(),ok:b.dataset.ok==='yes'};
+      for(const option of $('zhReadAlong').querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===b));
+      dirty=true;
+      save();
+      hint(tr('We’ll use that for future clips.','下次推荐会参考这次跟读。','سنراعي ذلك في اقتراح المقاطع القادمة.'));
+    }
     if(action==='test'||action==='practice-now'){quiz();reveal();}
     if(action==='quiz-pinyin'){
       const show=b.getAttribute('aria-pressed')!=='true';

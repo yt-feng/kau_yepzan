@@ -20,7 +20,7 @@
     return others[Math.floor(Math.random()*others.length)];
   }
 
-  root.quranRecognize=function({body,track,current,dialog,excerpt,tr,icon,stopAux,reading}){
+  root.quranRecognize=function({body,track,current,dialog,excerpt,tr,icon,stopAux,reading,heardAnswer}){
     const target=track.cues.find(c=>c.n===current?.n)||track.cues[0];
     const title=tr('Listen and choose','听音选句','استمع واختر');
     const prompt=tr('Which text matches the recording?','听到的是哪一段原文？','أي نص يطابق التسجيل؟');
@@ -51,6 +51,7 @@
         button.insertAdjacentHTML('beforeend',reading.text(source(cue),cue));
         button.onclick=()=>{
           stopAux();
+          heardAnswer(track.id+':'+target.n,cue===target);
           $('qPrompt').hidden=true;
           $('qResult').textContent=cue===target
             ?tr('Correct. You heard this passage.','选对了。你听到的是这一段。','إجابة صحيحة. هذا ما سمعت.')

@@ -148,3 +148,17 @@ test('invalid profile data is ignored and blocked storage still allows selection
   assert.equal(entry().pathname,'/quran.html');
   assert.equal(api.read().level,'guided');
 });
+
+test('placement • settings offer a course-specific retest without saving a new profile',async t=>{
+  const {w,$,choose,click}=await page(t);
+  click('#ttLearner');
+  for(const course of ['en','zh','arabic','quran']){
+    choose('course',course);
+    const url=new URL($('#tl-check').href);
+    assert.equal(url.pathname,'/'+({en:'learn',zh:'chinese'}[course]||course)+'.html');
+    assert.equal(url.searchParams.get('check'),'1');
+    assert.equal(url.searchParams.get('start'),'1');
+    assert.ok(!['play','native','teach'].some(k=>url.searchParams.has(k)));
+    assert.equal(w.localStorage.getItem('tiktalk.learner.v1'),null);
+  }
+});

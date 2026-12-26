@@ -83,3 +83,30 @@ body:has(#ttWelcome[open]){overflow:hidden}
   #ttWelcome .tw-preview img{width:54px;height:66px}
   #ttWelcome button[type=submit]{min-height:48px}
 }
+#ttWelcome [hidden]{display:none!important}
+#ttWelcome form .tw-intro{font-size:15px}
+#ttWelcome .tw-alt,#ttWelcome .tw-pass{color:var(--tw-pine);font-weight:640;min-height:46px;font-size:15px}
+#ttWelcome .tw-alt{display:block;width:100%;margin-top:5px}
+#ttWelcome .tw-note{margin-bottom:18px}
+#ttWelcome .tw-test .tw-progress i.active{background:var(--tw-pine)}
+#ttWelcome #twReplay{margin:24px auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;
+  padding:10px 26px;border-radius:30px;color:var(--tw-pine);background:var(--tw-soft);font-size:18px;font-weight:700}
+#ttWelcome #twReplay svg{width:26px;height:26px}
+#ttWelcome #twReplay:disabled{color:white;background:var(--tw-pine);opacity:1}
+#twAnswers{display:grid;gap:12px}
+#ttWelcome #twAnswers button{display:flex;align-items:center;text-align:start;gap:15px;
+  min-height:64px;border:1px solid var(--tw-shadow);box-shadow:0 2px var(--tw-shadow);border-radius:16px;
+  background:white;font-size:18px;font-weight:630;padding:12px 16px;line-height:1.45}
+#ttWelcome #twAnswers span{display:grid;place-items:center;font-size:15px;border:1px solid var(--tw-shadow);width:30px;height:30px;flex:none;border-radius:10px}
+#ttWelcome #twAnswers button:hover:enabled{border-color:var(--tw-pine);color:var(--tw-pine)}
+#ttWelcome #twAnswers .tw-correct{color:var(--tw-pine);border-color:var(--tw-pine);background:var(--tw-soft);opacity:1}
+#ttWelcome #twAnswers .tw-correct span{background:var(--tw-pine);color:white}
+#ttWelcome #twAnswers .tw-miss{color:#883a22;background:#fcece0;opacity:1}
+#twScore,#twFeedback{font-size:17px;line-height:1.55;margin:18px 0;color:var(--tw-pine)}
+#twFeedback:empty{margin:0}
+@media(max-height:740px){
+  #ttWelcome form .tw-intro{font-size:14px;margin-top:5px}
+  #ttWelcome form .tw-note{margin-bottom:10px}
+  #ttWelcome #twReplay{margin:16px auto;min-height:50px}
+  #ttWelcome #twAnswers button{min-height:52px;padding:9px 13px}
+}

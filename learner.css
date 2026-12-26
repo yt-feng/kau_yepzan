@@ -54,3 +54,6 @@ body:has(.tl-settings[open]){overflow:hidden}
   .tl-targets svg{width:17px;height:17px}
   .tl-settings h2{font-size:23px}
 }
+.tl-settings #tl-preview{margin-bottom:0}
+.tl-settings #tl-check{display:flex;align-items:center;gap:7px;color:var(--tl-ink);font-size:15px;font-weight:680;min-height:44px;margin-bottom:8px}
+.tl-settings #tl-check:hover{text-decoration:underline}

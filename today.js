@@ -106,7 +106,8 @@ window.startToday=function(root,signal){
     const due=Q.queue(s.cards).length;
     const picks=window.QuranPicks.open(storage);
     const profile=learner.read('quran');
-    const ranking=window.QuranDifficulty.wrap(picks,()=>profile.level);
+    const ranking=window.QuranDifficulty.wrap(picks,()=>profile.level,
+      window.QuranDifficulty.adapt(storage,()=>profile.level,()=>picks.enabled));
     const entries=new Map(list.map(x=>[x.id,x]));
     const now=picks.context();
     const resume=due||(!deck&&get('quran.v1')!=null)||(deck&&(!deck.at||Date.now()-deck.at<1800000));
@@ -156,7 +157,7 @@ window.startToday=function(root,signal){
     try{preference=JSON.parse(get('arabic.shorts.v1'));}catch{}
     const stage=['sound','word','verse'].includes(preference?.level)?preference.level:'sound';
     const progress=R?.read(storage,items);
-    const queue=R?R.plan(items,progress,stage):items.filter(item=>item.level==='sound').map(item=>({item,reason:'new'}));
+    const queue=R?R.plan(items,progress,R.adapt(storage,items,stage).level):items.filter(item=>item.level==='sound').map(item=>({item,reason:'new'}));
     const rows=queue.slice(0,4).map(({item,reason},i)=>({
       url:i?base+'&short='+encodeURIComponent(item.id):base,
       pic:'arabic/shorts/'+item.id+'.jpg',title:item.latin,target:'ar-Latn',
@@ -409,8 +410,8 @@ window.startToday=function(root,signal){
   document.addEventListener('studyopen',stop,{signal});
   document.addEventListener('journeychange',()=>{if(!q('dialog[open]'))render();},{signal});
   window.addEventListener('storage',e=>{
-    if(lang==='zh'&&['tiktalk.arabic.v1','tiktalk.arabic.shorts.v1',window.ArabicReview?.key].includes(e.key)&&!q('dialog[open]'))render();
-    if(!q('dialog[open]') && [learner.key,Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
+    if(lang==='zh'&&['tiktalk.arabic.v1','tiktalk.arabic.shorts.v1',window.ArabicReview?.key,window.ArabicReview?.adaptKey].includes(e.key)&&!q('dialog[open]'))render();
+    if(!q('dialog[open]') && [learner.key,Z.keyFor(teach),'tiktalk.chineseCC',C.KEY,'tiktalk.music.v1',Q.key,window.QuranDifficulty.key,window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(e.key))render();
   },{signal});
   render();
 };

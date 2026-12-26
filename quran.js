@@ -59,7 +59,8 @@ function startQuran(firstLesson){
   const mode=restore?prefs.mode:'all';
   const picks=window.QuranPicks.open(store);
   const reading=window.QuranReading.init(store);
-  const rank=window.QuranDifficulty.wrap(picks,()=>reading.level);
+  const adaptive=window.QuranDifficulty.adapt(store,()=>reading.level,()=>picks.enabled);
+  const rank=window.QuranDifficulty.wrap(picks,()=>reading.level,adaptive);
   const newFeed=(selected,pin)=>F.create(selected,pin,Math.random,rank);
   // Explicit links and recent sessions take precedence over a cold start.
   const recent=prefs&&(!prefs.at||Date.now()-prefs.at<30*60000);
@@ -122,7 +123,7 @@ function startQuran(firstLesson){
       <div id="qClipWarning" role="alert"></div><div id="qLocal" role="status"></div>
     </section>`;
   const video=$('qScene'), range=$('qSeek');
-  const nowPanel=window.quranNow({picks,getFeed:()=>feed,getTrack:()=>track,dialog,dismiss,
+  const nowPanel=window.quranNow({picks,adaptive,getFeed:()=>feed,getTrack:()=>track,dialog,dismiss,
     advance:()=>{step(1,true);bringPlayer();},icon,tr,lang});
   // Merge covered ranges so seeking over the same audio cannot inflate completion.
   const impression=()=>({anchor:null,spans:[],counted:false,replayed:false,generation:picks.generation});
@@ -161,6 +162,12 @@ function startQuran(firstLesson){
     heard.counted=true;
     const seconds=heard.spans.reduce((total,[a,b])=>total+b-a,0);
     picks.note(track.reel,'listen',seconds/duration(track),heard.slot);
+    const ratio=seconds/duration(track);
+    if(seconds>=.4&&(ratio>=.8||ratio<=.2))adaptive.note('view',track.reel.key,ratio>=.8);
+  }
+  function heardAnswer(id,ok){
+    adaptive.note('listen',id,ok);
+    nowPanel.paint();
   }
   $('qSources').textContent=tr('Recordings, sources & credits','译文、注音与录音出处','التسجيلات والمصادر والحقوق');
   const credit=x=>x.verseFiles?'Mishary Alafasy · Tanzil':x.commons?'Aaqib Azeez · Tanzil':'Muhammad Jumah · OpenDua';
@@ -679,7 +686,7 @@ function startQuran(firstLesson){
           </button>${line.extra}</div>`;
         }).join('')}</div>
         ${reading.level==='independent'?'':'<div class="q-next-level"><span id="qMilestone"></span><button id="qAdvance" hidden></button></div>'}`;
-      reading.bind(track,(r,b,a,z)=>excerpt(r,b,null,a,z),updateReading);
+      reading.bind(track,(r,b,a,z)=>excerpt(r,b,null,a,z),updateReading,adaptive,nowPanel.paint);
       reading.tick(position);
       for(const b of body.querySelectorAll('[data-line]')) b.onclick=()=>{
         if(playing&&current.n===+b.dataset.line&&singleLine){pauseMain();return;}
@@ -713,13 +720,13 @@ function startQuran(firstLesson){
         $('qConfirm').onclick=()=>{
           Object.assign(state,{saved:[],cards:{},last:'113'});
           try{store.removeItem(Q.key);store.removeItem(feedKey);}catch{}
-          reading.reset();current=null;syncLine();picks.clear(true);resetMeter();
+          reading.reset();current=null;syncLine();picks.clear(true);adaptive.clear();resetMeter();
           fav();dismiss();nowPanel.paint();
         };
       };
       return;
     }
-    if(!related.length)return window.quranRecognize({body,track,current,dialog,excerpt,tr,icon,stopAux,reading});
+    if(!related.length)return window.quranRecognize({body,track,current,dialog,excerpt,tr,icon,stopAux,reading,heardAnswer});
     if(!related.includes(selected)) {selected=related[0];context=0;}
     const m=selected;
     const pair=Q.pair(m,track.id,context,track.cues);
@@ -782,6 +789,7 @@ function startQuran(firstLesson){
       $('qGoto').onclick=()=>{dismiss();choose(item(r[0]),false,false,cue(r).start);bringPlayer();};
     }
     function answer(yes) {
+      if(hearing)heardAnswer(r.join(':'),yes);
       if(hearing && yes) window.Journey.award('quran',target,true);
       const {card,changed}=Q.grade(state.cards,target,skill,yes);
       save();
@@ -814,7 +822,7 @@ function startQuran(firstLesson){
     if(event.key===window.TikLearner.key&&!sheet.open){
       reading.refresh();updateReading();return;
     }
-    if(event.key!==null&&![window.QuranPicks.profileKey,window.QuranPicks.locationKey].includes(event.key))return;
+    if(event.key!==null&&![window.QuranPicks.profileKey,window.QuranPicks.locationKey,window.QuranDifficulty.key].includes(event.key))return;
     picks.sync();measuring();nowPanel.paint();
     if(sheet.open&&$('qpLearn'))dismiss();
   });

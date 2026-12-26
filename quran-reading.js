@@ -118,11 +118,11 @@
       }
       return {content:sounds+gloss(data[profile.teach]),extra:
         (parts.length?'<div class="q-pieces" dir="ltr">'+parts.join('')+'</div>':'')+notes+
-        (nextStage()&&c.n?'<button class="q-can" data-can="'+c.n+'">'+icon('check')+'<span></span></button>':'')};
+        (c.n?'<div class="q-rate"><button class="q-can" data-can="'+c.n+'">'+icon('check')+'<span></span></button>'+
+          '<button class="q-can" data-hard="'+c.n+'">'+icon('check')+tr('Still practising','还跟不上','أحتاج إلى التدريب')+'</button></div>':'')};
     }
     function progress(track){
       const count=followed.length,aim=profile.level==='starter'?5:10;
-      if(!nextStage())return;
       for(const el of document.querySelectorAll('[data-can]')){
         const done=followed.includes(track.id+':'+el.dataset.can);
         el.setAttribute('aria-pressed',done);
@@ -134,7 +134,7 @@
       $('qAdvance').hidden=count<aim;
       $('qAdvance').textContent=profile.level==='starter'?tr('Try without Latin','试试收起注音','جرّب دون النطق'):tr('Try independent reading','试试独立读','جرّب القراءة المستقلة');
     }
-    function bind(track,playPiece,update){
+    function bind(track,playPiece,update,adaptive,paintNext){
       const scope=$('qBody');
       for(const b of scope.querySelectorAll('.q-piece')){
         const c=track.cues.find(c=>c.n===+b.dataset.n);
@@ -143,13 +143,20 @@
         const end=times[b.dataset.b]==null?c.end:c.start+times[b.dataset.b]/1000;
         b.onclick=()=>playPiece([track.id,c.n],b,start,end);
       }
-      for(const b of scope.querySelectorAll('[data-can]'))b.onclick=()=>{
-        const k=track.id+':'+b.dataset.can;
-        if(followed.includes(k))followed=followed.filter(v=>v!==k);
-        else followed=[...followed.slice(-49),k];
-        save();progress(track);
-        if(!$('qAdvance').hidden)$('qAdvance').scrollIntoView({block:'nearest'});
-      };
+      for(const b of scope.querySelectorAll('[data-can]')){
+        const k=track.id+':'+b.dataset.can, hard=b.nextElementSibling;
+        hard.setAttribute('aria-pressed',!followed.includes(k)&&adaptive.rating(k)===false);
+        function rate(ok){
+          followed=followed.filter(v=>v!==k);
+          if(ok)followed=[...followed.slice(-49),k];
+          hard.setAttribute('aria-pressed',ok===false);
+          adaptive.note('follow',k,ok);
+          save();progress(track);paintNext();
+          if($('qAdvance')&&!$('qAdvance').hidden)$('qAdvance').scrollIntoView({block:'nearest'});
+        }
+        b.onclick=()=>rate(followed.includes(k)?null:true);
+        hard.onclick=()=>rate(hard.getAttribute('aria-pressed')==='true'?null:false);
+      }
       if($('qAdvance'))$('qAdvance').onclick=()=>{
         learner.setLevel('quran',nextStage());
         read();paint();update();

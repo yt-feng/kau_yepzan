@@ -96,6 +96,8 @@ window.practiceLabels = function () {
     const s=C.signals(item,state);
     const parts=[];
     if(s.due) parts.push(tr('Due for review','到期复习','حان وقت المراجعة'));
+    else if(s.fit && s.adjustment>0)parts.push(tr('Ready for a challenge','练得不错，试试进阶','أنت مستعد لتحدٍّ جديد'));
+    else if(s.fit && s.adjustment<0)parts.push(tr('A little more practice','先巩固一下','لنراجع الأساسيات'));
     if(s.focus) parts.push(goal(state.focus));
     if(s.interest) parts.push(topic(item.topic));
     if(!parts.length) parts.push(s.fit ? tr('At your level','适合你的程度','يناسب مستواك') : tr('Explore a new topic','试试其他主题','جرّب موضوعًا آخر'));

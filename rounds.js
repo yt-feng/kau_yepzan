@@ -182,7 +182,7 @@ window.createRounds = function({items, getState, visit, update, pause, resume, t
   function choose(btn) {
     if(btn.disabled||view!=='context')return;
     const state=getState(), choice=Number(btn.dataset.pick);
-    const result=C.answer(state,{id:item.id,correctIndex:0},choice);
+    const result=C.answer(state,{id:item.id,correctIndex:0},choice,Date.now(),false,assisted);
     if(!result.correct) {
       assisted=true;btn.disabled=true;
       feedback(t.try+' '+item.meaning,'retry');

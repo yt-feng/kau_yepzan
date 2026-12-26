@@ -301,7 +301,11 @@ window.startLearning = function (lang,firstLesson) {
       stopSample();
       toast(c.sampleError);
     };
-    sound.onended = stopSample;
+    sound.onended = () => {
+      if (sample !== sound) return;
+      stopSample();
+      if (!document.hidden && getActive()===item && $('practice').hidden) $('readAlong').hidden=false;
+    };
     sound.onerror = fail;
     sampleTimeout = setTimeout(fail,15000);
     sound.play().catch(fail);
@@ -309,6 +313,7 @@ window.startLearning = function (lang,firstLesson) {
   function renderNotes(i) {
     $('practice').hidden = true;
     $('lessonNotes').hidden = false;
+    const rating=state.shadowing[i.id]?.ok;
     $('lessonNotes').innerHTML = `
       <div class="lesson-heading">
         <div class="editorial-kicker">${topicName(i.topic)} · ${c.levels[i.level-1]}</div>
@@ -333,6 +338,13 @@ window.startLearning = function (lang,firstLesson) {
         </div>
         <p lang="en" dir="ltr">${e(i.example)}</p>
         <p class="example-translation" hidden></p>
+        <div id="readAlong" class="clip-tailor" ${rating===undefined?'hidden':''}>
+          <div class="lesson-actions">
+            <small>${tr('Can you repeat it?','试着跟读这句','هل استطعت ترديد الجملة؟')}</small>
+            <button data-action="shadow" data-ok="yes" aria-pressed="${rating===true}">${tr('I kept up','跟上了','ردّدتها بسهولة')}</button>
+            <button data-action="shadow" data-ok="no" aria-pressed="${rating===false}">${tr('Needs practice','还需练习','أحتاج إلى تدريب')}</button>
+          </div>
+        </div>
         <button class="clip-translate" data-study-line="${e(i.id)}">${window.tiktalk.icon('book')} ${window.tiktalk.tr('Translate & practice','翻译和练习','ترجم وتدرّب')}</button>
         <details id="clipMeaning"><summary>${c.meaning}</summary><p>${e(i.meaning)}</p></details>
       </div>
@@ -379,7 +391,8 @@ window.startLearning = function (lang,firstLesson) {
     const option = event.target.closest('[data-answer]');
     if (!option || lastAnswer !== null) return;
     lastAnswer = Number(option.dataset.answer);
-    const {correct} = C.answer(state,quizItem,lastAnswer,Date.now(),mode==='review'&&!hintUsed);
+    const helped=hintUsed||$('lessonHint').open;
+    const {correct} = C.answer(state,quizItem,lastAnswer,Date.now(),mode==='review'&&!helped,helped);
     if (correct) window.Journey?.award('en',quizItem.id);
     persist();
     dirty = true;
@@ -536,8 +549,9 @@ window.startLearning = function (lang,firstLesson) {
       seek.value = Math.round(1000 * v.currentTime / v.duration);
       seek.setAttribute('aria-valuetext',clock(v.currentTime) + ' / ' + clock(v.duration));
       bar.querySelector('span').textContent = clock(v.currentTime);
-      if (v.currentTime/v.duration > .8 && !document.hidden && !state.completed[i.id]) {
+      if (!document.hidden && !state.completed[i.id] && C.watched(v)) {
         state.completed[i.id] = {at:Date.now(),date:C.day()};
+        dirty=true;
         persist();
       }
     };
@@ -614,11 +628,10 @@ window.startLearning = function (lang,firstLesson) {
     dirty = false;
     const reviewing = mode === 'review', saved = mode === 'saved';
     ordered = saved ? [] : reviewing ? C.review(source,state) : C.rank(source,state);
-    // A shared link may point outside the personalized queue. Keep saved interests intact.
+    // A shared clip starts a fresh feed. Clips earlier in rank order haven't
+    // been watched yet and must still be available on the next swipe.
     const selected = source.find(i => i.id === keepId);
-    if (mode === 'discover' && selected && !ordered.includes(selected)) ordered.unshift(selected);
-    // A review deep link starts a full session, keeping the rest of the queue reachable.
-    if (reviewing && selected && ordered.includes(selected)) ordered = [selected, ...ordered.filter(i=>i !== selected)];
+    if (selected && (mode==='discover'||(reviewing&&ordered.includes(selected)))) ordered=[selected,...ordered.filter(i=>i!==selected)];
     active = Math.max(0,ordered.findIndex(i => i.id === keepId));
     $('discoverTab').setAttribute('aria-pressed',String(mode === 'discover'));
     $('reviewTab').setAttribute('aria-pressed',String(reviewing));
@@ -689,6 +702,13 @@ window.startLearning = function (lang,firstLesson) {
       else playCurrent();
     }
     if (action === 'example') playSample(i);
+    if (action === 'shadow' && !$('readAlong').hidden) {
+      state.shadowing[i.id]={at:Date.now(),ok:b.dataset.ok==='yes'};
+      for (const option of $('readAlong').querySelectorAll('button')) option.setAttribute('aria-pressed',String(option===b));
+      dirty=true;
+      persist();
+      toast(tr('We’ll use that for future clips.','下次推荐会参考这次跟读。','سنراعي ذلك في اقتراح المقاطع القادمة.'));
+    }
     if (action === 'mute') {
       v.muted = state.muted = !state.muted;
       b.textContent = state.muted ? c.mute : c.sound;

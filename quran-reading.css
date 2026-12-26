@@ -71,7 +71,7 @@ html:not(.q-immersive) #qPlayer #qQuick{display:none}
 .q-trans-note{font-size:14px;white-space:pre-line;color:var(--muted);margin:5px 0}
 .q-trans-note summary{cursor:pointer}
 .q-pieces{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
-.q-unit>.q-pieces,.q-unit>.q-can,.q-unit>.q-trans-note{margin-inline-start:44px}
+.q-unit>.q-pieces,.q-unit>.q-rate,.q-unit>.q-trans-note{margin-inline-start:44px}
 .q-piece,.q-can,.q-next-level button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:14px;font-weight:570;color:var(--pine);border-radius:12px}
 .q-piece{background:#e6eee8;padding:6px 12px;text-align:left}
 .q-piece svg,.q-can svg{flex:none;width:16px;height:16px}
@@ -89,7 +89,7 @@ html:not(.q-immersive) #qPlayer #qQuick{display:none}
 .q-words .q-roman{margin-top:0}
 #qStudyPane .q-unit .q-line{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px}
 #qStudyPane .q-unit .q-line>span:first-child{width:30px;height:30px}
-#qStudyPane .q-unit>.q-pieces,#qStudyPane .q-unit>.q-can{margin-inline-start:0}
+#qStudyPane .q-unit>.q-pieces,#qStudyPane .q-unit>.q-rate{margin-inline-start:0}
 #qStudyPane .q-roman{font-size:17px}
 #qStudyPane .q-meaning-text{font-size:15px}
 #qStudyPane .q-unit .q-line .q-ar{font-size:22px}
@@ -99,3 +99,7 @@ html:not(.q-immersive) #qPlayer #qQuick{display:none}
 #qLatin [data-w],.q-roman [data-w]{display:inline-block}
 html:not(.q-immersive) #qTip{display:none}
 #qBody .q-line .q-ar{text-wrap:balance}
+.q-rate{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}
+.q-rate .q-can{min-height:44px}
+.q-rate [data-hard][aria-pressed=true]{color:#89431e}
+.q-rate [data-hard][aria-pressed=true] .icon{background:#89431e}

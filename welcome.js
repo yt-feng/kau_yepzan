@@ -58,8 +58,10 @@
     try{localStorage.setItem(key,status);}catch{try{sessionStorage.setItem(key,status);}catch{}}
     const url=new URL(location.href);
     url.searchParams.delete('start');
+    url.searchParams.delete('check');
+    url.searchParams.delete('support');
     if(lesson){
-      learner.apply(lesson.profile);
+      learner.apply(lesson.profile,!!lesson.assessed);
       if(course==='quran')url.searchParams.set('reel',lesson.id);
       if(course==='arabic')url.searchParams.set('short',lesson.id);
       if(course==='zh')url.searchParams.set('teach',lesson.profile.teach);
@@ -133,7 +135,19 @@
   function pickLevel(){
     // A dashboard can have previewed the Arabic-led Mandarin track without
     // any deliberate selection. Prefer the current interface on first use.
-    const p=learner.read(course,course==='zh'?(lang==='ar'?'ar':'en'):undefined), codes=learner.tracks[course];
+    const check=query.get('check')==='1';
+    const p=learner.read(course,check?query.get('support'):course==='zh'?(lang==='ar'?'ar':'en'):undefined), codes=learner.tracks[course];
+    if(check){
+      try{
+        const draft=JSON.parse(sessionStorage.getItem('tiktalk.check.draft'));
+        sessionStorage.removeItem('tiktalk.check.draft');
+        if(draft?.course===course&&draft.teach===p.teach&&learner.levels.includes(draft.level)){
+          p.level=draft.level;
+          p.native=draft.native;
+        }
+      }catch{}
+      if(p.level==='starter')p.level='guided';
+    }
     const known=tr('I learn best in','我擅长的语言','لغة الشرح');
     const names={zh:'中文',en:'English',ar:'العربية'};
     const levels=tr(['Just starting','I know a little','I can follow along'],['零基础','有基础','能独立听读'],['مبتدئ','لديّ أساسيات','أفهم دون مساعدة']);
@@ -152,6 +166,7 @@
       course==='en'?tr('Used for example translations.','例句会用你擅长的语言对照。','سنستخدمها لترجمة الأمثلة.'):
       tr('Choose the language for meanings. It can differ from your native language.','译文用你擅长的语言，可以和母语不同。','اختر لغة المعنى، وقد تختلف عن لغتك الأم.');
     get('#twBody').innerHTML=`<form>
+      <p class="tw-intro">${tr('New here? Start right away. Know a little? Try 3 listening questions.','零基础直接看短片。有基础，先听 3 题找起点。','ابدأ مباشرة إن كنت مبتدئًا، أو جرّب ثلاثة أسئلة استماع.')}</p>
       <fieldset class="tw-levels" aria-labelledby="twTitle">${learner.levels.map((id,i)=>
         `<label><input type="radio" name="level" value="${id}" ${p.level===id?'checked':''}>
           <span><strong>${levels[i]}</strong><small>${hints[course][i]}</small></span><i>${icon('check')}</i></label>`).join('')}</fieldset>
@@ -160,26 +175,48 @@
         <label>${tr('Native language (optional)','母语（可选）','اللغة الأم (اختياري)')}<select name="native">${learner.nativeChoices().map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
       </div>
       <p class="tw-note">${note}</p>
+      <p id="twScore" role="status" hidden></p>
       <div class="tw-preview" aria-live="polite"><img width="68" height="84" alt="" hidden><div>
         <small></small><strong dir="auto"></strong><span dir="auto"></span></div></div>
       <button type="submit" disabled>${tr('Loading your clip…','正在准备第一条短片…','جارٍ تجهيز المقطع…')}</button>
+      <button class="tw-alt" type="button" id="twDirect" hidden></button>
     </form>`;
     const form=get('form'), fields=form.elements;
     fields.teach.value=p.teach;
     fields.native.value=p.native;
-    let lesson, picked=false;
+    let lesson, picked=check, result=null;
+    const direct=get('#twDirect'), score=get('#twScore'), title=get('#twTitle');
+    const original=title.textContent;
+    const canTest=()=>!result&&fields.level.value!=='starter'&&root.TikPlacement&&root.TikPlacementItems;
     preview=()=>{
       if(!launch)return;
       const profile={course,level:fields.level.value,teach:fields.teach.value,native:fields.native.value};
-      lesson={...firstClip(profile),profile};
+      lesson={...firstClip(profile),profile,assessed:!!result};
       const box=get('.tw-preview'), img=box.querySelector('img');
       img.hidden=false;
       img.src='assets/'+lesson.cover;
       box.querySelector('small').textContent=tr('First clip','第一条','المقطع الأول')+' · '+lesson.name+' · '+tr(lesson.seconds+'s',lesson.seconds+' 秒',lesson.seconds+' ث');
       box.querySelector('strong').textContent=lesson.line;
       box.querySelector('span').textContent=lesson.meaning;
-      const button=get('button[type=submit]');
+      const button=form.querySelector('button[type=submit]');
+      const test=!!canTest();
+      box.hidden=test;
+      direct.hidden=!test&&!result;
+      direct.textContent=result?tr('Choose a different level','自己选择起点','اختيار مستوى آخر'):
+        tr('Skip test and start at my level','跳过测试，按所选水平开始','تخطّ الاختبار وابدأ بمستواي');
+      score.hidden=!result;
+      for(const el of form.querySelectorAll('.tw-levels,.tw-selects,.tw-note,.tw-intro'))el.hidden=!!result;
+      title.textContent=original;
+      if(result){
+        const i=learner.levels.indexOf(profile.level);
+        title.textContent=tr('Start here · ','建议从这里开始 · ','ابدأ هنا · ')+levels[i];
+        score.textContent=tr(result.score+' of 3 correct. ','答对 '+result.score+' / 3 题。','الإجابات الصحيحة '+result.score+' من 3. ')+hints[course][i];
+      }
       button.disabled=false;
+      if(test){
+        button.innerHTML=icon('audio')+tr('Start listening check · 3 questions','开始听力小测 · 3 题','ابدأ اختبار الاستماع · ٣ أسئلة');
+        return;
+      }
       button.innerHTML=icon('play')+(course==='quran'?tr('Listen now','开始听诵','ابدأ الاستماع'):tr('Play my first clip','播放第一条','شغّل المقطع الأول'));
     };
     form.onchange=e=>{
@@ -187,9 +224,27 @@
       if(e.target.name==='teach'&&!picked)fields.level.value=learner.read(course,fields.teach.value).level;
       preview();
     };
+    function restore(){
+      if(result)fields.level.value=result.original;
+      result=null;
+      preview();
+      dialog.scrollTop=0;
+      title.focus();
+    }
+    direct.onclick=()=>result?restore():finish(lesson);
     form.onsubmit=e=>{
       e.preventDefault();
-      if(launch){preview();finish(lesson);}
+      if(!launch)return;
+      preview();
+      if(!canTest()){finish(lesson);return;}
+      root.TikPlacement.mount(dialog,{course,teach:fields.teach.value,back:restore,skip:()=>finish(lesson),
+        done:out=>{
+          result={...out,original:fields.level.value};
+          fields.level.value=result.level;
+          preview();
+          dialog.scrollTop=0;
+          title.focus();
+        }});
     };
   }
 

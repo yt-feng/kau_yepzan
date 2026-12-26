@@ -16,7 +16,7 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
   function defaults() {
-    return { onboarded: false, focus:'balanced', level: 1, topics: ['daily', 'food'], goal: 3, support: 'any', muted: true, rate: 1, loops: {}, postcards: {}, favorites: {}, likes: {}, answers: {}, completed: {}, feedback: {}, activeId: '', lastDay: '', streak: 0 };
+    return { onboarded: false, focus:'balanced', level: 1, topics: ['daily', 'food'], goal: 3, support: 'any', muted: true, rate: 1, loops: {}, postcards: {}, favorites: {}, likes: {}, answers: {}, completed: {}, shadowing: {}, feedback: {}, activeId: '', lastDay: '', streak: 0 };
   }
   function normalize(raw) {
     const s = { ...defaults(), ...(raw && typeof raw === 'object' ? raw : {}) };
@@ -27,7 +27,7 @@
     if (!s.topics.length) s.topics = ['daily', 'food'];
     s.support = ['any', 'english', 'arabic'].includes(s.support) ? s.support : 'any';
     s.rate = [0.5, 0.75, 1, 1.25, 1.5].includes(Number(s.rate)) ? Number(s.rate) : 1;
-    ['loops', 'postcards', 'favorites', 'likes', 'answers', 'completed', 'feedback'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+    ['loops', 'postcards', 'favorites', 'likes', 'answers', 'completed', 'shadowing', 'feedback'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
     return s;
   }
   function read(storage) {
@@ -48,33 +48,63 @@
     } catch { return defaults(); }
   }
   function write(storage, state) { try { storage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; } }
-  function targetLevel(s) {
-    const recent = Object.values(s.answers).filter(a => a && a.firstCorrect !== undefined && (a.firstAt || a.at) > (s.levelSetAt || 0)).sort((a,b) => (b.firstAt || b.at)-(a.firstAt || a.at)).slice(0,5);
-    if (recent.length < 4) return s.level;
-    const correct = recent.filter(a => a.firstCorrect).length / recent.length;
-    return Math.max(1, Math.min(3, s.level + (correct >= .8 ? 1 : correct <= .4 ? -1 : 0)));
+  function watched(media) {
+    if (!Number.isFinite(media.duration) || media.duration <= 0) return false;
+    let seconds=0;
+    const ranges=media.played;
+    for (let i=0;i<ranges.length;i++) seconds+=ranges.end(i)-ranges.start(i);
+    return seconds>=media.duration*.8;
+  }
+  // Each clip contributes one first attempt and at most one self-assessment.
+  // Preserve the chosen level and all caption settings. Watching or repeatedly
+  // playing a sample alone says nothing about comprehension.
+  function targetLevel(s, ceiling=3) {
+    const since=s.levelSetAt||0, base=Math.min(s.level,ceiling);
+    const recent=Object.entries(s.answers).filter(([,a])=>a && typeof a.firstCorrect==='boolean' && (a.firstAt||a.at)>since)
+      .sort(([,a],[,b])=>(b.firstAt||b.at)-(a.firstAt||a.at)).slice(0,5);
+    // Fresh answers eventually outweigh old self-reports, even when someone
+    // stops using the optional read-along controls.
+    const oldest=recent[4]?.[1];
+    const speaking=Object.values(s.shadowing||{}).filter(r=>r?.at>since && typeof r.ok==='boolean' &&
+      (!oldest || r.at>=(oldest.firstAt||oldest.at)))
+      .sort((a,b)=>b.at-a.at).slice(0,4);
+    const struggled=speaking.filter(r=>!r.ok).length;
+    const misses=recent.filter(([,a])=>!a.firstCorrect).length;
+    const n=recent.length;
+    if ((n>=4 && misses>=.6*n) || (misses>=2 && struggled>=2) || struggled>=3) return Math.max(1,base-1);
+    const independent=recent.filter(([,a])=>a.firstCorrect&&!a.firstHelp);
+    const engaged=independent.filter(([id])=>s.completed?.[id]?.at>since ||
+      (s.postcards?.[id]?.earned>since && s.postcards[id].assisted===false)).length;
+    // Completed viewing or unaided dictation can bring a challenge forward by
+    // one question. Two difficult read-alongs put that increase on hold.
+    if (struggled<2 && independent.length>=3 && independent.length>=.8*n &&
+        (n>=4 || engaged>=2 || speaking.length-struggled>=2)) return Math.min(ceiling,base+1);
+    return base;
   }
   function due(item, s, at = Date.now()) {
     const a = s.answers[item.id];
     return !!a && (!a.correct || (a.dueAt || 0) <= at);
   }
-  function signals(item, s, at = Date.now()) {
+  // The English-led Mandarin track currently has two stages.
+  const ceilingFor=item=>item?.course==='zh' && item.teach==='en'?2:3;
+  function signals(item, s, at = Date.now(), level = targetLevel(s,ceilingFor(item))) {
     return {
       focus: !!s.focus && s.focus !== 'balanced' && skills(item).includes(s.focus),
       interest: s.topics.includes(item.topic),
       due: due(item,s,at),
-      fit: item.level === targetLevel(s),
+      fit: item.level === level,
+      adjustment: level-Math.min(s.level,ceilingFor(item)),
       liked: !!s.likes[item.id]
     };
   }
   function rank(items, s, at = Date.now()) {
-    const level = targetLevel(s);
+    const level = targetLevel(s,ceilingFor(items[0]));
     const pool=items.filter(i => i.course==='zh' || i.topic !== 'culture' || s.topics.includes('culture'));
     const liked=new Set(pool.filter(i=>s.likes[i.id]).map(i=>i.topic));
     const downrank=new Set(pool.filter(i=>s.feedback[i.id]==='less').map(i=>i.topic));
     const weak=new Set(pool.filter(i=>s.answers[i.id]?.correct===false).flatMap(skills));
     const candidates=pool.map((item, index) => {
-      const match=signals(item,s,at);
+      const match=signals(item,s,at,level);
       let score = 100 - Math.abs(item.level-level)*42 + (match.interest ? 60 : 0);
       if (match.focus) score+=72;
       if (skills(item).some(k=>weak.has(k))) score+=12;
@@ -132,7 +162,7 @@
     }
     return choices;
   }
-  function answer(s, item, selected, at = Date.now(), blindReview = false) {
+  function answer(s, item, selected, at = Date.now(), blindReview = false, helped = false) {
     const old = s.answers[item.id];
     const correct = Number(selected) === Number(item.correctIndex);
     const firstRecognition = correct && !old?.recognizedAt;
@@ -142,6 +172,7 @@
     s.answers[item.id] = {
       recalledAt: old?.recalledAt || (blindReview && newReview && old.correct ? at : null),
       selected: Number(selected), correct, firstCorrect: old?.firstCorrect ?? old?.correct ?? correct,
+      firstHelp: old ? !!old.firstHelp : !!helped,
       firstAt: old?.firstAt || old?.at || at,
       at, date: day(at), recognizedAt: old?.recognizedAt || (correct ? at : null),
       recognizedDay: old?.recognizedDay || (correct ? day(at) : null), reviews,
@@ -177,7 +208,7 @@
       return direction;
     };
   }
-  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, targetLevel, rank, review, plan, questionChoices, answer, metrics, due, createWheelPager };
+  const api = { TOPICS, FOCUS, skills, signals, KEY, day, defaults, normalize, read, write, watched, targetLevel, rank, review, plan, questionChoices, answer, metrics, due, createWheelPager };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LearningCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

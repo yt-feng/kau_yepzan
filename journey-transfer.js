@@ -26,7 +26,7 @@
   const cardShape=shape({...fsrs,elapsed_days:count},...Object.keys(fsrs));
   const card=v=>cardShape(v)&&Date.parse(v.due)>=Date.parse(v.last_review);
   const word=shape({zh:text,meaning:text,lang:one('ar','en'),context:text,pinyin:text,sense:text,card:nullable(card)},'zh','meaning');
-  const answer=shape({correct:flag,firstCorrect:flag,selected:count,at:stamp,firstAt:stamp,date:day,
+  const answer=shape({correct:flag,firstCorrect:flag,firstHelp:flag,selected:count,at:stamp,firstAt:stamp,date:day,
     recalledAt:nullable(stamp),recognizedAt:nullable(stamp),recognizedDay:nullable(day),reviews:count,dueAt:stamp},'correct','at');
   const marker=shape({at:stamp,date:day},'at');
   const loop=shape({start:Number.isFinite,end:Number.isFinite},'start','end');
@@ -38,6 +38,7 @@
       muted:flag,rate:one(.5,.75,1,1.25,1.5),activeId:x=>x===''||id(x),levelSetAt:stamp,
       lastDay:x=>x===''||day(x),streak:count,captions:preferences.chineseCC,pinyin:flag,exampleLanguage:one('en','ar','zh'),
       loops:map(id,x=>loop(x)&&x.start>=0&&x.end>x.start),postcards:map(id,shape({earned:stamp,last:stamp,assisted:flag},'earned')),
+      shadowing:map(id,shape({at:stamp,ok:flag},'at','ok')),
       favorites:marks,likes:marks,completed:marks,feedback:map(id,one('less','easy','hard')),answers:map(id,answer)
     });
   }
@@ -159,6 +160,10 @@
       if((old.firstAt??old.at)<(entry.firstAt??entry.at)){
         merged.firstAt=old.firstAt??old.at;
         merged.firstCorrect=old.firstCorrect??old.correct;
+        if(old.firstHelp!==undefined)merged.firstHelp=old.firstHelp;
+        else delete merged.firstHelp;
+      }else if(old.firstHelp && (old.firstAt??old.at)===(entry.firstAt??entry.at)){
+        merged.firstHelp=true;
       }
       if(old.recognizedAt&&(!entry.recognizedAt||old.recognizedAt<entry.recognizedAt)){
         merged.recognizedAt=old.recognizedAt;
@@ -219,6 +224,7 @@
       for(const field of ['loops','feedback','likes','favorites','completed'])next[field]={...b[field],...a[field]};
       next.answers=answers(a.answers,b.answers);
       next.postcards=latest(a.postcards,b.postcards,v=>v.last||v.earned);
+      if(a.shadowing||b.shadowing)next.shadowing=latest(a.shadowing,b.shadowing,v=>v.at);
     }
     return next;
   }

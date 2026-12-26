@@ -1,7 +1,7 @@
 // Today's clock, optional prayer schedule and controls for this browser's recommendations.
 (function(root){
   'use strict';
-  root.quranNow=function({picks,getFeed,getTrack,dialog,dismiss,advance,icon,tr,lang}){
+  root.quranNow=function({picks,adaptive,getFeed,getTrack,dialog,dismiss,advance,icon,tr,lang}){
     const P=root.QuranPicks,T=root.QuranTimes,topics=root.QuranTopics;
     const $=id=>document.getElementById(id), t=a=>tr(...a), word=k=>t(topics.labels[k]);
     const names=k=>t(P.names[k]);
@@ -43,7 +43,10 @@
       const a=picks.evaluate(r,c);
       const why=a.reason==='time'?period(c):a.reason==='focus'?tr('Your choice','此刻想听','اختيارك'):
         a.reason==='taste'?tr('Based on your listening','按收听偏好','بحسب تفضيلاتك'):tr('Discover','换个主题','اكتشف');
-      return why+' · '+word(a.tag);
+      const {shift,pace}=adaptive.status();
+      const label=shift>0?tr('Try a challenge','试试进阶','جرّب تحديًا'):shift<0?
+        tr('Consolidate','先巩固','للتثبيت'):pace<0?tr('Shorter clips','短句优先','مقاطع أقصر'):'';
+      return [label||why,word(a.tag)].filter((v,i,arr)=>arr.indexOf(v)===i).join(' · ');
     }
     function paint(){
       const c=picks.context(),s=c.schedule;
@@ -138,6 +141,8 @@
         <label class="qp-toggle"><input type="checkbox" id="qpLearn" ${picks.enabled?'checked':''}>${tr('Learn from my listening','根据收听偏好推荐','تعلّم من استماعي')}</label>
         <p>${tr('Listening, skips, saves and replays adjust suggestions in this browser. Turning this off clears your taste history. Your bookmarks stay.','听完、划走、收藏和复听会调整排序。偏好只保存在当前浏览器，关闭即清除偏好，收藏不变。','يؤثّر الاستماع والتخطي والحفظ والتكرار في ترتيب المقاطع على هذا المتصفح فقط. إيقاف الخيار يمسح التفضيلات ويحافظ على المحفوظات.')}</p>
         <div id="qpLearnBody">
+        <label class="qp-toggle"><input type="checkbox" id="qpAdapt">${tr('Adjust difficulty as I practise','根据练习自动调整难度','اضبط الصعوبة حسب أدائي')}</label>
+        <p id="qpDifficulty" role="status"></p>
         ${r?`<h3>${cardTitle(r)}</h3><p>${topics.tags[r.key].map(word).join(' · ')}</p><div class="qp-tags">
           <button data-vote="more">${more}</button><button data-vote="less">${less}</button></div>`:''}
         <p id="qpLikes"></p><button id="qpReset">${tr('Clear listening preferences','清除收听偏好','مسح تفضيلات الاستماع')}</button>
@@ -145,6 +150,17 @@
         <button id="qpGo">${tr('Play next','播放下一条','شغّل التالي')}</button></div></div>`);
       function update(){
         $('qpLearnBody').hidden=!picks.enabled;
+        const {auto,shift,pace}=adaptive.status();
+        $('qpAdapt').checked=auto;
+        $('qpDifficulty').textContent=!auto?
+          tr('Using your chosen level.','按你选择的水平推荐。','نعتمد المستوى الذي اخترته.') :
+          (shift>0?tr('Ready for a challenge. ','最近几句练得顺，试试更长的段落。','حان وقت تحدٍّ جديد. '):
+          shift<0?tr('Let’s consolidate. ','最近几句有点难，先用短句巩固。','لنراجع بجمل أقصر. '):
+          pace<0?tr('Shorter clips first. ','近期优先短句。','مقاطع أقصر أولًا. '):
+          tr('At your chosen level. ','目前按所选水平推荐。','بمستواك المختار. '))+
+          tr('Viewing shapes clip length. Listening answers and read-along ratings adjust difficulty. Your hints stay as set.',
+          '观看进度影响长短，听辨答题和跟读自评影响难度。保留你选的注音和译文。',
+          'مدة المشاهدة تحدّد طول المقطع، وإجابات الاستماع وتقييمك للقراءة تحدّد الصعوبة. تبقى التلميحات كما اخترتها.');
         for(const b of document.querySelectorAll('[data-topic]'))b.setAttribute('aria-pressed',b.dataset.topic===picks.focus);
         for(const b of document.querySelectorAll('[data-vote]'))b.setAttribute('aria-pressed',picks.vote(r)===(b.dataset.vote==='more'?1:-1));
         const top=picks.favorites().map(word);
@@ -153,8 +169,9 @@
       }
       for(const b of document.querySelectorAll('[data-topic]'))b.onclick=()=>{picks.setFocus(b.dataset.topic);update();};
       for(const b of document.querySelectorAll('[data-vote]'))b.onclick=()=>{picks.note(r,b.dataset.vote);update();};
-      $('qpLearn').onchange=e=>{picks.setEnabled(e.target.checked);update();};
-      $('qpReset').onclick=()=>{picks.clear();update();$('qpLikes').textContent=tr('Preferences cleared.','已清除收听偏好。','مُسحت التفضيلات.');};
+      $('qpAdapt').onchange=e=>{adaptive.toggle(e.target.checked);update();};
+      $('qpLearn').onchange=e=>{picks.setEnabled(e.target.checked);adaptive.clear();update();};
+      $('qpReset').onclick=()=>{picks.clear();adaptive.clear();update();$('qpLikes').textContent=tr('Preferences cleared.','已清除收听偏好。','مُسحت التفضيلات.');};
       $('qpDone').onclick=dismiss;
       $('qpGo').onclick=()=>{dismiss();advance();};
       update();

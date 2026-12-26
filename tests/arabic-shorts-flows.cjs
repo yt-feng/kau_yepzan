@@ -548,9 +548,28 @@ test('welcome • Arabic starts the exact selected practice level on tap',async 
   assert.equal(starts.length,0);
   await click('#ttWelcome [value=guided]');
   const line=$('.tw-preview strong').textContent;
-  await click('#ttWelcome [type=submit]');
+  await click('#twDirect');
   assert.equal(current().level,'word');
   assert.equal(current().latin,line);
   assert.equal(video.paused,false);
   assert.equal($('#ttWelcome'),null);
+});
+
+test('placement • everyday Arabic plays exact cuts, then a level-matched short',async t=>{
+  const {w,click,$,current,starts}=await open(t,{query:'lang=zh&start=1&check=1',first:true});
+  const bank=w.TikPlacementItems('arabic','zh'), Audio=w.Audio;
+  let audio;
+  w.Audio=function(){return audio=new Audio();};
+  await click('#ttWelcome form [type=submit]');
+  for(const n of [2,3,4]){
+    assert.ok(starts.at(-1).src.endsWith(bank[n].audio));
+    assert.equal(starts.at(-1).time,bank[n].from);
+    assert.ok($('#twUnsure').disabled);
+    audio.currentTime=bank[n].to;
+    audio.dispatchEvent(new w.Event('timeupdate'));
+    await click('[data-choice="'+bank[n].correct+'"]');
+    await click('.tw-test [type=submit]');
+  }
+  await click('#ttWelcome form [type=submit]');
+  assert.equal(current().level,'verse');
 });

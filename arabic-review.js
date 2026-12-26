@@ -4,6 +4,7 @@
 })(globalThis,()=>{
   'use strict';
   const key='tiktalk.arabic.review.v1';
+  const adaptKey='tiktalk.arabic.adapt.v1';
   const levels=['sound','word','verse'], topics=['social','city','business','culture'];
   const ratings=['again','ok','known','heard'], day=86400000, days=[1,3,7,14,30];
   const limit=rating=>rating==='known'?days.length:rating==='heard'?days.length+2:0;
@@ -65,6 +66,41 @@
       words:{...state.words,[item.word]:entry}};
   }
 
+  // Keep self-assessments separate from the portable review history. The
+  // selected starting level remains authoritative after a new placement.
+  function adapt(storage,items,base){
+    if(!levels.includes(base))base=levels[0];
+    let data;
+    try{data=JSON.parse(storage?.getItem(adaptKey));}catch{}
+    if(data?.base!==base||!levels.includes(data.level))data={};
+    const auto=data.auto!==false, level=auto&&data.level||base;
+    const recent=[];
+    if(auto)for(const vote of array(data.recent).slice(-3)){
+      const item=array(items).find(i=>valid(i)&&i.word===vote?.word&&i.level===level);
+      if(!item||!['known','again'].includes(vote.rating)||recent.some(v=>v.word===item.word))continue;
+      recent.push({word:item.word,rating:vote.rating,recall:vote.recall===true&&vote.rating==='known'});
+    }
+    return {base,level,auto,recent};
+  }
+  function saveAdapt(storage,model){
+    try{storage.setItem(adaptKey,JSON.stringify(model));return true;}catch{return false;}
+  }
+  function assess(model,item,rating,before,now=Date.now()){
+    if(!model.auto||!valid(item)||item.level!==model.level||!['known','again'].includes(rating))return model;
+    const previous=at(before,item.word);
+    const due=previous&&(now>=previous.dueAt||previous.dueStep!==null&&before.step>=previous.dueStep);
+    const recent=model.recent.filter(v=>v.word!==item.word).slice(-2);
+    const recalled=model.recent.some(v=>v.word===item.word&&v.recall);
+    recent.push({word:item.word,rating,recall:rating==='known'&&!!(due||recalled)});
+    // Three different phrases, or two including a spaced review. Alternate
+    // speakers, loops, silent views and passive completions earn no extra votes.
+    const misses=recent.filter(v=>v.rating==='again').length;
+    const ready=!misses&&(recent.length===3||recent.length===2&&recent.some(v=>v.recall));
+    const shift=misses>=2?-1:ready?1:0;
+    const level=levels[levels.indexOf(model.level)+shift];
+    return shift&&level?{...model,level,recent:[]}:{...model,recent};
+  }
+
   // One suggestion per word. Replan after every rating so that a word can
   // return with another speaker or exactly the same recording.
   function plan(items,state,level,now=Date.now()){
@@ -116,5 +152,5 @@
     }
     return queue.concat(practice).map(({item,reason})=>({item,reason}));
   }
-  return {key,read,write,record,plan};
+  return {key,read,write,record,plan,adaptKey,adapt,saveAdapt,assess};
 });

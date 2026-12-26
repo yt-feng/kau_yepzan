@@ -265,9 +265,35 @@ test('welcome • English opens the matching video before the listening game',t=
   const {w,$,click}=launch(t,'lang=zh&start=1');
   click('#ttWelcome [value=independent]');
   const line=$('.tw-preview strong').textContent;
-  click('#ttWelcome [type=submit]');
+  click('#twDirect');
   assert.equal(w.location.hash,'#A021');
   assert.equal($('.example-preview p').textContent,line);
   assert.equal(C.read(w.localStorage).level,3);
   assert.equal($('dialog[open]'),null);
+});
+
+test('placement • English retries a failed recording without scoring it and resets only recent difficulty',t=>{
+  const s=C.defaults();s.level=3;s.answers.A010={correct:true,at:1,firstAt:1,firstCorrect:true};
+  const {w,$,played,click}=launch(t,'lang=zh&start=1&check=1',s);
+  click('#ttWelcome form [type=submit]');
+  const broken=played.at(-1);
+  broken.dispatchEvent(new w.Event('error'));
+  assert.match($('#twFeedback').textContent,/重试/);
+  assert.ok($('#twUnsure').disabled);
+  click('#twReplay');
+  broken.dispatchEvent(new w.Event('ended'));
+  assert.ok($('#twUnsure').disabled);
+  const bank=w.TikPlacementItems('en','zh');
+  for(const n of [2,3,4]){
+    const audio=played.at(-1);
+    assert.ok(audio.src.endsWith(bank[n].audio));
+    audio.dispatchEvent(new w.Event('ended'));
+    click('[data-choice="'+bank[n].correct+'"]');
+    click('.tw-test [type=submit]');
+  }
+  click('#ttWelcome form [type=submit]');
+  assert.equal(w.location.hash,'#A021');
+  const state=C.read(w.localStorage);
+  assert.ok(state.levelSetAt>1);
+  assert.equal(state.answers.A010.firstAt,1);
 });

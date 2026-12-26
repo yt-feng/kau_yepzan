@@ -394,9 +394,25 @@ test('welcome • Mandarin uses the selected instruction track and level',async 
   select.value='ar';select.dispatchEvent(new w.Event('change',{bubbles:true}));
   click('#ttWelcome [value=independent]');
   const line=$('.tw-preview strong').textContent;
-  click('#ttWelcome [type=submit]');await tick();
+  click('#twDirect');await tick();
   assert.equal($('.zh-word h2').textContent,line);
   assert.equal($('#zhCaptions').value,'ar');
   assert.equal(w.ChinesePractice.items('ar').find(x=>x.id===w.location.hash.slice(1)).level,3);
   assert.equal($('dialog[open]'),null);
+});
+
+test('placement • Mandarin from Arabic with the option to change the result before saving',async t=>{
+  const {w,$,click,played}=launch(t,'lang=ar&start=1&check=1');
+  click('#ttWelcome form [type=submit]');
+  for(const n of [2,1,0]){
+    assert.ok(played.at(-1).src.endsWith(w.TikPlacementItems('zh','ar')[n].audio));
+    played.at(-1).dispatchEvent(new w.Event('ended'));
+    click('#twUnsure');click('.tw-test [type=submit]');
+  }
+  assert.equal($('.tw-levels :checked').value,'starter');
+  assert.equal(w.localStorage.getItem('tiktalk.learner.v1'),null);
+  click('#twDirect');
+  click('#ttWelcome [value=guided]');click('#twDirect');await tick();
+  assert.equal($('#zhCaptions').value,'ar');
+  assert.equal(w.TikLearner.read('zh','ar').level,'guided');
 });

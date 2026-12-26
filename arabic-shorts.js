@@ -26,24 +26,33 @@ window.startArabicShorts=function(firstLesson){
   const opts={level:['sound','word','verse'].includes(raw?.level)?raw.level:'sound',
     times:[1,3,5].includes(raw?.times)?raw.times:3,auto:raw?.auto!==false,
     original:raw?.original===true,slow:raw?.slow===true};
-  let state=R.read(storage,items);
-  function save(){
+  let state=R.read(storage,items), adaptive=R.adapt(firstLesson?null:storage,items,opts.level);
+  const levelName={sound:'简单短句',word:'常用词组',verse:'短对话'};
+  function save(updateLevel=false){
     let ok=R.write(storage,state);
+    if(updateLevel&&!R.saveAdapt(storage,adaptive))ok=false;
     try{storage.setItem(prefsKey,JSON.stringify(opts));}catch{ok=false;}
     $('earLocal').hidden=ok;
   }
+  if(firstLesson)save(true);
   for(const id of ['earStage','earSwitch','credits'])$(id).hidden=true;
   $('arabicApp').classList.add('is-feed');
   feed.hidden=false;
   $('shortBack').innerHTML=icon('back');
   $('shortNext').innerHTML='下一条 '+icon('arrow');
   $('shortAgain').innerHTML=icon('sound')+' 再听这句';
-  const plan=()=>R.plan(items,state,opts.level);
+  $('shortMore').insertAdjacentHTML('afterend',
+    '<button type="button" id="shortHard">跟不上</button><button type="button" id="shortKnow">能跟读</button>');
+  $('shortWhy').setAttribute('role','status');
+  $('shortAuto').closest('label').insertAdjacentHTML('beforebegin',
+    '<label><input type="checkbox" id="shortAdapt" aria-describedby="shortAdaptHint">自动调节推荐难度</label>'+
+    '<p id="shortAdaptHint">听完后可以自评。能跟读多句或复习时还记得，就试试难一点的。多次跟不上，就先练简单的。手选阶段可以固定难度。</p>');
+  const plan=()=>R.plan(items,state,adaptive.level);
   const initial=plan();
   const direct=items.find(x=>x.id===params.get('short'));
   const stack=[],skips=[];
   let current,round=0,loop=false,live=false,done=false,marked=false,boost=false;
-  let before,heard,reason,manual=false;
+  let before,heard,reason,manual=false,priorLevel,rating,passive;
   let clock,frame,epoch=0,breakTime=false,resumeSettings=false;
   const status=s=>$('shortStatus').textContent=s;
   const rate=()=>opts.slow ? .75 : 1;
@@ -52,11 +61,20 @@ window.startArabicShorts=function(firstLesson){
     btn.setAttribute('aria-label',live?'暂停':done?'重播短片':'播放短片');
     btn.innerHTML=live?'':'<span>'+icon('play')+'</span>';
     feed.classList.toggle('is-playing',live);
-    $('shortSpeed').textContent=opts.slow?'0.75× 慢速':'慢一点';
+    $('shortSpeed').textContent=opts.slow?'0.75×':'慢一点';
     for(const [id,on] of [['shortSpeed',opts.slow],['shortLoop',loop],['shortMore',boost]]){
       $(id).setAttribute('aria-pressed',String(on));
     }
-    $('shortMore').textContent=boost?'会再刷到 ✓':'多刷这句';
+    $('shortMore').textContent=boost?'会再刷 ✓':'多刷这句';
+    for(const [id,value] of [['shortKnow','known'],['shortHard','again']]){
+      const el=$(id);
+      el.disabled=!heard;
+      el.title=heard?'跟读自评':'听完这句再自评';
+      el.style.opacity=heard?'':'0.5';
+      el.setAttribute('aria-pressed',String(value===rating));
+    }
+    $('shortWhy').textContent=adaptive.level!==priorLevel.level?'接下来练'+levelName[adaptive.level]:
+      boost||rating==='again'?'会早点出现':rating==='known'?'已记下 · 稍后复习':reason;
     $('shortScript').hidden=!opts.original;
     $('shortBack').disabled=!stack.length;
   }
@@ -73,14 +91,24 @@ window.startArabicShorts=function(firstLesson){
   }
   function seen(){
     if(heard||silent)return;
-    heard=R.record(before,current);
+    passive=heard=R.record(before,current);
     if(!boost)state=heard;
     marked=true;
-    save();
+    save();paint();
+  }
+  function assess(value){
+    if(!heard)return;
+    // Undo or correct this clip's vote without making a second review entry.
+    rating=rating===value?'':value;
+    heard=rating?R.record(before,current,rating):passive;
+    if(!boost)state=heard;
+    adaptive=R.assess(priorLevel,current,rating,before);
+    save(true);paint();
   }
   function show(row,autoplay){
     cancel();
-    current=row.item;before=state;heard=null;manual=false;
+    current=row.item;before=state;passive=heard=null;manual=false;
+    priorLevel=adaptive;rating='';
     loop=done=marked=boost=breakTime=false;
     round=0;
     const path='assets/arabic/shorts/'+current.id;
@@ -95,7 +123,8 @@ window.startArabicShorts=function(firstLesson){
     $('shortScript').textContent=current.ar;
     $('shortScene').textContent=current.scene;
     $('shortTip').textContent=current.tip;
-    reason=$('shortWhy').textContent=({again:'你想多听的',review:'回来再听',repeat:'又见面啦',practice:'再听一遍'})[row.reason]||'';
+    reason=({again:'再练这句',review:'回来再听',repeat:'又见面啦',practice:'再听一遍'})[row.reason]||
+      (adaptive.auto?'推荐 · '+levelName[current.level]:'');
     $('shortCreator').textContent='@'+current.creator+' ↗';
     $('shortCreator').href=current.source;
     $('shortError').hidden=true;
@@ -223,14 +252,17 @@ window.startArabicShorts=function(firstLesson){
     state=boost?R.record(before,current,'again'):heard||before;
     marked=boost||!!heard;
     save();paint();
-    $('shortWhy').textContent=boost?'会早点出现':reason;
   };
+  $('shortHard').onclick=()=>assess('again');
+  $('shortKnow').onclick=()=>assess('known');
+  $('shortLevel').onchange=()=>{$('shortAdapt').checked=false;};
   const choices=Array.from(dialog.querySelectorAll('[name=interest]'));
   $('shortTune').onclick=()=>{
     resumeSettings=live;
     if(live)pause();
     for(const input of choices)input.checked=!state.topics.length||state.topics.includes(input.value);
-    $('shortLevel').value=opts.level;
+    $('shortLevel').value=adaptive.level;
+    $('shortAdapt').checked=adaptive.auto;
     $('shortTimes').value=opts.times;
     $('shortShow').checked=opts.original;
     $('shortAuto').checked=opts.auto;
@@ -241,12 +273,17 @@ window.startArabicShorts=function(firstLesson){
   $('shortApply').onclick=()=>{
     const selected=choices.filter(c=>c.checked).map(c=>c.value);
     const topics=selected.length===choices.length?[]:selected;
-    const change=JSON.stringify(topics)!==JSON.stringify(state.topics)||opts.level!==$('shortLevel').value;
-    opts.level=$('shortLevel').value;
+    const level=$('shortLevel').value, auto=$('shortAdapt').checked;
+    const reset=level!==adaptive.level||auto!==adaptive.auto;
+    const change=JSON.stringify(topics)!==JSON.stringify(state.topics)||reset;
+    if(reset){
+      opts.level=level;
+      adaptive={...R.adapt(null,items,level),auto};
+    }
     opts.auto=$('shortAuto').checked;
     opts.original=$('shortShow').checked;
     opts.times=Number($('shortTimes').value);
-    state={...state,topics};save();
+    state={...state,topics};save(reset);
     resumeSettings=false;dialog.close();
     if(change){
       stack.length=skips.length=0;

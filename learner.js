@@ -33,16 +33,19 @@
     const level=course==='quran'?source?.level:course==='arabic'?levels[stages.indexOf(source.level)]:levels[Number(source.level)-1];
     return {course,teach,native,level:levels.includes(level)?level:course==='quran'&&teach==='ar'?'independent':'starter'};
   }
-  function apply(profile){
+  function apply(profile,restart=false){
     const {course,teach,native,level}=profile;
     const p=load(key);
-    if(course==='quran')p.quran={level,teach};
+    if(course==='quran'){
+      if(restart||p.quran?.level!==level)root.QuranDifficulty?.resetHistory?.(rootStorage());
+      p.quran={level,teach};
+    }
     else{
       const k=trackKey(course,teach), state=load(k);
       if(course==='arabic')state.level=stages[levels.indexOf(level)];
       else{
         const value=levels.indexOf(level)+1;
-        if(value!==(Number(state.level)||1)){
+        if(restart||value!==(Number(state.level)||1)){
           state.levelSetAt=Date.now();
           state.activeId='';
         }
@@ -60,6 +63,7 @@
     put('tiktalk.lastPath',course);
     return put(key,JSON.stringify({...p,course,native}));
   }
+  function rootStorage(){try{return root.localStorage;}catch{return null;}}
   function setLevel(course,level){
     if(!Object.hasOwn(tracks,course)||!levels.includes(level))return false;
     return apply({...read(course),level});
@@ -67,8 +71,12 @@
   function reset(course){
     if(!Object.hasOwn(tracks,course))return;
     const p=load(key);
-    if(course==='quran')delete p.quran;
+    if(course==='quran'){
+      delete p.quran;
+      root.QuranDifficulty?.resetHistory?.(rootStorage());
+    }
     else{
+      if(course==='arabic')try{localStorage.removeItem('tiktalk.arabic.adapt.v1');}catch{}
       const k=trackKey(course,read(course).teach), s=load(k);
       delete s.level;delete s.levelSetAt;
       put(k,JSON.stringify(s));
@@ -133,10 +141,18 @@
       <fieldset class="tl-levels"><legend>${tr('Where would you like to start?','从什么水平开始？','من أي مستوى تبدأ؟')}</legend>
         <div>${levels.map((id,i)=>radio('level',id,text.level[i],id===profile.level)).join('')}</div></fieldset>
       <p id="tl-preview" aria-live="polite"></p>
+      <a id="tl-check">${icon('audio')}${tr('Check my level in 3 questions','做 3 道听力题，测测水平','اختبر مستواي بثلاثة أسئلة')}</a>
       <button type="submit">${tr('Save and continue','保存并继续','حفظ ومتابعة')}${icon('arrow')}</button>
     </form>`;
     const form=dialog.querySelector('form'), fields=form.elements;
     function preview(){
+      const url=new URL(link(course,teach),location.href);
+      url.searchParams.delete('play');
+      url.searchParams.delete('teach');
+      url.searchParams.set('start','1');
+      url.searchParams.set('check','1');
+      url.searchParams.set('support',teach);
+      dialog.querySelector('#tl-check').href=url.href;
       const descriptions={
         quran:[
           tr('Short clips with Latin pronunciation and meaning. Tap a line to hear it again.','从短句开始。对照拉丁注音和句意，点一句，听一句。','ابدأ بمقاطع قصيرة مع النطق بالحروف اللاتينية والمعنى. اضغط لإعادة الاستماع.'),
@@ -177,6 +193,9 @@
       }else if(e.target.name==='level'){choseLevel=true;preview();}
     };
     refresh();
+    dialog.querySelector('#tl-check').onclick=()=>{
+      try{sessionStorage.setItem('tiktalk.check.draft',JSON.stringify({course,teach,native:fields.native.value,level:fields.level.value}));}catch{}
+    };
     document.body.append(dialog);
     return new Promise(resolve=>{
       let saved=false;
