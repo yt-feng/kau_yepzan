@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 def transfer(path, upload=None):
     url = os.environ["BUILD_STORE"].rstrip("/") + "/" + path
     req = http.Request(url, data=upload, method="PUT" if upload else "GET")
+    req.add_header("User-Agent","StaticMediaBuilder/1.0")
     req.add_unredirected_header("Authorization", "Bearer "+os.environ["STORE_KEY"])
     with http.urlopen(req, timeout=120) as response:
         return response.read()
@@ -42,4 +43,4 @@ if __name__ == "__main__":
                 archive.add("out",arcname=".")
             transfer(f"pack{index}.tar", Path("result.tar").read_bytes())
     except Exception as error:
-        sys.exit("Storage transfer failed: "+type(error).__name__)
+        sys.exit("Storage transfer failed: "+type(error).__name__+str(getattr(error,"code","")))
