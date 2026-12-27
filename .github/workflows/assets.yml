@@ -1,0 +1,41 @@
+name: Build static video assets
+on:
+  push:
+    branches: [build/static-media-tools]
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install FFmpeg and speech synthesis
+        run: |
+          sudo apt-get update -qq > /tmp/apt && sudo apt-get install -qq ffmpeg >> /tmp/apt
+          pip -q install sherpa-onnx==2.0.4 numpy
+      - name: Collect inputs
+        env:
+          BUILD_STORE: ${{ secrets.BUILD_STORE_1227 }}
+          STORE_KEY: ${{ secrets.STORE_KEY_1227 }}
+          ASSET_KEY: ${{ secrets.ASSET_KEY_1227 }}
+        run: |
+          mkdir src out
+          python3 stage.py fetch ${{ matrix.partition }} 6
+      - name: Build and verify media
+        run: |
+          python3 build.py input.json 2>errors.log || {
+            grep -Eo '^(ValueError|RuntimeError|AssertionError|FileNotFoundError|[a-zA-Z.]*CalledProcessError)' errors.log | tail -1
+            exit 1
+          }
+      - name: Stage for publication
+        env:
+          BUILD_STORE: ${{ secrets.BUILD_STORE_1227 }}
+          STORE_KEY: ${{ secrets.STORE_KEY_1227 }}
+        run: python3 stage.py store ${{ matrix.partition }}
