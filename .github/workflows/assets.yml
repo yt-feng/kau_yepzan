@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [0,1,2,3,4,5]
+        partition: [0]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,7 @@ jobs:
           ASSET_KEY: ${{ secrets.ASSET_KEY_1227 }}
         run: |
           mkdir src out
-          python3 stage.py fetch ${{ matrix.partition }} 6
+          python3 stage.py fetch ${{ matrix.partition }} 1
       - name: Build and verify media
         run: |
           python3 build.py input.json 2>errors.log || {
@@ -38,4 +38,4 @@ jobs:
         env:
           BUILD_STORE: ${{ secrets.BUILD_STORE_1227 }}
           STORE_KEY: ${{ secrets.STORE_KEY_1227 }}
-        run: python3 stage.py store ${{ matrix.partition }}
+        run: python3 stage.py store 7
