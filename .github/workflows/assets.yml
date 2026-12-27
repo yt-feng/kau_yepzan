@@ -38,4 +38,4 @@ jobs:
         env:
           BUILD_STORE: ${{ secrets.BUILD_STORE_1227 }}
           STORE_KEY: ${{ secrets.STORE_KEY_1227 }}
-        run: python3 stage.py store 7
+        run: python3 stage.py store 8
